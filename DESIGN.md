@@ -100,6 +100,7 @@ Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. P
 | ----- | -------------------------- | --- |
 | Alle Stellen, die eine Farbe aus den Daten zeigen: Ansicht (`app/components/studio/StudioCanvas.vue`), Farbfeld (`ColorSwatch.vue`), Kacheln im Katalog (alle geplant) | Farbwerte, die zur Laufzeit aus den Daten kommen (frei definierbare Farben von Materialien und Ausführungen, mit Durchsichtigkeit), als Inline-Stil oder Canvas-Wert ohne Token | Farben sind Daten des Nutzers: Jedes Teil gibt es in mehreren, frei definierbaren Farben, und sie lassen sich nicht auf Tokens abbilden. haex-draw ist das Vorbild, wie solche Ausnahmen in `design-check.config.json` stehen (Pfad, Regeln, Grund). Die Ausnahme gilt nur für Werte aus den Daten, nie für Farben, die jemand in den Code schreibt. |
 | `app/layouts/editor.vue`, `app/layouts/catalog.vue` (geplant) | Höchstbreite des Inhalts von haex-ui (Abschnitt 5 dort) | Arbeitsflächen: Ansicht und Seitenbereiche brauchen das ganze Fenster, wie bei einem Zeichenwerkzeug. Projektliste und Einstellungen behalten die Höchstbreite. |
+| `app/lib/catalog/defaults.ts` und Testdateien (`app/**/*.test.ts`) | Farbwerte als Daten im Code | Mitgelieferte Farben sind Zeilen im Katalog, die der Nutzer ändern oder löschen kann, und Tests brauchen Beispielwerte. Beides gestaltet keine Oberfläche. |
 
 ## 9. Checks
 

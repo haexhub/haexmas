@@ -1,7 +1,16 @@
 {
   "themeFile": "node_modules/@haex-space/ui/assets/css/theme.css",
   "migration": false,
-  "exceptions": [],
+  "exceptions": [
+    {
+      "path": "app/lib/catalog/defaults.ts",
+      "reason": "Seed data: the proposed colors of the bundled materials are rows the user can change or delete, not styling. They are written to the catalog, never used as a theme color."
+    },
+    {
+      "path": "app/**/*.test.ts",
+      "reason": "Test data: colors are values a user or agent would enter into the catalog, they style nothing."
+    }
+  ],
   "include": [
     "app/**"
   ]

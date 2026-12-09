@@ -1,4 +1,16 @@
-import type { Fassung, Herkunft, Layer, Part, PartObject, Project } from "~/lib/document/types";
+import type {
+  CatalogItem,
+  CatalogVariant,
+  Color,
+  Fassung,
+  Herkunft,
+  Layer,
+  Material,
+  Part,
+  PartObject,
+  Project,
+  VariantSource,
+} from "~/lib/document/types";
 
 /** Row builders for tests: sensible defaults, any field can be overridden. */
 
@@ -81,5 +93,73 @@ export const object = (over: Partial<PartObject> = {}): PartObject => ({
   visible: true,
   locked: false,
   origin: origin(),
+  ...over,
+});
+
+export const color = (over: Partial<Color> = {}): Color => ({
+  id: "c1",
+  name: "Natur",
+  value: "#d9b27c",
+  transparency: "opaque",
+  ...over,
+});
+
+export const material = (over: Partial<Material> = {}): Material => ({
+  id: "m1",
+  name: "Birkensperrholz",
+  kind: "Sperrholz",
+  colorId: "c1",
+  defaultThickness: 4,
+  sheetWidth: null,
+  sheetHeight: null,
+  minWeb: null,
+  ...over,
+});
+
+export const catalogItem = (over: Partial<CatalogItem> = {}): CatalogItem => ({
+  id: "i1",
+  itemKind: "part",
+  name: "Tanne",
+  partKind: "plate",
+  contour: fassung().contour,
+  width: 10,
+  height: 10,
+  preview: "",
+  originKind: "hand",
+  originSource: null,
+  originAuthor: null,
+  originLicense: null,
+  originAgent: null,
+  originBrief: null,
+  templateKey: null,
+  revision: 1,
+  ...over,
+});
+
+export const variant = (over: Partial<CatalogVariant> = {}): CatalogVariant => ({
+  id: "v1",
+  itemId: "i1",
+  position: 0,
+  materialId: "m1",
+  colorId: null,
+  sizeMode: "free",
+  sizeMinW: null,
+  sizeMinH: null,
+  sizeMaxW: null,
+  sizeMaxH: null,
+  sizes: [],
+  ...over,
+});
+
+export const source = (over: Partial<VariantSource> = {}): VariantSource => ({
+  id: "s1",
+  variantId: "v1",
+  position: 0,
+  name: null,
+  url: null,
+  orderNo: null,
+  note: null,
+  priceMinor: null,
+  currency: null,
   ...over,
 });
