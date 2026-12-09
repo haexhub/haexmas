@@ -8,3 +8,11 @@ graphify-out/
 .spaex/composer.log
 .spaex/local/
 .env
+.nuxt/
+.output/
+dist
+.data/
+*.log
+private.key
+*.key
+!public.key
