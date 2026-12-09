@@ -27,8 +27,9 @@ haex-mas ist ein Werkzeug zum Konstruieren, ruhig und sachlich wie der Rest von 
 | `primary` | Auswahl in der Ansicht, Fokus, die eine Hauptaktion je Ansicht. Nie für Materialfarben. |
 | `muted`, `hover` | Flächen der Seitenbereiche, Hover in Listen. |
 | `destructive` | Löschen, wenn es bestätigt werden muss (Projekt, Katalog). |
-| `warning` | Prüfungen mit Hinweis (z. B. Überlappung in gleicher Tiefe). |
-| `error` | Prüfungen, die die Fertigung verhindern (außerhalb des Bauraums, ungültige Kontur). |
+| `tertiary` oder `muted-foreground` | Befunde, die nur auf etwas zeigen (z. B. Überlappung in gleicher Tiefe, Katalog ist neuer als das Teil). Ein Hinweis ist keine Warnung, so trennt es haex-ui. |
+| `warning` | Nur, wenn die Person eingreifen muss, etwa bei verlorener Verbindung zum Vault oder verlorenem Zustand. |
+| `error` | Befunde, die die Fertigung verhindern (außerhalb des Bauraums, ungültige Kontur, Größe nicht verfügbar). |
 | `chart-1` bis `chart-5` | Markierung, wer etwas geändert hat (Hand, Agent, Vorlage), falls mehrere Urheber gleichzeitig sichtbar sind. |
 
 Keine Farbliterale und keine Palettenklassen in Komponenten und Seiten. Davon ausgenommen sind **frei definierbare Farben**: Materialien und Ausführungen von Teilen tragen Farben, die der Nutzer (oder ein Agent) anlegt. Sie sind Daten, keine Gestaltung, und werden zur Laufzeit gezeichnet. Die Ausnahme steht in Abschnitt 8.
@@ -51,7 +52,7 @@ Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der St
 | Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` (geplant) |
 | Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` (geplant) |
 | Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
-| Prüfliste | Ergebnis der Prüfungen | Hinweis (`warning`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |
+| Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |
 | Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` (geplant) |
 
 Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `<button>`, `<input>`, `<select>`, `<textarea>`, weil die Shadcn*/Ui*-Komponenten existieren.
@@ -69,7 +70,7 @@ Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `
 - Unterhalb des Breakpoints `md` wird aus den Seitenbereichen je ein Schubfach (Drawer), die Ansicht bleibt vollflächig. Das ist die kompakte Darstellung von haex-ui.
 - Abstände und Radien nur über die Stufen von haex-ui.
 
-Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. Projektliste und Einstellungen nutzen das Standardlayout von haex-ui.
+Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. Projektliste und Einstellungen nutzen das Standardlayout von haex-ui mit dessen Höchstbreite. Editor und Katalogansicht füllen dagegen das ganze Fenster (Ausnahme, Abschnitt 8).
 
 ## 6. Interaction and feedback
 
@@ -96,6 +97,7 @@ Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. P
 | Place | What it may do differently | Why |
 | ----- | -------------------------- | --- |
 | Alle Stellen, die eine Farbe aus den Daten zeigen: Ansicht (`app/components/studio/StudioCanvas.vue`), Farbfeld (`ColorSwatch.vue`), Kacheln im Katalog (alle geplant) | Farbwerte, die zur Laufzeit aus den Daten kommen (frei definierbare Farben von Materialien und Ausführungen, mit Durchsichtigkeit), als Inline-Stil oder Canvas-Wert ohne Token | Farben sind Daten des Nutzers: Jedes Teil gibt es in mehreren, frei definierbaren Farben, und sie lassen sich nicht auf Tokens abbilden. haex-draw ist das Vorbild, wie solche Ausnahmen in `design-check.config.json` stehen (Pfad, Regeln, Grund). Die Ausnahme gilt nur für Werte aus den Daten, nie für Farben, die jemand in den Code schreibt. |
+| `app/layouts/editor.vue`, `app/layouts/catalog.vue` (geplant) | Höchstbreite des Inhalts von haex-ui (Abschnitt 5 dort) | Arbeitsflächen: Ansicht und Seitenbereiche brauchen das ganze Fenster, wie bei einem Zeichenwerkzeug. Projektliste und Einstellungen behalten die Höchstbreite. |
 
 ## 9. Checks
 
