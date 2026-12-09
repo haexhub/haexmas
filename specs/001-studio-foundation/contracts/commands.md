@@ -41,9 +41,12 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 | tag.add | change | both | `items`, `tags` |
 | tag.remove | change | both | `items`, `tags` |
 | tag.rename_all | change | both | `from`, `to` (führt zusammen, wenn `to` schon vorkommt) |
-| variant.create | change | both | `item`, `material?`, `color?`, `size` (`mode`, `min?`, `max?`, `sizes?`), `price?` (`amount`, `currency`), `source?` |
-| variant.update | change | both | `id`, wie `variant.create`, einzelne Felder |
+| variant.create | change | both | `item`, `material?`, `color?`, `size` (`mode`, `min?`, `max?`, `sizes?`), `sources?` (Liste, je `name?`, `url?`, `orderNo?`, `note?`, `price?` mit `amount` und `currency`) |
+| variant.update | change | both | `id`, wie `variant.create`, einzelne Felder (Bezugsquellen ändern geht über `source.*`) |
 | variant.delete | destructive | both | `id` |
+| source.add | change | both | `variant`, Felder einer Bezugsquelle |
+| source.update | change | both | `id`, Felder |
+| source.delete | destructive | both | `id` |
 | color.create | change | both | `name`, `value` (`#rrggbb`), `transparency` |
 | color.update | change | both | `id`, Felder |
 | color.delete | destructive | both | `id` (abgewiesen, wenn benutzt) |
@@ -78,7 +81,7 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 
 `part.update` mit `place`, `scale`, `size`, `rotation` an einem verknüpften Teil löst es von der Vorlage (nach Hinweis in der Oberfläche, bei Agenten sofort mit Vermerk im Ergebnis). Ein Befehl, der ein gesperrtes Teil, ein Objekt mit gesperrtem Teil oder ein Teil in einem gesperrten Objekt träfe, scheitert mit `locked`.
 
-`size` ist eine Breite und Höhe in mm und muss zur Größenangabe der Ausführung passen. Sonst gilt der Befehl trotzdem, und `run_checks` meldet `size_not_offered` (FR-NEW-k8).
+`size` ist eine Breite und Höhe in mm und muss zur Größenangabe der Ausführung passen. Sonst gilt der Befehl trotzdem, und `run_checks` meldet `size_not_offered` (FR-026).
 
 ## Verlauf
 

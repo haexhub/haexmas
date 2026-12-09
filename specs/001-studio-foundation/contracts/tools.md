@@ -28,9 +28,9 @@ Antwort `overview`: Projekt (Name, Bauraum, Mindeststegbreite, Raster), Ebenen m
 
 ### search_catalog
 
-Eingabe: `query` (Text), `tags` (Liste, alle müssen passen), `kind` (Art), `material`, `color`, `origin`, `size` (`minWidth`, `maxWidth`), `maxPrice`, `ids` (Kennungen, dann Vollzustand), `limit` (Standard 20, höchstens 100), `offset`, `depth` (`list` oder `full`).
+Eingabe: `query` (Text), `tags` (Liste, alle müssen passen), `kind` (Art), `material`, `color`, `origin`, `size` (`minWidth`, `maxWidth`), `maxPrice` (niedrigster Preis einer Ausführung), `ids` (Kennungen, dann Vollzustand), `limit` (Standard 20, höchstens 100), `offset`, `depth` (`list` oder `full`).
 
-Antwort `list`: `items: [{ id, name, kind, tags, dimensions, variants: [{ id, material, color, size, price? }], origin, revision }]` ohne Konturpunkte und Vorschau, dazu `total`. Antwort `full`: mit Kontur, Ausführungen vollständig (Preis, Bezugsquelle) und Mitgliedern bei Objekten. Die Vorschau der Kachel kommt nicht in die Antwort.
+Antwort `list`: `items: [{ id, name, kind, tags, dimensions, variants: [{ id, material, color, size, lowestPrice?, sources: n }], origin, revision }]` ohne Konturpunkte und Vorschau, dazu `total`. Antwort `full`: mit Kontur, Ausführungen vollständig (Preis, Bezugsquelle) und Mitgliedern bei Objekten. Die Vorschau der Kachel kommt nicht in die Antwort.
 
 ### get_preview
 
@@ -68,7 +68,7 @@ Wirkungsart `change`. Eingabe: `project`, `action` (`undo` oder `redo`), `steps`
 
 Wirkungsart `destructive`. Der Vault fragt vor jedem Aufruf (FR-021, FR-055).
 
-Eingabe: `agent`, `brief`, `items` (Liste von `{ kind, id }` mit `kind` aus `project`, `layer`, `part`, `object`, `template_instance`, `catalog_item`, `variant`, `material`, `color`), `options`: `deleteParts` (bei Ebene und Material), `moveToLayer` (Kennung), `detachParts` (bei Vorlageninstanz: Teile behalten statt löschen).
+Eingabe: `agent`, `brief`, `items` (Liste von `{ kind, id }` mit `kind` aus `project`, `layer`, `part`, `object`, `template_instance`, `catalog_item`, `variant`, `source`, `material`, `color`), `options`: `deleteParts` (bei Ebene und Material), `moveToLayer` (Kennung), `detachParts` (bei Vorlageninstanz: Teile behalten statt löschen).
 
 Antwort: wie `apply_commands`. Löschen von Ebene, Material oder Farbe mit Abhängigen scheitert mit `conflict` und nennt sie, solange keine Option sie auflöst. Gesperrte Elemente scheitern mit `locked`. Löschen eines Projekts verlangt `kind: project`, und der Verlauf geht mit verloren (ein Eintrag im Antworttext weist darauf hin).
 

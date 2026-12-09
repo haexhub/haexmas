@@ -30,13 +30,13 @@ Entscheidungen für Phase 0 der Planung. Jede nennt Entscheidung, Begründung un
 
 **Verworfen**: zod oder valibot (zusätzliche Abhängigkeit, und sie erzeugen kein Schema in der Teilmenge des Manifests). Typen nur zur Compilezeit (keine Laufzeitprüfung an der Grenze).
 
-## R4: Änderungen als Patches, Verlauf in der Datenbank
+## R4: Änderungen als Patches (Immer), Verlauf in der Datenbank
 
-**Entscheidung**: Jeder Befehl liefert eine Liste von Zeilenänderungen `{tabelle, id, vorher, nachher}`. Ein Stapel ergibt einen Verlaufseintrag mit allen Änderungen, Urheber (Nutzer, Agent mit Name und Auftrag, Vorlage), Zeit und Beschreibung. Rückgängig wendet die Änderungen umgekehrt an, Wiederholen vorwärts. Die Einträge liegen in der Tabelle `history` des Projekts (mindestens die letzten 200 Schritte, ältere werden gekürzt) und überstehen Neustarts und Geräte (FR-036, FR-037).
+**Entscheidung**: Das Projekt und der Katalog liegen im Speicher als Dokumentabbild `{tabelle: {id: Zeile}}` (einfache Objekte, keine Map oder Set). Befehle ändern einen Entwurf dieses Abbilds (`draft.parts[id].x = 5`), und `immer` (`produceWithPatches`) liefert Patch und Gegenpatch. Ein Stapel ergibt **einen** Verlaufseintrag aus allen Patches, mit Urheber (Nutzer, Agent mit Name und Auftrag, Vorlage), Zeit und Beschreibung. Der Pfad `[tabelle, id, spalte]` eines Patches sagt direkt, welche Spalte in der Datenbank zu schreiben ist. Rückgängig wendet die Gegenpatches an, Wiederholen die Patches. Die Einträge liegen in der Tabelle `history` des Projekts (mindestens die letzten 200 Schritte, ältere werden gekürzt) und überstehen Neustarts und Geräte (FR-036, FR-037).
 
-**Begründung**: Rückgängig muss exakt sein (SC-008) und für Hand wie Agent gleich laufen. Zeilenänderungen sind unabhängig vom Befehl und damit auch für neue Befehle gültig. Die Tabelle wird wie alles andere über den Vault abgeglichen.
+**Begründung**: Rückgängig muss exakt sein (SC-008) und für Hand wie Agent gleich laufen. Jeder Befehl wird zu einfachem Änderungscode, ohne dass er selbst vorher und nachher berechnen muss. Das spart den fehleranfälligsten Teil des Verlaufs, die Umkehr (siehe `docs/marktueberblick.md`). Die Konten bleiben die Spalten der Tabellen, sodass die Zusammenführung des Vaults je Spalte greift (R5). Der große Inhalt (Konturen als JSON in einer Spalte) wird nur ersetzt, nie Punkt für Punkt gepatcht, und teilt bei Änderungen anderer Felder dieselben Daten.
 
-**Verworfen**: Verlauf nur im Speicher (wie `haex-draw/app/stores/canvas.ts`, überlebt keinen Neustart, kennt keinen Urheber). Ganze Dokumentabzüge je Schritt (zu groß bei 200 Teilen mit je 500 Punkten).
+**Verworfen**: Eigene Zeilenänderungen je Befehl (mehr Code, mehr Fehler bei der Umkehr). `mutative` (schneller, dieselbe Schnittstelle, kann bei Bedarf eingetauscht werden, aber weniger verbreitet). Verlauf nur im Speicher (wie `haex-draw/app/stores/canvas.ts`, überlebt keinen Neustart, kennt keinen Urheber). Ganze Dokumentabzüge je Schritt (zu groß bei 200 Teilen mit je 500 Punkten).
 
 ## R5: Speicher: Tabellen mit Spalten statt eines Dokument-Blobs
 
@@ -66,7 +66,9 @@ Die Vorschau für Agenten (`get_preview`) ist **SVG-Text** der Frontansicht, nac
 
 **Begründung**: 200 Teile als DOM-Elemente sind für SVG unkritisch, und Transformationen sind billig (SC-005, unter 100 ms). Auswahl, Hit-Test und Tastaturbedienung kommen aus dem Browser. SVG ist ein Bildformat, aber nach R2 kommt beim eingebauten Modell nur Text an, deshalb ist SVG-Text die einzige Form, die dort wirkt. Externe Agenten über MCP bekämen später zusätzlich ein Rasterbild, wenn die Spec 021 Bilder erlaubt (offen, nicht Teil dieser Spec).
 
-**Verworfen**: Canvas 2D (schneller bei sehr vielen Elementen, aber Hit-Test, Griffe und Barrierefreiheit müssten selbst gebaut werden, wie es `haex-draw/app/utils/canvas/stencilHitTest.ts` zeigt). PNG als Vorschau (kommt nicht beim Modell an).
+**Offen bis zu einem kurzen Vergleich**: Die Marktsicht (`docs/marktueberblick.md`) hat mit `konva` (MIT, aktiv, `vue-konva` 4.0) eine fertige Lösung für Griffe, Drehen und Einrasten gefunden. Vor dem Bau der Ansicht läuft eine zeitlich begrenzte Aufgabe, die fünf schwierige Bedienungen in beiden Varianten prüft (R14). Der Plan baut bis dahin nichts an `StudioCanvas`.
+
+**Verworfen**: PNG als Vorschau (kommt nicht beim Modell an). Ganze Editor-Bibliotheken (`tldraw`: React und Lizenzschlüssel, `svgedit`: eigenständiger Editor mit LGPL-Anteilen).
 
 ## R8: Tiefe, Ebenen, Lage im Raum
 
@@ -78,9 +80,9 @@ Die Vorschau für Agenten (`get_preview`) ist **SVG-Text** der Frontansicht, nac
 
 **Entscheidung**: Der Katalog liegt in eigenen Tabellen des Vaults (`catalog_items`, `catalog_variants`, `catalog_item_tags`, `materials`, `colors`, `catalog_object_members`). Jeder Katalogeintrag hat eine Revisionsnummer, die bei jeder Änderung steigt. Ein Teil im Projekt speichert die **Fassung** (Kontur, Material, Farbe und Größenangabe der gewählten Ausführung) als JSON samt `catalog_item_id`, `variant_id` und der Revision, mit der es gelesen wurde. "Katalog ist neuer" ist der Vergleich der Revisionen. Preis und Bezugsquelle gehören nicht zur Fassung und werden über `variant_id` gelesen. Tags: je Katalogteil eine Zeile je Tag mit der Schreibweise des Nutzers und einem kleingeschriebenen Schlüssel, eindeutig je Katalogteil.
 
-**Suche**: SQL über Name, Tags (mehrere Tags als UND), Art, Material, Farbe, Herkunft, Größe und Preis, begrenzt und nach Treffergüte sortiert. Bei den erwarteten Größen (einige hundert bis tausend Einträge, SC-NEW-b: 500 in unter 1 s) genügen Indizes auf Tag-Schlüssel und Name und ein Vergleich mit `LIKE`. Volltextsuche (FTS) und Einbettungen sind nicht nötig und werden erst geprüft, wenn der Katalog groß wird.
+**Suche**: SQL über Name, Tags (mehrere Tags als UND), Art, Material, Farbe, Herkunft, Größe und Preis, begrenzt und nach Treffergüte sortiert. Bei den erwarteten Größen (einige hundert bis tausend Einträge, SC-021: 500 in unter 1 s) genügen Indizes auf Tag-Schlüssel und Name und ein Vergleich mit `LIKE`. Volltextsuche (FTS) und Einbettungen sind nicht nötig und werden erst geprüft, wenn der Katalog groß wird.
 
-**Vorlagenteile**: Jedes Teil einer Vorlageninstanz hat ein Katalogteil mit Herkunft `template` und einem stabilen Schlüssel (Instanz, Rolle des Teils). Ändern sich die Parameter, wird dieses Katalogteil aktualisiert (neue Revision), nicht ein neues angelegt (Spec, FR-NEW-k9).
+**Vorlagenteile**: Jedes Teil einer Vorlageninstanz hat ein Katalogteil mit Herkunft `template` und einem stabilen Schlüssel (Instanz, Rolle des Teils). Ändern sich die Parameter, wird dieses Katalogteil aktualisiert (neue Revision), nicht ein neues angelegt (Spec, FR-027).
 
 **Verworfen**: Teile als Kopien ohne Verweis (verliert "Katalog ist neuer" und die Wiederverwendung). Lebender Verweis ohne Kopie (ein Katalogänderung würde fertige Projekte verändern und ihre Fertigung brechen).
 
@@ -103,3 +105,14 @@ Die Vorschau für Agenten (`get_preview`) ist **SVG-Text** der Frontansicht, nac
 ## R13: Abhängigkeiten im Vault
 
 Spec 018 von haex-vault trägt das Werkzeugangebot (47 von 49 Aufgaben erledigt, `haex-mail` nutzt es). Spec 021 (MCP-Server für externe Agenten) bleibt unverändert nötig. Für diese Spec ist nichts im Vault zu ändern. Gebraucht wird nur ein laufender Vault mit Spec 018.
+
+## R14: Marktsicht und ihre Folgen
+
+Quelle: `docs/marktueberblick.md` (Websuche und npm-Registry, 2026-12-09). Ein System mit Katalog, Entwurf aus mehreren Materialien und Farben, Stückliste und Agentenbedienung wurde nicht gefunden. Folgen für diese Spec:
+
+1. **Immer für den Verlauf** (R4). Neue Abhängigkeit, ersetzt eigenen Umkehrcode.
+2. **Mehrere Bezugsquellen je Ausführung mit eigenem Preis**, nach dem Vorbild von Teil, Lieferantenteil und Preisstaffel in InvenTree. Tabelle `variant_sources` statt Preisspalten an der Ausführung (`data-model.md`). Mengenstaffeln bleiben der Folge-Spec.
+3. **Kurzer Vergleich der Ansicht**: eigener SVG-Editor gegen `konva`. Geprüft werden: Klick auf ein Teil mit Löchern (Gerade-Ungerade-Füllung), Skalieren und Drehen um den Ankerpunkt (nicht die Mitte), Einrasten an Kanten und Mitten mit Hilfslinien, 200 Teile mit je 500 Punkten unter 100 ms je Bild beim Ziehen, Bedienung per Tastatur. Das Ergebnis steht als Entscheidung in dieser Datei, bevor `StudioCanvas` gebaut wird.
+4. **`clipper2-wasm`** (BSL-1.0, aktiver gepflegt) als Ersatz hinter der Geometrie-Schnittstelle, falls `clipper2-js` am Prüfstand scheitert (R6). `makerjs` wird nicht als Rechenkern genutzt (offene Fehler bei `outline`, `combine` und SVG-Import).
+5. **Keine Werkzeuge mit beliebigem Code** für Agenten (Sicherheitsvorfälle bei CAD-MCP-Servern), bestätigt R2.
+6. **Für spätere Specs** (nicht jetzt): VTracer in WASM für Foto zu Silhouette, Ideen der Fingerzinken aus Boxes.py (GPL, nur Ideen), `replicad` und `manifold-3d` für 3D, Nesting als eigene Umsetzung oder getrennter Prozess.
