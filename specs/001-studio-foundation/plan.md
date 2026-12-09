@@ -6,13 +6,13 @@
 
 ## Summary
 
-haex-mas wird als Nuxt-4-Erweiterung für haex-vault gebaut (signiertes statisches Bundle im Iframe). Kern ist ein Katalog, aus dem alle Teile stammen (Katalogteile mit Ausführungen aus Material, Farbe, Größe und Bezugsquellen mit Preis sowie Tags), ein Projektdokument (Ebenen, Teile als Fassung des Katalogteils, Objekte, Vorlageninstanzen), eine Registratur typisierter Befehle mit Verlauf als Zeilenänderungen und ein SVG-Editor für die Handarbeit. Dieselben Befehle erreichen Agenten über neun Werkzeuge des Vaults (`apply_commands` als Stapel, Lesewerkzeuge, `delete_items` als einziges zerstörendes). Die Daten liegen in Tabellen mit echten Spalten, damit der Vault Änderungen je Feld über Geräte zusammenführt. Geometrie (Versatz, Schnitt, Prüfungen) läuft über `clipper2-js` hinter einer eigenen Schnittstelle. Die Begründungen stehen in [research.md](research.md).
+haex-mas wird als Nuxt-4-Erweiterung für haex-vault gebaut (signiertes statisches Bundle im Iframe). Kern ist ein Katalog, aus dem alle Teile stammen (Katalogteile mit Ausführungen aus Material, Farbe, Größe und Bezugsquellen mit Preis sowie Tags), ein Projektdokument (Ebenen, Teile als Fassung des Katalogteils, Objekte, Vorlageninstanzen), eine Registratur typisierter Befehle mit Verlauf als Zeilenänderungen und ein SVG-Editor für die Handarbeit. Dieselben Befehle erreichen Agenten über neun Werkzeuge des Vaults (`apply_commands` als Stapel, Lesewerkzeuge, `delete_items` als einziges zerstörendes). Die Daten liegen in Tabellen mit echten Spalten, damit der Vault Änderungen je Feld über Geräte zusammenführt. Geometrie (Versatz, Schnitt, Prüfungen) läuft über `clipper2-wasm` hinter einer eigenen Schnittstelle. Die Begründungen stehen in [research.md](research.md).
 
 ## Technical Context
 
 **Language/Version**: TypeScript (strict), Vue 3.5, Nuxt 4.2, Node aus dem Nix-Devshell (Version vom Flake festgelegt)
 
-**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `immer` 11, `clipper2-js` 1.2.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel). Offen bis zum Vergleich: `konva` mit `vue-konva` für die Ansicht (R14).
+**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `immer` 11, `clipper2-wasm` 0.4.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel). Offen bis zum Vergleich: `konva` mit `vue-konva` für die Ansicht (R14).
 
 **Storage**: Tabellen im verschlüsselten, geräteübergreifend abgeglichenen SQLite des Vaults über das SDK (spaltenweise Zusammenführung), siehe [data-model.md](data-model.md)
 
@@ -117,7 +117,7 @@ Gilt: `.spaex/constitution.md` (erzeugt von spaex). Die Datei `.specify/memory/c
 | TypeScript strict, Prüfung an Vertrauensgrenzen, keine unbehandelten Promises | Eingaben von Werkzeugen, SVG und Datenbank werden geprüft (R3, R6); ein Befehlsprüfer statt Typzusicherungen |
 | Eine Design-Quelle, geteilte Bausteine | `DESIGN.md` vorhanden, Abschnitt "UI Building Blocks" oben |
 | graphify-first beim Schreiben | greift, sobald Code existiert; der Graph wird nach jedem Commit erneuert |
-| Ponytail: nichts bauen, was es gibt, keine neue Abhängigkeit ohne Not | drei neue Abhängigkeiten (`immer`, `clipper2-js`, `svgpath`) mit Begründung in R4 und R6; Validierung bewusst ohne Bibliothek (R3); Marktsicht in `docs/marktueberblick.md` |
+| Ponytail: nichts bauen, was es gibt, keine neue Abhängigkeit ohne Not | drei neue Abhängigkeiten (`immer`, `clipper2-wasm`, `svgpath`) mit Begründung in R4 und R6; Validierung bewusst ohne Bibliothek (R3); Marktsicht in `docs/marktueberblick.md` |
 | Änderungen an Harness-Konfiguration sind prüfpflichtig | nicht berührt |
 
 Ergebnis: keine Verletzung, keine Einträge in Complexity Tracking. Nach Phase 1 erneut geprüft: unverändert.

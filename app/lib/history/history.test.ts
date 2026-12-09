@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { mulberry32 } from "~~/tests/helpers/random";
 import { createTestStorage } from "~~/tests/helpers/testDb";
 import { testRegistry } from "~~/tests/helpers/registry";
 import type { Actor } from "~/lib/commands/registry";
@@ -9,17 +10,6 @@ import { HISTORY_LIMIT, HistoryLog } from "./history";
 
 const user: Actor = { kind: "user", name: "" };
 const agent: Actor = { kind: "agent", name: "Codex" };
-
-/** A small seeded generator, so the random runs repeat exactly. */
-function mulberry32(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 let store: DocumentStore;
 let runner: CommandRunner;
