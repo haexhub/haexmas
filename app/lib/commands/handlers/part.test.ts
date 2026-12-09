@@ -253,7 +253,7 @@ describe("part.place with a relative place", () => {
     expect(failure(() => next({ relativeTo: "zz", edge: "right" })).code).toBe("not_found");
     expect(failure(() => next({ relativeTo: "id1" })).path).toBe("commands[0].args.place.edge");
     expect(failure(() => next({ relativeTo: "id1", edge: "right", x: 1, y: 1 })).message).toContain("only one form");
-    expect(failure(() => next({})).validValues).toEqual(["x and y", "relativeTo", "bounds"]);
+    expect(failure(() => next({})).validValues).toEqual(["x and y", "relativeTo", "bounds", "template"]);
     expect(failure(() => next({ x: 5 })).code).toBe("invalid_input");
     expect(failure(() => next({ relativeTo: "id1", edge: "right", align: "left" })).validValues).toEqual(["bottom", "top", "center"]);
   });

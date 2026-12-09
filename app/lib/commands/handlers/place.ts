@@ -10,6 +10,8 @@ import {
   type Edge,
   type Placement,
 } from "~/lib/geometry/placement";
+import { getTemplate, type TemplateParams } from "~/lib/templates/template";
+import "~/lib/templates/schwibbogen";
 import { CommandError, invalid } from "../errors";
 import type { Schema } from "../schema";
 
@@ -28,6 +30,10 @@ export type PlaceSpec = {
   offset?: number;
   align?: Align;
   bounds?: "center" | "left" | "right" | "top" | "bottom";
+  /** Id of a template instance; `anchor` names a point of the template, `baseline` the height of the foot in mm. */
+  template?: string;
+  anchor?: string;
+  baseline?: number;
 };
 
 export const placeSchema: Schema = {
@@ -35,7 +41,8 @@ export const placeSchema: Schema = {
   description:
     "Where the part goes. Give exactly one form: x and y (absolute, anchor point in mm, origin bottom left, y up); " +
     "relativeTo (id of a part or object) with edge (left, right, top, bottom) or center, plus optional offset (gap in mm) and align; " +
-    "or bounds (center, left, right, top, bottom of the build space) with optional offset (distance from that side).",
+    "or bounds (center, left, right, top, bottom of the build space) with optional offset (distance from that side); " +
+    "or template (id of a template instance) with anchor (a point of the template, see template.list) and optional baseline (height of the foot in mm, default the height of the anchor).",
   properties: {
     x: { type: "number", description: "x in mm." },
     y: { type: "number", description: "y in mm." },
@@ -49,6 +56,9 @@ export const placeSchema: Schema = {
       description: "How the two line up along the shared side. Beside (left, right): bottom, top or center, default bottom. Above or below: left, right or center, default center.",
     },
     bounds: { type: "string", enum: ["center", "left", "right", "top", "bottom"], description: "Place relative to the build space of the project." },
+    template: { type: "string", description: "Id of a template instance in the same project." },
+    anchor: { type: "string", description: "Name of a point of the template, for example arch-center." },
+    baseline: { type: "number", description: "Height in mm of the foot (the anchor point of the new part) above the bottom of the project." },
   },
 };
 
@@ -91,18 +101,35 @@ function boxOf(draft: Doc, id: string, projectId: string, path: string): Bounds 
   });
 }
 
+/** A named point of a template instance; `baseline` sets the height of the foot. */
+function templateAnchor(draft: Doc, spec: PlaceSpec, projectId: string, path: string): { x: number; y: number } {
+  const instance = draft.templateInstances[spec.template!];
+  if (!instance || instance.projectId !== projectId) {
+    throw new CommandError({ code: "not_found", message: `There is no template instance "${spec.template}" in this project. Take the id from read_project.`, path: `${path}.template` });
+  }
+  const template = getTemplate(instance.templateId);
+  const anchors = template.anchors(instance.params as TemplateParams);
+  const names = Object.keys(anchors);
+  if (spec.anchor === undefined) throw invalid(`template needs an anchor: ${names.join(", ")}.`, `${path}.anchor`, names);
+  const point = anchors[spec.anchor];
+  if (!point) throw invalid(`The template ${template.id} has no anchor "${spec.anchor}".`, `${path}.anchor`, names);
+  if (spec.baseline !== undefined && !Number.isFinite(spec.baseline)) throw invalid("baseline must be a number.", `${path}.baseline`);
+  return { x: point.x, y: spec.baseline ?? point.y };
+}
+
 /** The anchor position for the new part. Needs the contour of the part, because its size decides. */
 export function resolvePlace(draft: Doc, spec: PlaceSpec, ctx: PlaceContext, path = "args.place"): { x: number; y: number } {
   const forms = [
     spec.x !== undefined || spec.y !== undefined ? "x and y" : null,
     spec.relativeTo !== undefined ? "relativeTo" : null,
     spec.bounds !== undefined ? "bounds" : null,
+    spec.template !== undefined ? "template" : null,
   ].filter((form): form is string => form !== null);
   if (forms.length !== 1) {
     throw invalid(
-      forms.length === 0 ? "place needs a form: x and y, relativeTo, or bounds." : `Use only one form in place, got ${forms.join(" and ")}.`,
+      forms.length === 0 ? "place needs a form: x and y, relativeTo, bounds, or template." : `Use only one form in place, got ${forms.join(" and ")}.`,
       path,
-      ["x and y", "relativeTo", "bounds"],
+      ["x and y", "relativeTo", "bounds", "template"],
     );
   }
 
@@ -113,6 +140,8 @@ export function resolvePlace(draft: Doc, spec: PlaceSpec, ctx: PlaceContext, pat
     }
     return { x, y };
   }
+
+  if (spec.template !== undefined) return templateAnchor(draft, spec, ctx.projectId, path);
 
   const offset = spec.offset ?? 0;
   if (!Number.isFinite(offset)) throw invalid("offset must be a number.", `${path}.offset`);
