@@ -1,5 +1,6 @@
 import type { CommandRunner } from "~/lib/commands/run";
 import { CommandError, type CommandErrorInfo } from "~/lib/commands/errors";
+import { MAX_ANSWER_BYTES } from "~/lib/commands/limits";
 import type { DocumentStore } from "~/lib/document/store";
 
 /**
@@ -24,8 +25,7 @@ export interface ToolDeps {
 
 export type ToolDepsFn = () => Promise<ToolDeps>;
 
-/** The longest answer a tool hands to the agent: 64 KiB of text (contracts/tools.md). */
-export const MAX_ANSWER_BYTES = 64 * 1024;
+export { MAX_ANSWER_BYTES };
 
 /** The longest text of an unexpected error. */
 const MAX_ERROR_TEXT = 300;

@@ -85,7 +85,7 @@ function unlink(part: Part): void {
   part.templateRole = null;
 }
 
-const describeTemplate = (t: Template) => ({
+export const describeTemplate = (t: Template) => ({
   id: t.id,
   name: t.name,
   description: t.description,

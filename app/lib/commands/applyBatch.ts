@@ -113,6 +113,9 @@ export function applyBatch(
         const args = resolveRefs(entry.args ?? {}, results, index, "args");
         registry.validateArgs(entry.command, args);
         const result = def.run(draft, args as Record<string, unknown>, ctx);
+        // Read commands answer from the draft. Its proxies die with the batch, so the answer is
+        // copied to plain data now, while they are still alive.
+        if (result.data !== undefined) result.data = JSON.parse(JSON.stringify(result.data));
         results.push({ command: entry.command, ok: true, ...result });
       } catch (error) {
         throw error instanceof CommandError ? inBatch(error, index) : error;
