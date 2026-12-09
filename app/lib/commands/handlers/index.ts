@@ -11,6 +11,7 @@ import { variantCommands } from "./variant";
 import { partCommands } from "./part";
 import { partEditCommands } from "./partEdit";
 import { projectCommands } from "./project";
+import { templateCommands } from "./template";
 
 /** Every command of the extension. Each task that adds handlers appends its list here. */
 export const allCommands: CommandDef[] = [
@@ -24,6 +25,7 @@ export const allCommands: CommandDef[] = [
   ...variantCommands,
   ...sourceCommands,
   ...tagCommands,
+  ...templateCommands,
   ...historyCommands,
 ];
 
