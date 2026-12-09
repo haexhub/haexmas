@@ -182,3 +182,16 @@ export function closeRing(points: readonly Point[]): { ring: Point[]; wasOpen: b
   const closed = !!first && !!last && points.length > 1 && Math.abs(first[0] - last[0]) <= EPS && Math.abs(first[1] - last[1]) <= EPS;
   return { ring, wasOpen: !closed };
 }
+
+/** The contour moved so that its bounding box starts at (0, 0). */
+export function toOrigin(contour: Kontur): Kontur {
+  const bounds = contourBounds(contour);
+  if (!bounds) return contour;
+  return {
+    rings: contour.rings.map((ring) => ({
+      points: ring.points.map(([x, y]): Point => [round3(x - bounds.minX), round3(y - bounds.minY)]),
+    })),
+  };
+}
+
+const round3 = (n: number): number => Math.round(n * 1e4) / 1e4;

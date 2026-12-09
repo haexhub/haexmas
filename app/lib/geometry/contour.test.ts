@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Kontur } from "~/lib/document/types";
-import { closeRing, contourArea, contourBounds, nestRings, normalizeRing, pointInRing, ringArea, validateContour, type Point } from "./contour";
+import { closeRing, contourArea, contourBounds, nestRings, normalizeRing, pointInRing, ringArea, toOrigin, validateContour, type Point } from "./contour";
 
 const square = (x: number, y: number, size: number): { points: Point[] } => ({
   points: [[x, y], [x + size, y], [x + size, y + size], [x, y + size]],
@@ -85,5 +85,16 @@ describe("nestRings and contourArea", () => {
 
   it("subtracts holes and adds islands again under the even-odd rule", () => {
     expect(contourArea(nested)).toBe(100 * 100 - 60 * 60 + 20 * 20 + 10 * 10);
+  });
+});
+
+describe("toOrigin", () => {
+  it("moves the bounding box to (0, 0) and keeps the shape", () => {
+    const moved = toOrigin({ rings: [{ points: [[10, 20], [30, 20], [30, 25], [10, 25]] }] });
+    expect(moved.rings[0]!.points).toEqual([[0, 0], [20, 0], [20, 5], [0, 5]]);
+  });
+
+  it("leaves an empty contour alone", () => {
+    expect(toOrigin({ rings: [] })).toEqual({ rings: [] });
   });
 });

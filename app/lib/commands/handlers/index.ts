@@ -1,11 +1,27 @@
 import type { CommandDef } from "../registry";
 import { CommandRegistry } from "../registry";
+import { catalogCommands } from "./catalog";
+import { colorCommands } from "./color";
 import { historyCommands } from "./history";
 import { layerCommands } from "./layer";
+import { materialCommands } from "./material";
+import { sourceCommands } from "./source";
+import { tagCommands } from "./tag";
+import { variantCommands } from "./variant";
 import { projectCommands } from "./project";
 
 /** Every command of the extension. Each task that adds handlers appends its list here. */
-export const allCommands: CommandDef[] = [...projectCommands, ...layerCommands, ...historyCommands];
+export const allCommands: CommandDef[] = [
+  ...projectCommands,
+  ...layerCommands,
+  ...catalogCommands,
+  ...colorCommands,
+  ...materialCommands,
+  ...variantCommands,
+  ...sourceCommands,
+  ...tagCommands,
+  ...historyCommands,
+];
 
 export function createRegistry(): CommandRegistry {
   const registry = new CommandRegistry();

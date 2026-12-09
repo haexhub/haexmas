@@ -1,4 +1,4 @@
-import type { Doc, Layer, Project } from "~/lib/document/types";
+import type { CatalogItem, CatalogVariant, Color, Doc, Layer, Material, Project, VariantSource } from "~/lib/document/types";
 import { CommandError, invalid } from "../errors";
 
 /** Checks the schema subset cannot express, shared by the command handlers. Paths are `args.<field>`. */
@@ -48,4 +48,51 @@ export function projectLayers(draft: Doc, projectId: string): Layer[] {
   return Object.values(draft.layers)
     .filter((layer) => layer.projectId === projectId)
     .sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : 1));
+}
+
+function notFound(what: string, id: string, field: string, hint: string): CommandError {
+  return new CommandError({
+    code: "not_found",
+    message: `There is no ${what} "${id}". ${hint}`,
+    path: `args.${field}`,
+  });
+}
+
+export function findColor(draft: Doc, id: string, field = "id"): Color {
+  const color = draft.colors[id];
+  if (!color) throw notFound("color", id, field, "Take the id from search_catalog or read_project.");
+  return color;
+}
+
+export function findMaterial(draft: Doc, id: string, field = "id"): Material {
+  const material = draft.materials[id];
+  if (!material) throw notFound("material", id, field, "Take the id from search_catalog or read_project.");
+  return material;
+}
+
+/** A conflict that names what still depends on the row (contracts/tools.md, `conflict`). */
+export function inUse(what: string, name: string, users: string[], field = "id"): CommandError {
+  return new CommandError({
+    code: "conflict",
+    message: `${what} "${name}" is still used by ${users.join(", ")}. Change or delete those first.`,
+    path: `args.${field}`,
+  });
+}
+
+export function findItem(draft: Doc, id: string, field = "item"): CatalogItem {
+  const item = draft.catalogItems[id];
+  if (!item) throw notFound("catalog item", id, field, "Take the id from search_catalog.");
+  return item;
+}
+
+export function findVariant(draft: Doc, id: string, field = "id"): CatalogVariant {
+  const variant = draft.catalogVariants[id];
+  if (!variant) throw notFound("variant", id, field, "Take the id from search_catalog with depth full.");
+  return variant;
+}
+
+export function findSource(draft: Doc, id: string, field = "id"): VariantSource {
+  const source = draft.variantSources[id];
+  if (!source) throw notFound("source", id, field, "Take the id from search_catalog with depth full.");
+  return source;
 }
