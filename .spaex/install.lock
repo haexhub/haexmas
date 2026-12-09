@@ -3,7 +3,7 @@
     ".code-checks/check.py": "sha256:a764b5f2d0174d6d0c79a9595b4bf557999d7785e10999f820b1b1cd4827154b",
     ".code-checks/commit_msg.py": "sha256:0c3e37a3585a33dd7066a223b53fb1b55363e0ba96c38880a2f52b290407ff06"
   },
-  "generation_id": "g_20261209T140841Z_e3b0",
+  "generation_id": "g_20261209T141031Z_e3b0",
   "molecules": [
     {
       "id": "com.github.haexmas.atoms.ast-grep",
@@ -56,7 +56,7 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "hook_status": "failed",
+      "hook_status": "ok",
       "id": "com.github.haexmas.atoms.graphify-first-authoring",
       "paths": [
         ".spaex/constitution.md"
