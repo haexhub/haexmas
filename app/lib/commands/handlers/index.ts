@@ -9,6 +9,7 @@ import { sourceCommands } from "./source";
 import { tagCommands } from "./tag";
 import { variantCommands } from "./variant";
 import { partCommands } from "./part";
+import { partEditCommands } from "./partEdit";
 import { projectCommands } from "./project";
 
 /** Every command of the extension. Each task that adds handlers appends its list here. */
@@ -17,6 +18,7 @@ export const allCommands: CommandDef[] = [
   ...layerCommands,
   ...catalogCommands,
   ...partCommands,
+  ...partEditCommands,
   ...colorCommands,
   ...materialCommands,
   ...variantCommands,
