@@ -9,7 +9,7 @@ export interface Statement {
 }
 
 /** A drizzle instance that never talks to a database: it only renders SQL with its parameters. */
-const renderer = drizzle(async () => ({ rows: [] }));
+export const renderer = drizzle(async () => ({ rows: [] }));
 
 type AnyRow = Record<string, unknown>;
 

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { SqliteRemoteDatabase } from "drizzle-orm/sqlite-proxy";
 import type * as schema from "~/database/schemas";
 import { tables } from "~/database/schemas";
-import type { Statement } from "./patchSql";
+import { renderer, type Statement } from "./patchSql";
 import { emptyDoc, type Doc, type DocTableName } from "./types";
 
 export type { Statement };
@@ -49,46 +49,61 @@ export class DocumentStore {
     return result;
   }
 
+  /** A drizzle instance that only renders SQL, for code that plans statements. */
+  renderer() {
+    return renderer;
+  }
+
   async write(statements: Statement[]): Promise<void> {
     if (statements.length === 0) return;
     await this.storage.transaction(statements);
   }
 
   async loadCatalog(): Promise<void> {
+    const next: Doc = { ...this.doc };
     for (const name of CATALOG_TABLES) {
       const rows = (await this.storage.orm.select().from(tables[name] as never)) as Record<string, unknown>[];
-      (this.doc[name] as Record<string, AnyRow>) = Object.fromEntries(
-        rows.map((r) => [r.id as string, withoutTimestamps(r)]),
-      );
+      (next[name] as Record<string, AnyRow>) = Object.fromEntries(rows.map((r) => [r.id as string, withoutTimestamps(r)]));
     }
+    this.doc = next;
   }
 
   /** Load one project and its layers, template instances, objects and parts. Returns false if it does not exist. */
   async loadProject(id: string): Promise<boolean> {
     const found = await this.storage.orm.select().from(tables.projects).where(eq(tables.projects.id, id));
     if (found.length === 0) return false;
-    this.doc.projects[id] = withoutTimestamps(found[0]!) as never;
+    // The document is replaced, never edited in place: Immer freezes what commands return.
+    const next = this.withoutProject(this.doc, id);
+    next.projects = { ...next.projects, [id]: withoutTimestamps(found[0]!) as never };
     for (const name of PROJECT_TABLES) {
       const table = tables[name];
       const rows = (await this.storage.orm
         .select()
         .from(table as never)
         .where(eq(table.projectId, id))) as Record<string, unknown>[];
-      this.removeProjectRows(name, id);
-      for (const row of rows) (this.doc[name] as Record<string, AnyRow>)[row.id as string] = withoutTimestamps(row);
+      (next[name] as Record<string, AnyRow>) = {
+        ...(next[name] as Record<string, AnyRow>),
+        ...Object.fromEntries(rows.map((r) => [r.id as string, withoutTimestamps(r)])),
+      };
     }
+    this.doc = next;
     return true;
   }
 
   unloadProject(id: string): void {
-    this.doc.projects = Object.fromEntries(Object.entries(this.doc.projects).filter(([key]) => key !== id));
-    for (const name of PROJECT_TABLES) this.removeProjectRows(name, id);
+    this.doc = this.withoutProject(this.doc, id);
   }
 
-  private removeProjectRows(name: (typeof PROJECT_TABLES)[number], projectId: string): void {
-    const rows = this.doc[name] as Record<string, { projectId: string }>;
-    (this.doc[name] as Record<string, { projectId: string }>) = Object.fromEntries(
-      Object.entries(rows).filter(([, row]) => row.projectId !== projectId),
-    );
+  /** A copy of `doc` without the project row and the rows that belong to it. */
+  private withoutProject(doc: Doc, projectId: string): Doc {
+    const next: Doc = { ...doc };
+    next.projects = Object.fromEntries(Object.entries(doc.projects).filter(([key]) => key !== projectId));
+    for (const name of PROJECT_TABLES) {
+      const rows = doc[name] as Record<string, { projectId: string }>;
+      (next[name] as Record<string, { projectId: string }>) = Object.fromEntries(
+        Object.entries(rows).filter(([, row]) => row.projectId !== projectId),
+      );
+    }
+    return next;
   }
 }
