@@ -46,10 +46,10 @@ Nichts. Kein Artefakt in `haexmas` deckt etwas ab, und in `haextension` ist alle
 | Neu | Kandidat | Warum nicht erweiterbar | Datei (geplant) |
 |---|---|---|---|
 | Vault-Store: Migrationen, Datenbank, Design und Sprache vom Vault übernehmen | `haex-draw/app/stores/haexvault.ts:1-76` (Repository `haextension`) | App-lokal in `haextension`. Es als gemeinsames Stück herauszuziehen würde alle Apps dort verändern. | `app/stores/haexvault.ts` |
-| Werkzeuge für Agenten nach dem Muster von haex-mail | `haex-mail/app/tools/index.ts` (`createTools(deps)`), `manifest.test.ts` (Manifest und Handler bleiben gleich), `noSecrets.test.ts` (keine Zugangsdaten) | Muster, kein Paket. Die Tests prüfen genau, was unsere Spec fordert (FR-021, FR-054). | `app/tools/index.ts`, `app/tools/manifest.test.ts`, `app/tools/noSecrets.test.ts` |
+| Werkzeuge für Agenten nach dem Muster von haex-mail | `haex-mail/app/tools/index.ts` (`createTools(deps)`), `manifest.test.ts` (Manifest und Handler bleiben gleich), `noSecrets.test.ts` (keine Zugangsdaten) | Muster, kein Paket. Die Tests prüfen genau, was unsere Spec fordert (FR-033, FR-066). | `app/tools/index.ts`, `app/tools/manifest.test.ts`, `app/tools/noSecrets.test.ts` |
 | Ansicht mit Zoom zum Mauszeiger, Verschieben und Pinch | `haex-draw/app/composables/useCanvasZoom.ts`, `useCanvasKeyboard.ts` (`isTypingTarget`) | Hängen an `useCanvasStore` von haex-draw (Strichzeichnen, Pixelraum). Wir brauchen Millimeterraum. Die Rechnung und `isTypingTarget` werden übernommen. | `app/composables/useViewport.ts`, `useEditorKeyboard.ts` |
-| SVG lesen und in Konturen umrechnen | `haex-draw/app/composables/useSvgImport.ts:19-95` (`parseSvg`), `utils/canvas/svgStencil.ts` | Es sammelt nur Pfadtexte, kennt keine Transformationen, keine Kurvenglättung auf eine Genauigkeit in mm und keine Löcher (FR-025). Die Umwandlung von rect, circle, ellipse und polygon in Pfade wird übernommen. | `app/lib/svg/parseSvg.ts`, `app/lib/geometry/contour.ts` |
-| Verlauf mit Rückgängig | `haex-draw/app/stores/canvas.ts:15-91`, Bibliothek `immer` (Patches und Gegenpatches) | Der Verlauf dort liegt nur im Speicher, hat keinen Urheber, keine Stapel und überlebt keinen Neustart (FR-036, FR-037). `immer` wird genutzt (R4), die Speicherung, Kürzung und der Urheber sind unsere. | `app/lib/history/` |
+| SVG lesen und in Konturen umrechnen | `haex-draw/app/composables/useSvgImport.ts:19-95` (`parseSvg`), `utils/canvas/svgStencil.ts` | Es sammelt nur Pfadtexte, kennt keine Transformationen, keine Kurvenglättung auf eine Genauigkeit in mm und keine Löcher (FR-037). Die Umwandlung von rect, circle, ellipse und polygon in Pfade wird übernommen. | `app/lib/svg/parseSvg.ts`, `app/lib/geometry/contour.ts` |
+| Verlauf mit Rückgängig | `haex-draw/app/stores/canvas.ts:15-91`, Bibliothek `immer` (Patches und Gegenpatches) | Der Verlauf dort liegt nur im Speicher, hat keinen Urheber, keine Stapel und überlebt keinen Neustart (FR-048, FR-049). `immer` wird genutzt (R4), die Speicherung, Kürzung und der Urheber sind unsere. | `app/lib/history/` |
 | Dokumentmodell, Befehle, Prüfungen, Vorlage Schwibbogen, Katalog, Suche, Tiefenberechnung | nichts Vergleichbares | Neu, das ist der Kern dieser Spec. | `app/lib/document/`, `app/lib/commands/`, `app/lib/checks/`, `app/lib/templates/`, `app/lib/catalog/` |
 
 **Platzierung:** Die Ordner `app/lib/…` halten jeweils eine Aufgabe, so wächst keine Datei über die Grenze.
@@ -93,6 +93,8 @@ Nichts. `UiEntityTile` war der nächste Kandidat für die Katalogkachel. Es ist 
 | `CatalogPanel` und Katalogkachel (Vorschaubild, Name, Tags, Maße, Filter) | Siehe `UiEntityTile` oben | `CatalogPanel.vue` |
 | `VariantEditor` | Zeilen mit Material, Farbe, Größenangabe, Preis, Bezugsquelle gibt es nirgends | `VariantEditor.vue` |
 | `ColorSwatch` (Farbe aus den Daten wählen oder anlegen: Name, Farbwert, Durchsichtigkeit) | haex-draws `ColorPicker.vue` hängt an einem Zeichen-Paletten-Store | `ColorSwatch.vue` |
+| `ShapeBuilder` (Grundformen Rechteck, Ellipse, Polygon aus angeklickten Punkten, FR-020) | Keine Zeichenfläche in der Schicht, und sie bleibt bewusst klein (der volle Vektor-Editor ist eine spätere Spec) | `ShapeBuilder.vue` |
+| `MaterialManager` (Materialart, Farbe, Plattenformat, Mindeststegbreite, Standarddicke) | Es gibt keine Verwaltung für Daten mit eigenen Feldern, nur Tabellen und Dialoge zum Zusammenbauen | `MaterialManager.vue` |
 | `TagInput` | Umhüllt `ShadcnTagsInput` um Vorschläge aus dem Katalog und das Bereinigen (Groß- und Kleinschreibung, Leerzeichen) | `TagInput.vue` |
 | `PropertyPanel`, `CheckList`, `HistoryPanel` | Fachlich, keine Entsprechung in der Schicht | `PropertyPanel.vue`, `CheckList.vue`, `HistoryPanel.vue` |
 | Layouts `editor` und `catalog` | Keine Arbeitsflächen-Layouts in haex-ui | `app/layouts/editor.vue`, `app/layouts/catalog.vue` |
@@ -150,21 +152,21 @@ app/
 ├── layouts/                   # editor.vue, catalog.vue
 ├── pages/                     # index (Projekte), editor/[id], catalog/
 ├── components/studio/         # StudioCanvas, StudioToolbar, PartList, CatalogPanel,
-│                              # VariantEditor, ColorSwatch, TagInput, PropertyPanel,
+│                              # VariantEditor, ColorSwatch, TagInput, ShapeBuilder, MaterialManager, PropertyPanel,
 │                              # CheckList, HistoryPanel
-├── composables/               # useViewport, useEditorKeyboard, useDragTransform
-├── stores/                    # haexvault, document, catalog, editor
+├── composables/               # useViewport, useSelection, useEditorKeyboard, useDragTransform, useSvgDrop, useAgentNotice
+├── stores/                    # haexvault, catalog (der Dokumentspeicher liegt in lib/document/store.ts)
 ├── tools/                     # index.ts, je Werkzeug eine Datei, manifest.test.ts, noSecrets.test.ts
 ├── lib/
 │   ├── document/              # Typen, Tiefe (depthOf), Platzierung, Transformationen
 │   ├── commands/              # Registratur, Prüfer, Handler je Gruppe, applyBatch
-│   ├── history/               # Zeilenänderungen, Rückgängig, Wiederholen, Kürzen
+│   ├── history/               # Verlaufseinträge aus Immer-Patches, Rückgängig, Wiederholen, Kürzen
 │   ├── catalog/               # Suche, Tags, Ausführungen, Fassung, Revision
-│   ├── geometry/              # Kontur, Glättung, Clipper-Adapter, Vereinfachung, Begrenzung
+│   ├── geometry/              # Kontur, Glättung, Clipper-Adapter, Begrenzung
 │   ├── svg/                   # parseSvg (Einlesen, Normalisieren)
 │   ├── checks/                # eine Datei je Prüfung, run.ts
 │   ├── templates/             # schwibbogen.ts, Schnittstelle der Vorlagen
-│   └── render/                # Szene zu SVG, Vorschau für Agenten, Deckkraft je Stufe
+│   └── render/                # Szene zu SVG, Vorschau für Agenten (mit Vereinfachung), Deckkraft je Stufe
 ├── database/                  # schemas/, migrations/
 └── i18n/locales/              # de.json, en.json
 tests/

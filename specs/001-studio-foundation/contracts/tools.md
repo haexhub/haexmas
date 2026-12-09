@@ -10,7 +10,7 @@ Jede Antwort ist ein JSON-Objekt als Text.
 
 Erfolg: `{ "ok": true, ... }`, dazu je Werkzeug die unten genannten Felder.
 
-Fehler: `{ "ok": false, "error": { "code", "message", "path"?, "validValues"? , "commandIndex"? } }`. `message` nennt die Ursache, `validValues` die erlaubten Werte, `path` die Stelle in der Eingabe. Ein Fehler hat **nichts** am Projekt oder Katalog verändert (FR-022).
+Fehler: `{ "ok": false, "error": { "code", "message", "path"?, "validValues"? , "commandIndex"? } }`. `message` nennt die Ursache, `validValues` die erlaubten Werte, `path` die Stelle in der Eingabe. Ein Fehler hat **nichts** am Projekt oder Katalog verändert (FR-034).
 
 Fehlercodes: `invalid_input`, `unknown_command`, `not_found`, `locked` (nennt das gesperrte Teil), `needs_destructive` (Befehl gehört zu `delete_items`), `no_project` (mehrere offen oder keines), `conflict` (Verweise vorhanden, nennt sie), `too_large` (Antwort wäre über dem Limit, Hinweis auf Ausschnitt oder Seite), `invalid_contour`.
 
@@ -60,13 +60,13 @@ Antwort: `results: [{ command, ok, ids, summary }]` (`ids`: Kennungen der angele
 
 ### undo_redo
 
-Wirkungsart `change`. Eingabe: `project`, `action` (`undo` oder `redo`), `steps` (Standard 1, höchstens 20). Antwort: `applied` (Schritte mit Beschreibung und Urheber), `canUndo`, `canRedo`. Stellt auch Schritte des Nutzers zurück (Verlauf gilt für das ganze Projekt, FR-036).
+Wirkungsart `change`. Eingabe: `project`, `action` (`undo` oder `redo`), `steps` (Standard 1, höchstens 20). Antwort: `applied` (Schritte mit Beschreibung und Urheber), `canUndo`, `canRedo`. Stellt auch Schritte des Nutzers zurück (Verlauf gilt für das ganze Projekt, FR-048).
 
 ## Zerstören
 
 ### delete_items
 
-Wirkungsart `destructive`. Der Vault fragt vor jedem Aufruf (FR-021, FR-055).
+Wirkungsart `destructive`. Der Vault fragt vor jedem Aufruf (FR-033, FR-067).
 
 Eingabe: `agent`, `brief`, `items` (Liste von `{ kind, id }` mit `kind` aus `project`, `layer`, `part`, `object`, `template_instance`, `catalog_item`, `variant`, `source`, `material`, `color`), `options`: `deleteParts` (bei Ebene und Material), `moveToLayer` (Kennung), `detachParts` (bei Vorlageninstanz: Teile behalten statt löschen).
 
@@ -74,5 +74,5 @@ Antwort: wie `apply_commands`. Löschen von Ebene, Material oder Farbe mit Abhä
 
 ## Was es absichtlich nicht gibt
 
-- Kein Werkzeug zum **Sperren** oder Entsperren: nur der Nutzer sperrt (FR-027). Agenten lesen `locked`.
-- Kein Werkzeug mit Zugangsdaten, Netzwerk oder Dateizugriff (FR-002, FR-054). Ein Test prüft, dass kein Schema und keine Beschreibung ein solches Feld enthält.
+- Kein Werkzeug zum **Sperren** oder Entsperren: nur der Nutzer sperrt (FR-039). Agenten lesen `locked`.
+- Kein Werkzeug mit Zugangsdaten, Netzwerk oder Dateizugriff (FR-002, FR-066). Ein Test prüft, dass kein Schema und keine Beschreibung ein solches Feld enthält.

@@ -148,7 +148,7 @@ Tiefenposition und Gesamttiefe werden nicht gespeichert, siehe `depthOf` in `res
 | visible, locked | 0/1 | |
 | origin | JSON | wie bei Katalogteilen (Art, Quelle, Urheber, Lizenz, Agent, Auftrag) |
 
-Ein Objekt hat keine Ebene und keine Tiefe, nur seine Teile (FR-030). Objekte enthalten keine Objekte.
+Ein Objekt hat keine Ebene und keine Tiefe, nur seine Teile (FR-042). Objekte enthalten keine Objekte.
 
 ### parts
 
@@ -258,4 +258,4 @@ Verweise von `parts` und `objects` auf den Katalog sind absichtlich lose, weil d
 - Dicke größer als 0 (FR-011), Skalierung größer als 0, Preis einer Bezugsquelle nicht negativ und mit Währung, mindestens eine Größe bei `fixed`.
 - Ein Teil ohne Ausführung ist nicht einsetzbar (FR-025).
 - Löschen von Ebene, Material oder Farbe mit Abhängigen ist abgewiesen und nennt sie. Teile wandern nur mit ausdrücklicher Angabe auf eine andere Ebene.
-- Kein Feld für Zugangsdaten in irgendeiner Tabelle (FR-054, SC-014).
+- Kein Feld für Zugangsdaten in irgendeiner Tabelle (FR-066, SC-014).

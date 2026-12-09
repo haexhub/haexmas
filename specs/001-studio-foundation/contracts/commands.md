@@ -1,6 +1,6 @@
 # Vertrag: Befehle
 
-Die Befehle sind das einzige Mittel, das Projekt oder Katalog zu ändern (FR-019). Die Oberfläche ruft dieselben Funktionen aus der Registratur in `app/lib/commands/` auf, `apply_commands` und `delete_items` rufen sie über die Werkzeuge. Jeder Befehl hat:
+Die Befehle sind das einzige Mittel, das Projekt oder Katalog zu ändern (FR-031). Die Oberfläche ruft dieselben Funktionen aus der Registratur in `app/lib/commands/` auf, `apply_commands` und `delete_items` rufen sie über die Werkzeuge. Jeder Befehl hat:
 
 - **Name** im Format `gruppe.aktion` (nur in dieser Spec, keine Eingabe des Manifests),
 - **Wirkungsart**: `read`, `change` oder `destructive`,
@@ -8,19 +8,22 @@ Die Befehle sind das einzige Mittel, das Projekt oder Katalog zu ändern (FR-019
 - **Eingabe** im Schema der Teilmenge (`type`, `description`, `properties`, `required`, `items`, `enum`),
 - **Ergebnis**: `{ ids, summary }` und die Zeilenänderungen für den Verlauf.
 
-Zerstörende Befehle laufen nur über `delete_items` (Agent) oder mit Bestätigung in der Oberfläche, wo sie das Design verlangt (Projekt, Katalog). Alle anderen laufen über `apply_commands` oder direkt aus der Oberfläche. Gruppen unten. Die Spalte "Akteure" ist die dokumentierte Abweichung von FR-028.
+Zerstörende Befehle laufen nur über `delete_items` (Agent) oder mit Bestätigung in der Oberfläche, wo sie das Design verlangt (Projekt, Katalog). Alle anderen laufen über `apply_commands` oder direkt aus der Oberfläche. Gruppen unten. Die Spalte "Akteure" ist die dokumentierte Abweichung von FR-040.
 
-Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, y }` absolut, oder `{ relativeTo: kennung, edge | center, offset }` bezogen auf ein anderes Teil oder Objekt, oder `{ bounds: 'center' | 'left' | 'right' | 'top' | 'bottom', offset }` bezogen auf den Bauraum, oder `{ template: instanzKennung, anchor: 'arch-center' | ..., baseline: mm }` bezogen auf eine Vorlage (FR-033). `describe_commands` liefert das Schema.
+Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, y }` absolut, oder `{ relativeTo: kennung, edge | center, offset }` bezogen auf ein anderes Teil oder Objekt, oder `{ bounds: 'center' | 'left' | 'right' | 'top' | 'bottom', offset }` bezogen auf den Bauraum, oder `{ template: instanzKennung, anchor: 'arch-center' | ..., baseline: mm }` bezogen auf eine Vorlage (FR-045). `describe_commands` liefert das Schema.
 
 ## Projekt und Vorlage
 
 | Befehl | Wirkung | Akteure | Eingabe (Kern) |
 |---|---|---|---|
 | project.create | change | both | `name`, `bounds?` |
+| project.list | read | both | keine |
+| project.open | read | both | `project` |
 | project.rename | change | both | `project`, `name` |
 | project.set_bounds | change | both | `project`, `width`, `height` |
 | project.set_settings | change | both | `project`, `minWeb?`, `stepSmall?`, `stepLarge?`, `grid?` |
 | project.delete | destructive | both (Bestätigung) | `project` |
+| template.list | read | both | keine |
 | template.instantiate | change | both | `project`, `template`, `params`, `layers?` |
 | template.set_params | change | both | `instance`, `params` |
 | template.detach | change | both | `instance` oder `parts` |
