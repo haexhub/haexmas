@@ -12,7 +12,7 @@
 
 **Extends**: `@haex-space/ui` (haex-ui), its `DESIGN.md` in the package root. Hier steht nur, was haex-mas ergänzt oder anders macht. Regeln von haex-ui werden nicht wiederholt.
 
-Stand: Es gibt noch keinen Oberflächencode. Pfade unter "Components" und "Layouts" sind geplant und werden mit der ersten Umsetzung bestätigt oder korrigiert.
+Stand: Die Bausteine für Katalog und Editor-Ansicht (US1, US2) sind umgesetzt, aber noch nicht im Browser geprüft. Was noch "(geplant)" heißt, folgt mit späteren Aufgaben.
 
 ## 1. Character
 
@@ -44,14 +44,14 @@ Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der St
 
 | Component | Use it for | Variants | States and behaviour | Path |
 | --------- | ---------- | -------- | -------------------- | ---- |
-| Ansicht (Canvas) | Entwurf zeigen und von Hand bearbeiten | 2D-Frontansicht; 3D folgt mit einer späteren Spec | Auswahl, Ziehpunkte, Einrasten, Zoom mit Mausrad, Verschieben mit Leertaste plus Ziehen | `app/components/studio/StudioCanvas.vue` (geplant) |
+| Ansicht (Canvas) | Entwurf zeigen und von Hand bearbeiten | 2D-Frontansicht; 3D folgt mit einer späteren Spec | Auswahl, Ziehpunkte, Einrasten, Zoom mit Mausrad, Verschieben mit Leertaste plus Ziehen | `app/components/studio/StudioCanvas.vue` |
 | Werkzeugleiste | Werkzeuge wählen | Auswahl, Verschieben, Skalieren, Drehen | Aktives Werkzeug in `primary`-Fläche, Tastenkürzel im Tooltip | `app/components/studio/StudioToolbar.vue` (geplant) |
-| Teileliste | Ebenen, Teile, Objekte als Baum | Eintrag mit Sichtbarkeit und Sperre | Auswahl in Liste und Ansicht sind dieselbe Auswahl; Sperre zeigt ein Schlosssymbol und ist nur vom Nutzer änderbar | `app/components/studio/PartList.vue` (geplant) |
-| Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft; `compact` als linker Bereich im Editor, `page` als volle Katalogseite | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` (geplant) |
-| Tag-Feld | Tags an Katalogteilen vergeben und filtern | Eingabe mit Vorschlägen, Tags als Chips | Vorschläge aus vorhandenen Tags, Groß- und Kleinschreibung egal, Enter oder Komma setzt das Tag | `app/components/studio/TagInput.vue` (geplant) |
-| Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` (geplant) |
-| Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` (geplant) |
-| Grundformen | Neues Katalogteil von Hand aus Rechteck, Ellipse oder Polygon aus angeklickten Punkten konstruieren | Rechteck, Ellipse, Polygon | Punkte setzen per Klick, Enter schließt, Esc verwirft; ersetzt nicht den späteren Vektor-Editor | `app/components/studio/ShapeBuilder.vue` (geplant) |
+| Teileliste | Ebenen, Teile, Objekte als Baum | Eintrag mit Sichtbarkeit und Sperre | Auswahl in Liste und Ansicht sind dieselbe Auswahl; Sperre zeigt ein Schlosssymbol und ist nur vom Nutzer änderbar | `app/components/studio/PartList.vue` |
+| Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft; `compact` als linker Bereich im Editor, `page` als volle Katalogseite | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` |
+| Tag-Feld | Tags an Katalogteilen vergeben und filtern | Eingabe mit Vorschlägen, Tags als Chips | Vorschläge aus vorhandenen Tags, Groß- und Kleinschreibung egal, Enter oder Komma setzt das Tag | `app/components/studio/TagInput.vue` |
+| Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` |
+| Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` |
+| Grundformen | Neues Katalogteil von Hand aus Rechteck, Ellipse oder Polygon aus angeklickten Punkten konstruieren | Rechteck, Ellipse, Polygon | Punkte setzen per Klick, "Letzten entfernen" nimmt einen zurück, die Fläche schließt sich selbst; ersetzt nicht den späteren Vektor-Editor | `app/components/studio/ShapeBuilder.vue` |
 | Materialverwaltung | Materialien mit Art, Farbe, Plattenformat, Mindeststegbreite und Standarddicke pflegen | Liste, Bearbeiten im Dialog | Löschen eines genutzten Materials wird abgewiesen und nennt die Ausführungen | `app/components/studio/MaterialManager.vue` (geplant) |
 | Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
 | Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |

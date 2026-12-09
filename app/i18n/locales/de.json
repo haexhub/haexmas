@@ -73,6 +73,86 @@
     "chooseVariantText": "{name} gibt es in mehreren Ausführungen.",
     "noVariant": "{name} hat noch keine Ausführung und lässt sich nicht einsetzen.",
     "noLayer": "Das Projekt hat keine Ebene. Lege zuerst eine Ebene an.",
-    "placed": "{name} eingesetzt"
+    "placed": "{name} eingesetzt",
+    "revision": "Stand {n}",
+    "delete": "Löschen",
+    "deleteTitle": "„{name}“ aus dem Katalog löschen?",
+    "deleteText": "Ausführungen und Tags gehen mit. Teile in Projekten behalten ihre Fassung. Du kannst das mit Rückgängig zurücknehmen.",
+    "pickOne": "Wähle links ein Teil, um es zu bearbeiten, oder lege ein neues an."
+  },
+  "colors": {
+    "new": "Neue Farbe",
+    "name": "Name",
+    "value": "Farbwert (#rrggbb)",
+    "badValue": "Ein Farbwert wie #d9b27c",
+    "transparency": "Durchsichtigkeit",
+    "opaque": "Deckend",
+    "translucent": "Durchscheinend",
+    "clear": "Klar",
+    "create": "Farbe anlegen"
+  },
+  "variants": {
+    "title": "Ausführungen",
+    "add": "Ausführung hinzufügen",
+    "none": "Noch keine Ausführung. Ohne Ausführung lässt sich das Teil nicht einsetzen.",
+    "delete": "Ausführung löschen",
+    "colorOfMaterial": "Farbe des Materials",
+    "sizeFree": "Frei",
+    "sizeFixed": "Feste Größen",
+    "minWidth": "Min. Breite (mm)",
+    "minHeight": "Min. Höhe (mm)",
+    "maxWidth": "Max. Breite (mm)",
+    "maxHeight": "Max. Höhe (mm)",
+    "sizesList": "Größen in mm, zum Beispiel 40 × 30; 60 × 45",
+    "badNumber": "Eine Zahl größer als 0 eingeben.",
+    "bothOrNone": "Breite und Höhe gehören zusammen.",
+    "badSize": "„{text}“ ist keine Größe wie 40 × 30.",
+    "needSize": "Mindestens eine Größe angeben.",
+    "sources": "Bezugsquellen",
+    "addSource": "Quelle hinzufügen",
+    "noSources": "Keine Bezugsquelle. Preis und Shop sind freiwillig.",
+    "shop": "Shop",
+    "price": "Preis",
+    "currency": "Währung",
+    "url": "Link",
+    "deleteSource": "Quelle löschen",
+    "newShop": "Neuer Shop"
+  },
+  "common": {
+    "cancel": "Abbrechen"
+  },
+  "builder": {
+    "open": "Neues Teil",
+    "dropHint": "Oder SVG-Datei hierher ziehen oder einfügen.",
+    "dropNow": "SVG hier loslassen",
+    "title": "Neues Teil von Hand",
+    "titleImport": "SVG importieren",
+    "hint": "Zeichne eine Grundform oder klicke die Ecken an.",
+    "hintImport": "Die Kontur kommt aus der Datei. Sag, aus welchem Material die erste Ausführung ist.",
+    "name": "Name",
+    "kinds": {
+      "rect": "Rechteck",
+      "ellipse": "Ellipse",
+      "polygon": "Vieleck",
+      "points": "Punkte"
+    },
+    "width": "Breite (mm)",
+    "height": "Höhe (mm)",
+    "sides": "Ecken",
+    "board": "Zeichenfläche: Klicke, um Ecken zu setzen",
+    "boardSize": "Kantenlänge der Fläche (mm)",
+    "points": "{n} Punkte",
+    "removeLast": "Letzten entfernen",
+    "firstVariant": "Erste Ausführung",
+    "tags": "Tags (Enter zum Hinzufügen)",
+    "create": "Anlegen",
+    "needName": "Gib dem Teil einen Namen.",
+    "needMaterial": "Wähle ein Material.",
+    "needPoints": "Setze mindestens drei Punkte.",
+    "badSides": "Eine ganze Zahl ab 3 eingeben."
+  },
+  "agent": {
+    "changedParts": "{name} hat {n} Teil geändert | {name} hat {n} Teile geändert",
+    "changed": "{name} hat etwas geändert"
   }
 }
