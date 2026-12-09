@@ -221,3 +221,21 @@ describe("applyBatch", () => {
     expect(out.results).toEqual([]);
   });
 });
+
+describe("data of read commands", () => {
+  it("stays readable after the batch, although it was taken from the draft", () => {
+    const reader = new CommandRegistry().register({
+      name: "layer.names",
+      effect: "read",
+      actors: "both",
+      description: { de: "Namen lesen", en: "Read names" },
+      input: { type: "object", properties: {} },
+      run: (draft) => ({ ids: [], summary: "names", data: { layers: Object.values(draft.layers) } }),
+    });
+    const d = emptyDoc();
+    d.layers.l1 = layer({ id: "l1", name: "Hinten" });
+    const out = applyBatch(d, reader, { commands: [{ command: "layer.names" }], actor: user }, deps);
+    expect(out.results[0]!.data).toEqual({ layers: [expect.objectContaining({ id: "l1", name: "Hinten" })] });
+    expect(JSON.stringify(out.results[0]!.data)).toContain("Hinten");
+  });
+});

@@ -11,6 +11,7 @@ import { variantCommands } from "./variant";
 import { partCommands } from "./part";
 import { partEditCommands } from "./partEdit";
 import { projectCommands } from "./project";
+import { readCommands } from "./read";
 import { templateCommands } from "./template";
 
 /** Every command of the extension. Each task that adds handlers appends its list here. */
@@ -27,6 +28,7 @@ export const allCommands: CommandDef[] = [
   ...tagCommands,
   ...templateCommands,
   ...historyCommands,
+  ...readCommands(() => allCommands),
 ];
 
 export function createRegistry(): CommandRegistry {
