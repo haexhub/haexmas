@@ -1,6 +1,78 @@
 {
   "app": {
     "title": "haex-mas",
-    "empty": "Noch keine Projekte."
+    "empty": "Noch keine Projekte.",
+    "loading": "Wird gestartet …",
+    "failed": "haex-mas konnte nicht starten: {reason}"
+  },
+  "projects": {
+    "title": "Projekte",
+    "new": "Neues Projekt",
+    "name": "Name des Projekts",
+    "create": "Anlegen",
+    "open": "Öffnen",
+    "empty": "Noch keine Projekte. Lege eines an oder bitte einen Agenten, einen Entwurf zu beginnen.",
+    "parts": "{n} Teile",
+    "layers": "{n} Ebenen",
+    "untitled": "Neues Projekt",
+    "catalog": "Katalog"
+  },
+  "editor": {
+    "back": "Zur Projektliste",
+    "notFound": "Dieses Projekt gibt es nicht.",
+    "fit": "Alles zeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "left": "Ebenen und Katalog",
+    "right": "Eigenschaften",
+    "emptyProject": "Noch ist nichts im Werk. Ziehe ein Teil aus dem Katalog hierher, lege eine Vorlage an oder bitte einen Agenten.",
+    "buildSpace": "Bauraum",
+    "viewLabel": "Frontansicht des Entwurfs",
+    "locked": "gesperrt"
+  },
+  "parts": {
+    "layers": "Ebenen",
+    "parts": "Teile",
+    "thickness": "{n} mm dick",
+    "depth": "Tiefe {from}–{to} mm",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "lockedByUser": "Vom Nutzer gesperrt",
+    "noLayers": "Keine Ebenen.",
+    "noParts": "Keine Teile.",
+    "onLayer": "Ebene",
+    "catalogNewer": "Katalog ist neuer",
+    "fromTemplate": "Aus Vorlage",
+    "totalDepth": "Gesamttiefe {n} mm"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "search": "Suchen",
+    "tagsPlaceholder": "Tag hinzufügen",
+    "filterTags": "Nach Tags filtern",
+    "material": "Material",
+    "color": "Farbe",
+    "origin": "Herkunft",
+    "all": "Alle",
+    "origins": {
+      "hand": "Von Hand",
+      "import": "Import",
+      "template": "Vorlage",
+      "agent": "Agent"
+    },
+    "empty": "Der Katalog ist noch leer. Zeichne eine Grundform, füge ein SVG ein oder bitte einen Agenten, Teile anzulegen.",
+    "noMatch": "Nichts gefunden.",
+    "resetFilters": "Filter zurücksetzen",
+    "size": "{w} × {h} mm",
+    "place": "In den Entwurf einsetzen",
+    "chooseVariantTitle": "Welche Ausführung?",
+    "chooseVariantText": "{name} gibt es in mehreren Ausführungen.",
+    "noVariant": "{name} hat noch keine Ausführung und lässt sich nicht einsetzen.",
+    "noLayer": "Das Projekt hat keine Ebene. Lege zuerst eine Ebene an.",
+    "placed": "{name} eingesetzt"
   }
 }

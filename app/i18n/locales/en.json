@@ -1,6 +1,78 @@
 {
   "app": {
     "title": "haex-mas",
-    "empty": "No projects yet."
+    "empty": "No projects yet.",
+    "loading": "Starting …",
+    "failed": "haex-mas could not start: {reason}"
+  },
+  "projects": {
+    "title": "Projects",
+    "new": "New project",
+    "name": "Project name",
+    "create": "Create",
+    "open": "Open",
+    "empty": "No projects yet. Create one, or ask an agent to start a design.",
+    "parts": "{n} parts",
+    "layers": "{n} layers",
+    "untitled": "New project",
+    "catalog": "Catalog"
+  },
+  "editor": {
+    "back": "Back to projects",
+    "notFound": "There is no such project.",
+    "fit": "Show all",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "undo": "Undo",
+    "redo": "Redo",
+    "left": "Layers and catalog",
+    "right": "Properties",
+    "emptyProject": "Nothing here yet. Drag a part from the catalog, add a template, or ask an agent.",
+    "buildSpace": "Build space",
+    "viewLabel": "Front view of the design",
+    "locked": "locked"
+  },
+  "parts": {
+    "layers": "Layers",
+    "parts": "Parts",
+    "thickness": "{n} mm thick",
+    "depth": "Depth {from}–{to} mm",
+    "show": "Show",
+    "hide": "Hide",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "lockedByUser": "Locked by the user",
+    "noLayers": "No layers.",
+    "noParts": "No parts.",
+    "onLayer": "Layer",
+    "catalogNewer": "Catalog is newer",
+    "fromTemplate": "From template",
+    "totalDepth": "Total depth {n} mm"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "search": "Search",
+    "tagsPlaceholder": "Add tag",
+    "filterTags": "Filter by tags",
+    "material": "Material",
+    "color": "Color",
+    "origin": "Origin",
+    "all": "All",
+    "origins": {
+      "hand": "By hand",
+      "import": "Import",
+      "template": "Template",
+      "agent": "Agent"
+    },
+    "empty": "The catalog is empty. Draw a basic shape, paste an SVG, or ask an agent to create parts.",
+    "noMatch": "Nothing found.",
+    "resetFilters": "Reset filters",
+    "size": "{w} × {h} mm",
+    "place": "Add to the design",
+    "chooseVariantTitle": "Which variant?",
+    "chooseVariantText": "{name} comes in several variants.",
+    "noVariant": "{name} has no variant yet and cannot be placed.",
+    "noLayer": "The project has no layer. Create a layer first.",
+    "placed": "{name} placed"
   }
 }

@@ -27,6 +27,12 @@ export const useStudioStore = defineStore("studio", () => {
   /** The latest run by someone else (an agent): the interface shows a notice for it. */
   const lastRun = shallowRef<RunEvent | null>(null);
 
+  /** The project the editor shows, the parts and objects selected in it, and the layer new parts go on. */
+  const activeProject = ref<string | null>(null);
+  const selection = ref<string[]>([]);
+  const activeLayer = ref<string | null>(null);
+  const history = ref({ canUndo: false, canRedo: false });
+
   let services: Services | null = null;
   let starting: Promise<void> | null = null;
   let ready: (value: Services) => void = () => undefined;
@@ -46,6 +52,7 @@ export const useStudioStore = defineStore("studio", () => {
     created.runner.onRun((event) => {
       lastRun.value = event;
       void refreshProjects();
+      void refreshHistory();
     });
     doc.value = created.store.doc;
     services = created;
@@ -68,10 +75,24 @@ export const useStudioStore = defineStore("studio", () => {
     }
   }
 
-  /** For the development mode outside the vault: use services that were built on another storage. */
-  function startWith(created: Services): Promise<void> {
-    starting = attach(created);
-    return starting;
+  const scopeOf = (): string => activeProject.value ?? CATALOG_SCOPE;
+
+  async function refreshHistory(): Promise<void> {
+    if (!services) return;
+    const scope = scopeOf();
+    history.value = { canUndo: await services.history.canUndo(scope), canRedo: await services.history.canRedo(scope) };
+  }
+
+  function select(ids: string[]): void {
+    selection.value = ids;
+  }
+
+  async function undo(): Promise<void> {
+    await run([{ command: "history.undo" }], scopeOf());
+  }
+
+  async function redo(): Promise<void> {
+    await run([{ command: "history.redo" }], scopeOf());
   }
 
   async function refreshProjects(): Promise<void> {
@@ -90,13 +111,44 @@ export const useStudioStore = defineStore("studio", () => {
 
   async function openProject(id: string): Promise<boolean> {
     const { store } = need();
-    return store.enqueue(async () => (store.doc.projects[id] ? true : store.loadProject(id)));
+    const found = await store.enqueue(async () => (store.doc.projects[id] ? true : store.loadProject(id)));
+    if (found) {
+      activeProject.value = id;
+      selection.value = [];
+      activeLayer.value = null;
+      await refreshHistory();
+    }
+    return found;
   }
 
   function closeProject(id: string): void {
+    if (activeProject.value === id) {
+      activeProject.value = null;
+      selection.value = [];
+    }
     const { store } = need();
     void store.enqueue(async () => store.unloadProject(id));
   }
 
-  return { doc, phase, failure, projects, lastRun, initialize, startWith, refreshProjects, run, openProject, closeProject, services: need };
+  return {
+    doc,
+    phase,
+    failure,
+    projects,
+    lastRun,
+    activeProject,
+    selection,
+    activeLayer,
+    history,
+    initialize,
+    refreshProjects,
+    refreshHistory,
+    select,
+    undo,
+    redo,
+    run,
+    openProject,
+    closeProject,
+    services: need,
+  };
 });
