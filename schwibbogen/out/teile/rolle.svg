@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24mm" height="24mm" viewBox="0 0 24 24">
+<title>rolle</title>
+<g id="cut" fill="none" stroke="#E4002B" stroke-width="0.25">
+<path d="M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z"/>
+<path d="M 9.95 12 A 2.05 2.05 0 1 0 14.05 12 A 2.05 2.05 0 1 0 9.95 12 Z"/>
+</g>
+<g id="engrave" fill="none" stroke="#0057B8" stroke-width="0.25">
+<path d="M 6 12 A 6 6 0 1 0 18 12 A 6 6 0 1 0 6 12 Z"/>
+</g>
+</svg>

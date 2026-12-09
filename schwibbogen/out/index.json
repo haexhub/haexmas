@@ -1,0 +1,232 @@
+[
+  {
+    "name": "bogen_hinten",
+    "group": "Bogen",
+    "qty": 1,
+    "w": 600.0,
+    "h": 344.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 8
+  },
+  {
+    "name": "bogen_mitte",
+    "group": "Bogen",
+    "qty": 1,
+    "w": 600.0,
+    "h": 344.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 10
+  },
+  {
+    "name": "bogen_vorn",
+    "group": "Bogen",
+    "qty": 1,
+    "w": 600.0,
+    "h": 344.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 11
+  },
+  {
+    "name": "bodenplatte",
+    "group": "Bogen",
+    "qty": 1,
+    "w": 620.0,
+    "h": 160.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 15
+  },
+  {
+    "name": "bahn_traeger",
+    "group": "Bahn",
+    "qty": 1,
+    "w": 560.0,
+    "h": 80.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 6
+  },
+  {
+    "name": "motiv_stadt",
+    "group": "Motive",
+    "qty": 1,
+    "w": 400.0,
+    "h": 271.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Rot",
+    "paths": 23
+  },
+  {
+    "name": "motiv_wald",
+    "group": "Motive",
+    "qty": 1,
+    "w": 400.0,
+    "h": 271.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Gruen",
+    "paths": 7
+  },
+  {
+    "name": "motiv_mond",
+    "group": "Motive",
+    "qty": 1,
+    "w": 400.0,
+    "h": 271.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Gold",
+    "paths": 10
+  },
+  {
+    "name": "motiv_engel",
+    "group": "Motive",
+    "qty": 1,
+    "w": 400.0,
+    "h": 271.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 11
+  },
+  {
+    "name": "schiene",
+    "group": "Bahn",
+    "qty": 2,
+    "w": 560.0,
+    "h": 20.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 4
+  },
+  {
+    "name": "wagen",
+    "group": "Bahn",
+    "qty": 1,
+    "w": 70.0,
+    "h": 70.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 8
+  },
+  {
+    "name": "rolle",
+    "group": "Bahn",
+    "qty": 4,
+    "w": 24.0,
+    "h": 24.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 3
+  },
+  {
+    "name": "rollenhalter",
+    "group": "Bahn",
+    "qty": 4,
+    "w": 26.0,
+    "h": 26.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 3
+  },
+  {
+    "name": "seilfuehrung",
+    "group": "Antrieb",
+    "qty": 2,
+    "w": 40.0,
+    "h": 30.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 3
+  },
+  {
+    "name": "schlitten",
+    "group": "Figuren",
+    "qty": 1,
+    "w": 150.0,
+    "h": 80.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Rot",
+    "paths": 6
+  },
+  {
+    "name": "rentier",
+    "group": "Figuren",
+    "qty": 2,
+    "w": 70.0,
+    "h": 62.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Braun",
+    "paths": 6
+  },
+  {
+    "name": "weihnachtsmann",
+    "group": "Figuren",
+    "qty": 1,
+    "w": 48.0,
+    "h": 74.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Rot",
+    "paths": 10
+  },
+  {
+    "name": "stern",
+    "group": "Figuren",
+    "qty": 3,
+    "w": 40.0,
+    "h": 40.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Gold",
+    "paths": 2
+  },
+  {
+    "name": "zahnrad_36",
+    "group": "Antrieb",
+    "qty": 1,
+    "w": 61.0,
+    "h": 61.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 2
+  },
+  {
+    "name": "zahnrad_12",
+    "group": "Antrieb",
+    "qty": 1,
+    "w": 25.0,
+    "h": 25.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 2
+  },
+  {
+    "name": "kurbel",
+    "group": "Antrieb",
+    "qty": 1,
+    "w": 76.0,
+    "h": 26.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 5
+  },
+  {
+    "name": "trommel",
+    "group": "Antrieb",
+    "qty": 2,
+    "w": 48.0,
+    "h": 48.0,
+    "t": 4.0,
+    "material": "Sperrholz 4 mm Natur",
+    "paths": 7
+  },
+  {
+    "name": "lagerbock",
+    "group": "Antrieb",
+    "qty": 2,
+    "w": 40.0,
+    "h": 40.0,
+    "t": 6.0,
+    "material": "Sperrholz 6 mm Nuss",
+    "paths": 3
+  }
+]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+graphify-out/
+.spaex/manifest.json.lock
+.spaex/composer.log
+.spaex/local/
+.env

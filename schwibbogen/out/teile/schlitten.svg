@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150mm" height="80mm" viewBox="0 0 150 80">
+<title>schlitten</title>
+<g id="cut" fill="none" stroke="#E4002B" stroke-width="0.25">
+<path d="M 8 74 L 140 74 L 146 64 L 140 58 L 128 58 L 128 12 L 110 12 L 110 40 L 24 40 L 24 66 L 16 74 Z"/>
+<path d="M 17 74 A 3 3 0 1 0 23 74 A 3 3 0 1 0 17 74 Z"/>
+<path d="M 133 74 A 3 3 0 1 0 139 74 A 3 3 0 1 0 133 74 Z"/>
+</g>
+<g id="engrave" fill="none" stroke="#0057B8" stroke-width="0.25">
+<path d="M 24 52 L 108 52"/>
+<path d="M 30 60 L 100 60"/>
+<path d="M 116 20 L 124 20"/>
+</g>
+</svg>
