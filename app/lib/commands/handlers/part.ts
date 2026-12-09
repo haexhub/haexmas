@@ -100,7 +100,13 @@ export const partCommands: CommandDef[] = [
       const layer = findLayer(draft, args.layer, "layer");
       if (layer.projectId !== project.id) throw invalid(`Layer "${layer.id}" belongs to another project.`, "args.layer");
       const fassung = makeFassung(draft, item, variant);
-      const { x, y } = resolvePlace(args.place);
+      const scale = scaleOf(item, fassung, args);
+      const rotation = args.rotation ?? 0;
+      const { x, y } = resolvePlace(draft, args.place, {
+        projectId: project.id,
+        contour: fassung.contour,
+        placement: { anchorX: 0.5, anchorY: 0, rotation, ...scale, mirror: false },
+      });
       const id = ctx.newId();
       const row: Part = {
         id,
@@ -119,8 +125,8 @@ export const partCommands: CommandDef[] = [
         anchorY: 0,
         x,
         y,
-        rotation: args.rotation ?? 0,
-        ...scaleOf(item, fassung, args),
+        rotation,
+        ...scale,
         mirror: false,
         pose: { position: [0, 0, 0], orientation: [0, 0, 0, 1] },
         visible: true,

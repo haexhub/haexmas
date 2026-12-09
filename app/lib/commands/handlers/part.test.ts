@@ -189,3 +189,89 @@ describe("catalog.promote", () => {
     expect(failure(() => runCommands([{ command: "catalog.promote", args: { part: "id1" } }], d)).message).toContain("material");
   });
 });
+
+describe("part.place with a relative place", () => {
+  /** House 40 x 30 at x 100, y 10 (anchor middle of the bottom edge), then a 10 x 10 part next to it. */
+  const withHouse = (): Doc => {
+    const d = doc();
+    d.catalogItems.house = catalogItem({ id: "house", name: "Haus", contour: { rings: [{ points: [[0, 0], [40, 0], [40, 30], [0, 30]] }] }, width: 40, height: 30 });
+    d.catalogVariants.vh = variant({ id: "vh", itemId: "house" });
+    return structuredClone(
+      runCommands([{ command: "part.place", args: { project: "p1", item: "house", layer: "l1", place: { x: 100, y: 10 } } }], d).doc,
+    );
+  };
+  const next = (place: Record<string, unknown>, d = withHouse()) =>
+    runCommands([{ command: "part.place", args: { project: "p1", item: "i1", layer: "l1", place } }], d, undefined, false, 10);
+
+  it("puts it to the right of the house with a 10 mm gap on the same base line", () => {
+    const placed = next({ relativeTo: "id1", edge: "right", offset: 10 }).doc.parts.id11!;
+    // House box x 80..120. The 10 x 10 part's box starts at 130, so its anchor (middle) is at 135.
+    expect(placed.x).toBe(135);
+    expect(placed.y).toBe(10);
+  });
+
+  it("supports left, above, center and alignments", () => {
+    const at = (place: Record<string, unknown>) => {
+      const { x, y } = next(place).doc.parts.id11!;
+      return [x, y];
+    };
+    expect(at({ relativeTo: "id1", edge: "left", offset: 5 })).toEqual([70, 10]);
+    expect(at({ relativeTo: "id1", edge: "top" })).toEqual([100, 40]);
+    expect(at({ relativeTo: "id1", edge: "top", align: "left" })).toEqual([85, 40]);
+    expect(at({ relativeTo: "id1", edge: "right", align: "top" })).toEqual([125, 30]);
+    expect(at({ relativeTo: "id1", center: true })).toEqual([100, 20]);
+  });
+
+  it("measures a rotated and scaled new part by its real box", () => {
+    const d = withHouse();
+    const out = runCommands(
+      [{ command: "part.place", args: { project: "p1", item: "i1", layer: "l1", scale: 2, place: { relativeTo: "id1", edge: "right" } } }],
+      d,
+      undefined,
+      false,
+      10,
+    );
+    // Scaled to 20 x 20: box starts at 120, anchor in the middle at 130.
+    expect(out.doc.parts.id11!.x).toBe(130);
+  });
+
+  it("places relative to the build space", () => {
+    const d = withHouse();
+    d.projects.p1 = project({ boundsW: 600, boundsH: 400 });
+    const at = (place: Record<string, unknown>) => {
+      const { x, y } = next(place, d).doc.parts.id11!;
+      return [x, y];
+    };
+    expect(at({ bounds: "center" })).toEqual([300, 195]);
+    expect(at({ bounds: "left", offset: 20 })).toEqual([25, 195]);
+    expect(at({ bounds: "bottom", offset: 10 })).toEqual([300, 10]);
+    expect(at({ bounds: "top", offset: 10 })).toEqual([300, 380]);
+  });
+
+  it("fails with a cause: no build space, unknown reference, missing edge, mixed forms, bad align", () => {
+    expect(failure(() => next({ bounds: "center" })).message).toContain("build space");
+    expect(failure(() => next({ relativeTo: "zz", edge: "right" })).code).toBe("not_found");
+    expect(failure(() => next({ relativeTo: "id1" })).path).toBe("commands[0].args.place.edge");
+    expect(failure(() => next({ relativeTo: "id1", edge: "right", x: 1, y: 1 })).message).toContain("only one form");
+    expect(failure(() => next({})).validValues).toEqual(["x and y", "relativeTo", "bounds"]);
+    expect(failure(() => next({ x: 5 })).code).toBe("invalid_input");
+    expect(failure(() => next({ relativeTo: "id1", edge: "right", align: "left" })).validValues).toEqual(["bottom", "top", "center"]);
+  });
+
+  it("does not take a reference from another project", () => {
+    const d = withHouse();
+    d.projects.p2 = project({ id: "p2" });
+    d.layers.l9 = layer({ id: "l9", projectId: "p2" });
+    const error = failure(() =>
+      runCommands([{ command: "part.place", args: { project: "p2", item: "i1", layer: "l9", place: { relativeTo: "id1", edge: "right" } } }], d),
+    );
+    expect(error.code).toBe("not_found");
+  });
+
+  it("an object is the box of its parts", () => {
+    const d = withHouse();
+    d.objects.o1 = { id: "o1", projectId: "p1", catalogItemId: null, name: "Gruppe", tags: [], anchorX: 0.5, anchorY: 0, x: 0, y: 0, rotation: 0, scale: 1, mirror: false, visible: true, locked: false, origin: { kind: "hand" } };
+    d.parts.id1 = { ...d.parts.id1!, objectId: "o1" };
+    expect(next({ relativeTo: "o1", edge: "right", offset: 10 }, d).doc.parts.id11!.x).toBe(135);
+  });
+});

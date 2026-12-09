@@ -1,4 +1,4 @@
-import type { CatalogItem, CatalogVariant, Color, Doc, Layer, Material, Project, VariantSource } from "~/lib/document/types";
+import type { CatalogItem, CatalogVariant, Color, Doc, Layer, Material, Part, Project, VariantSource } from "~/lib/document/types";
 import { CommandError, invalid } from "../errors";
 
 /** Checks the schema subset cannot express, shared by the command handlers. Paths are `args.<field>`. */
@@ -95,4 +95,10 @@ export function findSource(draft: Doc, id: string, field = "id"): VariantSource 
   const source = draft.variantSources[id];
   if (!source) throw notFound("source", id, field, "Take the id from search_catalog with depth full.");
   return source;
+}
+
+export function findPart(draft: Doc, id: string, field = "id"): Part {
+  const part = draft.parts[id];
+  if (!part) throw notFound("part", id, field, "Take the id from read_project.");
+  return part;
 }
