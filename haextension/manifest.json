@@ -1,0 +1,24 @@
+{
+  "publicKey": "92a2b0bc7256194b3c61d28e8c69a81bdfbf54a0c7835c6a9bc502465c48b6a5",
+  "signature": "",
+  "migrationsDir": "database/migrations",
+  "permissions": {
+    "database": [],
+    "filesystem": [],
+    "shell": [],
+    "http": []
+  },
+  "singleInstance": true,
+  "displayMode": "auto",
+  "description": "Design and manufacturing system for assembled products",
+  "i18n": {
+    "de": {
+      "name": "haex-mas",
+      "description": "Konstruktions- und Fertigungssystem für zusammengesetzte Produkte"
+    },
+    "en": {
+      "name": "haex-mas",
+      "description": "Design and manufacturing system for assembled products"
+    }
+  }
+}
