@@ -1,0 +1,107 @@
+# DESIGN.md: how haex-mas looks and behaves
+
+<!--
+  Written by /speckit-design-init. Rules for this document:
+  - It names tokens, components and layouts. It repeats no value: a colour,
+    a length or a duration lives in the code and is referred to by its name,
+    so this document cannot drift from the code.
+  - Every component and layout carries the path where it lives.
+  - Delete a section that does not apply and say so in one line, so a reader
+    knows it was decided and not forgotten.
+-->
+
+**Extends**: `@haex-space/ui` (haex-ui), its `DESIGN.md` in the package root. Hier steht nur, was haex-mas ergänzt oder anders macht. Regeln von haex-ui werden nicht wiederholt.
+
+Stand: Es gibt noch keinen Oberflächencode. Pfade unter "Components" und "Layouts" sind geplant und werden mit der ersten Umsetzung bestätigt oder korrigiert.
+
+## 1. Character
+
+haex-mas ist ein Werkzeug zum Konstruieren, ruhig und sachlich wie der Rest von haex-ui. Die Ansicht des Entwurfs ist der Mittelpunkt, alles andere tritt zurück. Die Farben des Entwurfs (Materialfarben) gehören dem Nutzer und stehen für Material, nie für Bedienung. Die Oberfläche selbst bleibt neutral, damit die Materialfarben nicht mit ihr verwechselt werden.
+
+## 2. Colour and tokens
+
+**Values live in**: `assets/css/theme.css` von haex-ui. haex-mas definiert keine eigenen Werte, solange nichts fehlt.
+
+| Token / role | Use |
+| ------------ | --- |
+| `primary` | Auswahl in der Ansicht, Fokus, die eine Hauptaktion je Ansicht. Nie für Materialfarben. |
+| `muted`, `hover` | Flächen der Seitenbereiche, Hover in Listen. |
+| `destructive` | Löschen, wenn es bestätigt werden muss (Projekt, Katalog). |
+| `warning` | Prüfungen mit Hinweis (z. B. Überlappung in gleicher Tiefe). |
+| `error` | Prüfungen, die die Fertigung verhindern (außerhalb des Bauraums, ungültige Kontur). |
+| `chart-1` bis `chart-5` | Markierung, wer etwas geändert hat (Hand, Agent, Vorlage), falls mehrere Urheber gleichzeitig sichtbar sind. |
+
+Keine Farbliterale und keine Palettenklassen in Komponenten und Seiten. Davon ausgenommen sind **frei definierbare Farben**: Materialien und Ausführungen von Teilen tragen Farben, die der Nutzer (oder ein Agent) anlegt. Sie sind Daten, keine Gestaltung, und werden zur Laufzeit gezeichnet. Die Ausnahme steht in Abschnitt 8.
+
+## 3. Typography
+
+Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der Statusleiste mit gleichbreiten Ziffern, damit sich Werte beim Ziehen nicht verschieben.
+
+## 4. Components
+
+**Shared components live in**: das Paket `@haex-space/ui` (Shadcn*/Ui*). haex-mas ergänzt nur Bausteine, die es dort nicht gibt, unter `app/components/studio/` (geplant).
+
+| Component | Use it for | Variants | States and behaviour | Path |
+| --------- | ---------- | -------- | -------------------- | ---- |
+| Ansicht (Canvas) | Entwurf zeigen und von Hand bearbeiten | 2D-Frontansicht; 3D folgt mit einer späteren Spec | Auswahl, Ziehpunkte, Einrasten, Zoom mit Mausrad, Verschieben mit Leertaste plus Ziehen | `app/components/studio/StudioCanvas.vue` (geplant) |
+| Werkzeugleiste | Werkzeuge wählen | Auswahl, Verschieben, Skalieren, Drehen | Aktives Werkzeug in `primary`-Fläche, Tastenkürzel im Tooltip | `app/components/studio/StudioToolbar.vue` (geplant) |
+| Teileliste | Ebenen, Teile, Objekte als Baum | Eintrag mit Sichtbarkeit und Sperre | Auswahl in Liste und Ansicht sind dieselbe Auswahl; Sperre zeigt ein Schlosssymbol und ist nur vom Nutzer änderbar | `app/components/studio/PartList.vue` (geplant) |
+| Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` (geplant) |
+| Tag-Feld | Tags an Katalogteilen vergeben und filtern | Eingabe mit Vorschlägen, Tags als Chips | Vorschläge aus vorhandenen Tags, Groß- und Kleinschreibung egal, Enter oder Komma setzt das Tag | `app/components/studio/TagInput.vue` (geplant) |
+| Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` (geplant) |
+| Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` (geplant) |
+| Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
+| Prüfliste | Ergebnis der Prüfungen | Hinweis (`warning`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |
+| Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` (geplant) |
+
+Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `<button>`, `<input>`, `<select>`, `<textarea>`, weil die Shadcn*/Ui*-Komponenten existieren.
+
+**Ein fehlender Baustein wird zuerst in den geteilten Komponenten und in dieser Tabelle ergänzt, dann benutzt.** Er wird nicht lokal in einer Seite gebaut.
+
+## 5. Layouts
+
+| Layout | Use it for | Regions | Path |
+| ------ | ---------- | ------- | ---- |
+| Katalog | Katalogteile suchen, anlegen, Ausführungen und Tags pflegen | Links: Suche und Filter. Mitte: Trefferliste. Rechts: Details mit Ausführungen | `app/layouts/catalog.vue` (geplant) |
+| Editor | Das Editorfenster eines Projekts | Links: Ebenen, Teile, Katalog. Mitte: Werkzeugleiste und Ansicht. Rechts: Eigenschaften, Prüfungen, Verlauf. | `app/layouts/editor.vue` (geplant) |
+
+- Drei Bereiche. Links und rechts sind einklappbar und merken sich ihre Breite, die Ansicht bekommt den Rest.
+- Unterhalb des Breakpoints `md` wird aus den Seitenbereichen je ein Schubfach (Drawer), die Ansicht bleibt vollflächig. Das ist die kompakte Darstellung von haex-ui.
+- Abstände und Radien nur über die Stufen von haex-ui.
+
+Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. Projektliste und Einstellungen nutzen das Standardlayout von haex-ui.
+
+## 6. Interaction and feedback
+
+- **Success**: Die Änderung ist der Beleg: Das Teil bewegt sich, die Liste ändert sich. Keine Meldung je Befehl.
+- **Änderungen durch einen Agenten**: Geänderte Teile leuchten kurz in der Ansicht auf, der Verlauf nennt den Agenten. Nach einer Änderungsserie erscheint ein Hinweis ("Claude hat 12 Teile geändert") mit einem Rückgängig-Knopf, der die ganze Serie zurücknimmt. Ein Hinweis je Serie, nicht je Befehl.
+- **Error of an action**: Hinweis (Toast) mit dem Grund aus dem Befehl; der Nutzer kann den Schritt wiederholen. Ein Befehl, der abgelehnt wurde, hat nichts verändert.
+- **Wrong input**: Am Feld, sofort beim Verlassen. Der Wert springt nicht zurück, bevor der Nutzer ihn korrigiert hat.
+- **Loading and empty**: Skeleton in Listen, Fortschrittsanzeige bei Import und Vorschau. Ein leerer Katalog und ein leeres Projekt erklären in einem Satz, wie man das erste Teil bekommt (Agent fragen, SVG einfügen oder eine Grundform zeichnen).
+- **Destructive action**: Löschen von Teilen, Objekten und Ebenen geschieht sofort, Rückgängig fängt auf. Nur das Löschen eines ganzen Projekts oder des Katalogs verlangt eine Bestätigung, weil dabei der Verlauf verloren geht.
+- **Gesperrte Teile**: Ein Schlosssymbol in Liste und Ansicht. Wenn ein Agent ein gesperrtes Teil ändern will, wird das abgelehnt und im Verlauf vermerkt.
+- **Keyboard and focus**: Fokusring von haex-ui. Tastenbelegung wie Figma: V Auswahl, Leertaste plus Ziehen verschiebt die Ansicht, Mausrad zoomt, Strg+D dupliziert, Strg+G gruppiert, Strg+Z und Strg+Umschalt+Z rückgängig und wiederholen, Entf löscht, Pfeile feinjustieren (mit Umschalt größere Schritte), Esc verwirft die laufende Eingabe.
+
+## 7. Do and don't
+
+- Do: Jede Bedienung der Oberfläche läuft über denselben Befehl, den auch Agenten nutzen. Es gibt keinen Weg, der nur in der Oberfläche existiert.
+- Do: Zeige in der Ansicht und in der Liste dieselbe Auswahl.
+- Do: Gib Maße immer mit Einheit (mm) an.
+- Don't: Sperre nie etwas für den Nutzer. Nur der Nutzer sperrt Teile gegen Agenten.
+- Don't: Nutze `primary` oder die Zustandsfarben nie als Materialfarbe.
+- Don't: Zeige keine Zugangsdaten und frage nicht danach. Sie liegen im Passwortmanager des Vaults.
+
+## 8. Exceptions
+
+| Place | What it may do differently | Why |
+| ----- | -------------------------- | --- |
+| Alle Stellen, die eine Farbe aus den Daten zeigen: Ansicht (`app/components/studio/StudioCanvas.vue`), Farbfeld (`ColorSwatch.vue`), Kacheln im Katalog (alle geplant) | Farbwerte, die zur Laufzeit aus den Daten kommen (frei definierbare Farben von Materialien und Ausführungen, mit Durchsichtigkeit), als Inline-Stil oder Canvas-Wert ohne Token | Farben sind Daten des Nutzers: Jedes Teil gibt es in mehreren, frei definierbaren Farben, und sie lassen sich nicht auf Tokens abbilden. haex-draw ist das Vorbild, wie solche Ausnahmen in `design-check.config.json` stehen (Pfad, Regeln, Grund). Die Ausnahme gilt nur für Werte aus den Daten, nie für Farben, die jemand in den Code schreibt. |
+
+## 9. Checks
+
+`pnpm check:design` aus haex-ui, mit einer eigenen `design-check.config.json`. Sie deckt Farbliterale, Palettenklassen und Rohelemente ab. Die Ausnahme für die Ansicht wird dort mit Pfad, Regeln und Grund eingetragen, sobald sie bestätigt ist. Noch nicht eingerichtet, weil es noch keinen Code gibt.
+
+## Offen
+
+- [OPEN: Wie der Katalog neben dem Editor erreichbar ist (eigenes Fenster, Reiter oder Seitenleiste)? Wird bei der Planung entschieden.]
+- [OPEN: Wie wirkt sich die 3D-Ansicht auf Layout und Werkzeugleiste aus? Wird mit der Spec für die 3D-Ansicht entschieden.]
