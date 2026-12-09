@@ -160,3 +160,19 @@ describe("CommandRunner", () => {
     expect(store.doc.projects.id1!.name).toBe("N4");
   });
 });
+
+describe("CommandRunner watchers", () => {
+  it("tell every run that changed something, with who ran it, and nothing for a read", async () => {
+    const events: { actor: string; seq: number | null }[] = [];
+    const stop = runner.onRun(({ input, output }) => events.push({ actor: input.actor.kind, seq: output.historySeq }));
+    await runner.run({ actor: agent, scope: "s", commands: [{ command: "project.create", args: { name: "A" } }] });
+    await runner.run({ actor: user, scope: "s", commands: [] });
+    await runner.run({ actor: user, scope: "s", commands: [{ command: "history.undo" }] });
+    stop();
+    await runner.run({ actor: user, scope: "s", commands: [{ command: "history.redo" }] });
+    expect(events).toEqual([
+      { actor: "agent", seq: 1 },
+      { actor: "user", seq: null },
+    ]);
+  });
+});

@@ -27,6 +27,12 @@ export interface RunOutput {
 
 const MAX_STEPS = 20;
 
+/** What a finished run tells its watchers: who ran what, and what came of it. */
+export interface RunEvent {
+  input: RunInput;
+  output: RunOutput;
+}
+
 /**
  * One call = check, run, write, record: the way every change reaches the document, from the
  * interface and from tools alike (FR-031). Runs are queued, so two never interleave.
@@ -39,8 +45,18 @@ export class CommandRunner {
     private readonly newId: () => string,
   ) {}
 
-  run(input: RunInput): Promise<RunOutput> {
-    return this.store.enqueue(() => this.runNow(input));
+  private readonly watchers = new Set<(event: RunEvent) => void>();
+
+  /** Calls `watcher` after every run that changed the document or the history, from any caller. Returns the way to stop. */
+  onRun(watcher: (event: RunEvent) => void): () => void {
+    this.watchers.add(watcher);
+    return () => this.watchers.delete(watcher);
+  }
+
+  async run(input: RunInput): Promise<RunOutput> {
+    const output = await this.store.enqueue(() => this.runNow(input));
+    if (output.historySeq !== null || output.changed > 0) for (const watcher of this.watchers) watcher({ input, output });
+    return output;
   }
 
   private async runNow(input: RunInput): Promise<RunOutput> {

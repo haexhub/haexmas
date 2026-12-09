@@ -143,3 +143,17 @@ describe("DocumentStore", () => {
     expect(order).toEqual(["slow", "failing", "last"]);
   });
 });
+
+describe("DocumentStore.subscribe", () => {
+  it("tells every change of the image, also loading, until the subscriber stops", async () => {
+    const seen: string[][] = [];
+    const stop = store.subscribe((doc) => seen.push(Object.keys(doc.projects)));
+    await change((draft) => {
+      draft.projects.p1 = project();
+    });
+    store.unloadProject("p1");
+    stop();
+    store.unloadProject("p1");
+    expect(seen).toEqual([["p1"], []]);
+  });
+});

@@ -37,8 +37,25 @@ function withoutTimestamps(row: Record<string, unknown>): AnyRow {
  * `enqueue`, so the interface and a tool call that run in the same bundle never interleave.
  */
 export class DocumentStore {
-  doc: Doc = emptyDoc();
+  private image: Doc = emptyDoc();
+  private readonly listeners = new Set<(doc: Doc) => void>();
   private tail: Promise<unknown> = Promise.resolve();
+
+  /** The document image. It is replaced, never edited in place, so the identity changes with every change. */
+  get doc(): Doc {
+    return this.image;
+  }
+
+  set doc(next: Doc) {
+    this.image = next;
+    for (const listener of this.listeners) listener(next);
+  }
+
+  /** Calls `listener` with the new image after every change, whoever made it (interface, tool, undo). Returns the way to stop. */
+  subscribe(listener: (doc: Doc) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
 
   constructor(readonly storage: DocStorage) {}
 
