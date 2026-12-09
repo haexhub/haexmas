@@ -168,7 +168,7 @@ Zu fast jedem Werk, etwa einem Schwibbogen, gehören einzelne Figuren und Objekt
 
 ### User Story 5 - Der Agent prüft sein Ergebnis und korrigiert es (Priority: P2)
 
-Der Agent ruft eine Vorschau als Bild ab, sieht, was er gebaut hat, und ruft Prüfungen auf. Findet er einen Fehler, etwa ein Teil, das über den Bauraum hinausragt, oder einen zu dünnen Steg, behebt er ihn mit weiteren Befehlen und prüft erneut. Der Nutzer sieht dieselben Befunde in der Oberfläche und kann sie selbst beheben.
+Der Agent ruft eine Vorschau ab (ein Vektorbild als SVG-Text, den ein Modell lesen kann), sieht, was er gebaut hat, und ruft Prüfungen auf. Findet er einen Fehler, etwa ein Teil, das über den Bauraum hinausragt, oder einen zu dünnen Steg, behebt er ihn mit weiteren Befehlen und prüft erneut. Der Nutzer sieht dieselben Befunde in der Oberfläche und kann sie selbst beheben.
 
 **Why this priority**: Ohne Rückmeldung arbeitet der Agent blind. Die Schleife aus Bauen, Ansehen, Prüfen und Korrigieren macht seine Hilfe verlässlich. Der Entwurf ist aber auch ohne sie nutzbar.
 
@@ -176,7 +176,7 @@ Der Agent ruft eine Vorschau als Bild ab, sieht, was er gebaut hat, und ruft Pr�
 
 **Acceptance Scenarios**:
 
-1. **Given** ein Projekt mit sichtbaren Teilen, **When** der Agent eine Vorschau abruft, **Then** erhält er ein Bild der Frontansicht, wahlweise nur mit bestimmten Ebenen oder mit einem Ausschnitt in Millimetern.
+1. **Given** ein Projekt mit sichtbaren Teilen, **When** der Agent eine Vorschau abruft, **Then** erhält er die Frontansicht als SVG-Text in Millimetern mit Begrenzungsrahmen je Teil, wahlweise nur mit bestimmten Ebenen oder mit einem Ausschnitt in Millimetern.
 2. **Given** ein Teil ragt über den Bauraum hinaus, **When** geprüft wird, **Then** nennt der Befund das Teil, die Art des Fehlers und die Stelle in Millimetern.
 3. **Given** eine Kontur enthält ein Stück Material, das innerhalb eines Lochs liegt und mit nichts verbunden ist (eine lose Insel), **When** geprüft wird, **Then** meldet die Prüfung diese Insel, denn sie würde beim Schneiden herausfallen.
 4. **Given** ein Steg ist schmaler als die Mindeststegbreite, die für sein Material gilt, **When** geprüft wird, **Then** nennt der Befund die schmalste Stelle und ihre Breite.
@@ -358,7 +358,7 @@ Der Nutzer hat mehrere Entwürfe. Er und der Agent können Projekte anlegen, auf
 
 **Vorschau und Prüfungen**
 
-- **FR-061**: Der Agent MUSS eine Vorschau als Bild abrufen können, wahlweise für das ganze Projekt, für ausgewählte Ebenen oder für einen Ausschnitt in Millimetern, mit wählbarer Bildgröße.
+- **FR-061**: Der Agent MUSS eine Vorschau als Vektorbild (SVG-Text) abrufen können, wahlweise für das ganze Projekt, für ausgewählte Ebenen oder für einen Ausschnitt in Millimetern. Die Vorschau MUSS die Größe der Antwort begrenzen (siehe Annahmen) und dazu den Begrenzungsrahmen jedes Teils nennen. Ein Rasterbild gehört nicht zu dieser Spec.
 - **FR-062**: Die Erweiterung MUSS folgende Prüfungen anbieten:
   - Teil liegt ganz oder teilweise außerhalb des Bauraums.
   - Teil passt nicht auf das Plattenformat seines Materials.
@@ -396,7 +396,7 @@ Der Nutzer hat mehrere Entwürfe. Er und der Agent können Projekte anlegen, auf
 - **Befehl**: Name, Eingaben, Wirkungsart, Ergebnis.
 - **Befund**: Art, betroffenes Objekt, Stelle, Erklärung.
 - **Verlaufseintrag**: Urheber, Zeit, Beschreibung, die zurücknehmbare Änderung.
-- **Vorschau**: ein Bild der Frontansicht für einen Auswahlbereich.
+- **Vorschau**: ein Vektorbild (SVG-Text) der Frontansicht für einen Auswahlbereich.
 
 ## Success Criteria *(mandatory)*
 
@@ -448,6 +448,7 @@ Der Nutzer hat mehrere Entwürfe. Er und der Agent können Projekte anlegen, auf
 - Ein Duplikat hat keine Verbindung zum Original. Verknüpfte Kopien (eine Änderung wirkt auf alle Exemplare) gehören zur Bausteinbibliothek einer späteren Spec.
 - Der Verlauf nimmt zeitlich geordnet zurück. Er bleibt pro Projekt gespeichert (mindestens die letzten 200 Schritte) und gilt für das ganze Projekt, nicht nur für ein Gerät.
 - Der Agent des Vaults und externe Agenten sehen dieselben Befehle. Welche externen Agenten sie nutzen dürfen, bestimmt der Nutzer im Vault, nicht die Erweiterung.
+- Das Modell des Vaults sieht von einem Werkzeug nur Text (höchstens 64 KiB je Antwort, Bilder werden nicht weitergegeben). Darum ist die Vorschau für Agenten ein Vektorbild als SVG-Text, vereinfacht auf unter 48 KiB, mit dem Begrenzungsrahmen je Teil. Ein Rasterbild für externe Agenten folgt mit der Spec zum MCP-Zugang des Vaults.
 - Bilder und Silhouetten (aus Fotos, Skizzen oder Generatoren) gelangen in dieser Spec nur als fertiger SVG-Pfad oder Polygon in das Projekt, per Befehl oder per Ziehen und Einfügen. Ihre Erzeugung ist Sache der Folge-Specs.
 - Der Vektor-Editor (eine spätere Spec) baut auf demselben Dokument und denselben Befehlen auf und ergänzt das Bearbeiten einzelner Knoten, Zeichenwerkzeuge und Muster. Diese Spec liefert den Rahmen dafür: Auswahl, Griffe, Einrasten, Eigenschaften, Liste, Verlauf.
 - Die Oberfläche folgt dem Design des Vaults und seiner Erweiterungen. Das Design-Dokument `DESIGN.md` entsteht vor der Planung mit `/speckit-design-init`.

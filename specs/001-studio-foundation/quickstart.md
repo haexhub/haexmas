@@ -52,7 +52,7 @@ Erwartet: Fußpunkt bleibt auf 0,01 mm an derselben Stelle, Auflösen lässt all
 
 ### 5. Prüfungen (Story 5, SC-006)
 
-Das Fixture-Projekt `tests/fixtures/projects/known-errors` laden (Teil außerhalb, lose Insel, zu dünner Steg, Teil ohne Ausführung, Plattenformat, Größe nicht angeboten, Überlappung).
+Das Fixture-Projekt `tests/fixtures/projects/known-errors.json` laden (Teil außerhalb, lose Insel, zu dünner Steg, Teil ohne Ausführung, Plattenformat, Größe nicht angeboten, Überlappung).
 
 Erwartet: `run_checks` meldet jeden eingebauten Fehler mit Teil und Stelle, das Fixture `clean` meldet nichts. Ein Klick auf einen Befund springt zum Teil.
 

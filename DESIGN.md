@@ -47,10 +47,12 @@ Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der St
 | Ansicht (Canvas) | Entwurf zeigen und von Hand bearbeiten | 2D-Frontansicht; 3D folgt mit einer späteren Spec | Auswahl, Ziehpunkte, Einrasten, Zoom mit Mausrad, Verschieben mit Leertaste plus Ziehen | `app/components/studio/StudioCanvas.vue` (geplant) |
 | Werkzeugleiste | Werkzeuge wählen | Auswahl, Verschieben, Skalieren, Drehen | Aktives Werkzeug in `primary`-Fläche, Tastenkürzel im Tooltip | `app/components/studio/StudioToolbar.vue` (geplant) |
 | Teileliste | Ebenen, Teile, Objekte als Baum | Eintrag mit Sichtbarkeit und Sperre | Auswahl in Liste und Ansicht sind dieselbe Auswahl; Sperre zeigt ein Schlosssymbol und ist nur vom Nutzer änderbar | `app/components/studio/PartList.vue` (geplant) |
-| Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` (geplant) |
+| Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft; `compact` als linker Bereich im Editor, `page` als volle Katalogseite | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` (geplant) |
 | Tag-Feld | Tags an Katalogteilen vergeben und filtern | Eingabe mit Vorschlägen, Tags als Chips | Vorschläge aus vorhandenen Tags, Groß- und Kleinschreibung egal, Enter oder Komma setzt das Tag | `app/components/studio/TagInput.vue` (geplant) |
 | Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` (geplant) |
 | Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` (geplant) |
+| Grundformen | Neues Katalogteil von Hand aus Rechteck, Ellipse oder Polygon aus angeklickten Punkten konstruieren | Rechteck, Ellipse, Polygon | Punkte setzen per Klick, Enter schließt, Esc verwirft; ersetzt nicht den späteren Vektor-Editor | `app/components/studio/ShapeBuilder.vue` (geplant) |
+| Materialverwaltung | Materialien mit Art, Farbe, Plattenformat, Mindeststegbreite und Standarddicke pflegen | Liste, Bearbeiten im Dialog | Löschen eines genutzten Materials wird abgewiesen und nennt die Ausführungen | `app/components/studio/MaterialManager.vue` (geplant) |
 | Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
 | Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |
 | Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` (geplant) |
@@ -105,5 +107,5 @@ Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. P
 
 ## Offen
 
-- [OPEN: Wie der Katalog neben dem Editor erreichbar ist (eigenes Fenster, Reiter oder Seitenleiste)? Wird bei der Planung entschieden.]
+- Entschieden (Planung): Der Katalog ist im Editor ein linker Seitenbereich (`CatalogPanel` in der Variante `compact`), dazu gibt es die volle Katalogseite (`page`) für das Anlegen und Pflegen von Teilen, Ausführungen und Materialien.
 - [OPEN: Wie wirkt sich die 3D-Ansicht auf Layout und Werkzeugleiste aus? Wird mit der Spec für die 3D-Ansicht entschieden.]
