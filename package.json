@@ -14,6 +14,7 @@
     "check:design": "node node_modules/@haex-space/ui/scripts/check-design.js",
     "check": "pnpm lint && pnpm typecheck && pnpm check:design && pnpm test",
     "db:generate": "drizzle-kit generate",
+    "ext:manifest": "node scripts/syncManifest.ts",
     "ext:dev": "haex dev",
     "package": "haex sign .output/public",
     "build:release": "pnpm build && pnpm package"
