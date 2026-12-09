@@ -73,6 +73,86 @@
     "chooseVariantText": "{name} comes in several variants.",
     "noVariant": "{name} has no variant yet and cannot be placed.",
     "noLayer": "The project has no layer. Create a layer first.",
-    "placed": "{name} placed"
+    "placed": "{name} placed",
+    "revision": "Revision {n}",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}” from the catalog?",
+    "deleteText": "Variants and tags go with it. Parts in projects keep their copy. You can undo this.",
+    "pickOne": "Pick a part on the left to edit it, or create a new one."
+  },
+  "colors": {
+    "new": "New color",
+    "name": "Name",
+    "value": "Color value (#rrggbb)",
+    "badValue": "A color value like #d9b27c",
+    "transparency": "Transparency",
+    "opaque": "Opaque",
+    "translucent": "Translucent",
+    "clear": "Clear",
+    "create": "Create color"
+  },
+  "variants": {
+    "title": "Variants",
+    "add": "Add variant",
+    "none": "No variant yet. A part without a variant cannot be placed.",
+    "delete": "Delete variant",
+    "colorOfMaterial": "Color of the material",
+    "sizeFree": "Free",
+    "sizeFixed": "Fixed sizes",
+    "minWidth": "Min. width (mm)",
+    "minHeight": "Min. height (mm)",
+    "maxWidth": "Max. width (mm)",
+    "maxHeight": "Max. height (mm)",
+    "sizesList": "Sizes in mm, for example 40 × 30; 60 × 45",
+    "badNumber": "Enter a number greater than 0.",
+    "bothOrNone": "Width and height go together.",
+    "badSize": "“{text}” is not a size like 40 × 30.",
+    "needSize": "Give at least one size.",
+    "sources": "Sources",
+    "addSource": "Add source",
+    "noSources": "No source. Price and shop are optional.",
+    "shop": "Shop",
+    "price": "Price",
+    "currency": "Currency",
+    "url": "Link",
+    "deleteSource": "Delete source",
+    "newShop": "New shop"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "builder": {
+    "open": "New part",
+    "dropHint": "Or drop or paste an SVG file here.",
+    "dropNow": "Drop the SVG here",
+    "title": "New part by hand",
+    "titleImport": "Import SVG",
+    "hint": "Draw a basic shape or click its corners.",
+    "hintImport": "The shape comes from the file. Say which material the first variant is made of.",
+    "name": "Name",
+    "kinds": {
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "polygon": "Polygon",
+      "points": "Points"
+    },
+    "width": "Width (mm)",
+    "height": "Height (mm)",
+    "sides": "Corners",
+    "board": "Drawing area: click to set corners",
+    "boardSize": "Side of the area (mm)",
+    "points": "{n} points",
+    "removeLast": "Remove last",
+    "firstVariant": "First variant",
+    "tags": "Tags (Enter to add)",
+    "create": "Create",
+    "needName": "Give the part a name.",
+    "needMaterial": "Choose a material.",
+    "needPoints": "Set at least three points.",
+    "badSides": "Enter a whole number of 3 or more."
+  },
+  "agent": {
+    "changedParts": "{name} changed {n} part | {name} changed {n} parts",
+    "changed": "{name} changed something"
   }
 }

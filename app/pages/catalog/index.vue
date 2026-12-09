@@ -1,0 +1,33 @@
+<template>
+  <div class="grid h-full min-h-0 md:grid-cols-[minmax(20rem,2fr)_3fr]" data-testid="catalog-page">
+    <div class="flex min-h-0 flex-col border-r">
+      <div class="flex items-center gap-2 px-2 pt-2">
+        <ShadcnButton size="sm" :disabled="studio.phase !== 'ready'" @click="builderOpen = true">{{ $t("builder.open") }}</ShadcnButton>
+        <p class="text-xs text-muted-foreground">{{ $t("builder.dropHint") }}</p>
+      </div>
+      <CatalogPanel variant="page" class="min-h-0 flex-1" />
+    </div>
+    <ShadcnScrollArea class="min-h-0">
+      <CatalogItemDetails v-if="catalog.selectedId && catalog.selected" :item-id="catalog.selectedId" @deleted="catalog.selectedId = null" />
+      <p v-else class="p-6 text-sm text-muted-foreground">{{ $t("catalog.pickOne") }}</p>
+    </ShadcnScrollArea>
+
+    <div v-if="dragging" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 text-lg font-medium" data-testid="drop-overlay">
+      {{ $t("builder.dropNow") }}
+    </div>
+    <ShapeBuilder :open="builderOpen || pending !== null" :svg="pending" @close="closeBuilder" @created="(id: string) => (catalog.selectedId = id)" />
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ layout: "catalog" });
+const studio = useStudioStore();
+const catalog = useCatalogStore();
+const builderOpen = ref(false);
+const { pending, dragging, clear } = useSvgDrop();
+
+function closeBuilder(): void {
+  builderOpen.value = false;
+  clear();
+}
+</script>
