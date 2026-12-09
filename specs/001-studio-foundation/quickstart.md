@@ -26,7 +26,7 @@ Jedes Szenario gehört zu einer User Story und benennt, was zu sehen sein muss. 
 
 ### 1. Katalogteil entsteht und wird eingesetzt (Story 1)
 
-1. Im Katalog ein Rechteck konstruieren, Tags "Baum" und "Tanne" vergeben, eine Ausführung anlegen (Birkensperrholz natur, frei skalierbar 20 bis 300 mm, 1,20 EUR, Bezugsquelle mit Link).
+1. Im Katalog ein Rechteck konstruieren, Tags "Baum" und "Tanne" vergeben, eine Ausführung anlegen (Birkensperrholz natur, frei skalierbar 20 bis 300 mm, zwei Bezugsquellen mit Link, 1,20 EUR und 1,05 EUR).
 2. Eine zweite Ausführung in Acryl grün mit drei festen Größen anlegen, eine neue Farbe dafür definieren.
 3. Im Editor ein Projekt anlegen, das Teil aus dem Katalogbereich ins Werk ziehen, die Acryl-Ausführung wählen.
 
@@ -62,7 +62,7 @@ Auf Gerät A Katalog (mit Tags, Farben, Materialien) und zwei Projekte anlegen, 
 
 Erwartet: Alles ist auf B gleich, und beide Änderungen bleiben (Zusammenführung je Spalte).
 
-### 7. Katalog ändern, Projekt bleibt (FR-NEW-k7)
+### 7. Katalog ändern, Projekt bleibt (FR-025)
 
 Ein eingesetztes Katalogteil im Katalog ändern (Kontur ersetzen), dann das Projekt öffnen.
 
@@ -72,7 +72,7 @@ Erwartet: Das Teil im Projekt ist unverändert und trägt den Hinweis "Katalog i
 
 Die Zahlen aus der Spec werden mit Tests an Fixtures geprüft, nicht von Hand geschätzt:
 
-- Ziehen, Skalieren, Drehen in einem Projekt mit 200 Teilen zu je 500 Punkten unter 100 ms je Bild, Ansicht nach Einzeländerung unter 1 s, Übersicht unter 2 s (SC-005, SC-009), Katalogsuche mit 500 Einträgen unter 1 s (SC-NEW-b).
+- Ziehen, Skalieren, Drehen in einem Projekt mit 200 Teilen zu je 500 Punkten unter 100 ms je Bild, Ansicht nach Einzeländerung unter 1 s, Übersicht unter 2 s (SC-005, SC-009), Katalogsuche mit 500 Einträgen unter 1 s (SC-021).
 - Rückgängig stellt nach beliebig vielen Änderungen den früheren Zustand zeilengleich her (SC-008).
 - Deutsch und Englisch haben dieselben Textschlüssel (SC-016), kein Schema und keine Tabelle hat ein Feld für Zugangsdaten (SC-014).
 - Die Abdeckung von Befehlen und Bedienaktionen hat nur die erlaubten Lücken (SC-003).

@@ -6,17 +6,17 @@
 
 ## Summary
 
-haex-mas wird als Nuxt-4-Erweiterung für haex-vault gebaut (signiertes statisches Bundle im Iframe). Kern ist ein Katalog, aus dem alle Teile stammen (Katalogteile mit Ausführungen aus Material, Farbe, Größe, Preis und Bezugsquelle sowie Tags), ein Projektdokument (Ebenen, Teile als Fassung des Katalogteils, Objekte, Vorlageninstanzen), eine Registratur typisierter Befehle mit Verlauf als Zeilenänderungen und ein SVG-Editor für die Handarbeit. Dieselben Befehle erreichen Agenten über neun Werkzeuge des Vaults (`apply_commands` als Stapel, Lesewerkzeuge, `delete_items` als einziges zerstörendes). Die Daten liegen in Tabellen mit echten Spalten, damit der Vault Änderungen je Feld über Geräte zusammenführt. Geometrie (Versatz, Schnitt, Prüfungen) läuft über `clipper2-js` hinter einer eigenen Schnittstelle. Die Begründungen stehen in [research.md](research.md).
+haex-mas wird als Nuxt-4-Erweiterung für haex-vault gebaut (signiertes statisches Bundle im Iframe). Kern ist ein Katalog, aus dem alle Teile stammen (Katalogteile mit Ausführungen aus Material, Farbe, Größe und Bezugsquellen mit Preis sowie Tags), ein Projektdokument (Ebenen, Teile als Fassung des Katalogteils, Objekte, Vorlageninstanzen), eine Registratur typisierter Befehle mit Verlauf als Zeilenänderungen und ein SVG-Editor für die Handarbeit. Dieselben Befehle erreichen Agenten über neun Werkzeuge des Vaults (`apply_commands` als Stapel, Lesewerkzeuge, `delete_items` als einziges zerstörendes). Die Daten liegen in Tabellen mit echten Spalten, damit der Vault Änderungen je Feld über Geräte zusammenführt. Geometrie (Versatz, Schnitt, Prüfungen) läuft über `clipper2-js` hinter einer eigenen Schnittstelle. Die Begründungen stehen in [research.md](research.md).
 
 ## Technical Context
 
 **Language/Version**: TypeScript (strict), Vue 3.5, Nuxt 4.2, Node aus dem Nix-Devshell (Version vom Flake festgelegt)
 
-**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `clipper2-js` 1.2.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel).
+**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `immer` 11, `clipper2-js` 1.2.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel). Offen bis zum Vergleich: `konva` mit `vue-konva` für die Ansicht (R14).
 
 **Storage**: Tabellen im verschlüsselten, geräteübergreifend abgeglichenen SQLite des Vaults über das SDK (spaltenweise Zusammenführung), siehe [data-model.md](data-model.md)
 
-**Testing**: vitest. Unit-Tests für reine Logik (Tiefe, Platzierung, Geometrie, Prüfungen, Befehle, Verlauf, Vorlage), Integrationstests der Befehle und Werkzeuge gegen eine Test-Datenbank, Manifest- und Nur-Daten-Tests wie in `haex-mail`. Testdateien liegen getrennt vom Produktivcode (`*.test.ts` neben dem Modul, Fixtures in `tests/fixtures/`). Messungen für SC-005, SC-009 und SC-NEW-b laufen als Tests mit Fixtures.
+**Testing**: vitest. Unit-Tests für reine Logik (Tiefe, Platzierung, Geometrie, Prüfungen, Befehle, Verlauf, Vorlage), Integrationstests der Befehle und Werkzeuge gegen eine Test-Datenbank, Manifest- und Nur-Daten-Tests wie in `haex-mail`. Testdateien liegen getrennt vom Produktivcode (`*.test.ts` neben dem Modul, Fixtures in `tests/fixtures/`). Messungen für SC-005, SC-009 und SC-021 laufen als Tests mit Fixtures.
 
 **Target Platform**: Iframe im haex-vault (Desktop und Telefon, kompakter Modus unter `md`), kein Netzwerk, keine Dateiberechtigung
 
@@ -49,7 +49,7 @@ Nichts. Kein Artefakt in `haexmas` deckt etwas ab, und in `haextension` ist alle
 | Werkzeuge für Agenten nach dem Muster von haex-mail | `haex-mail/app/tools/index.ts` (`createTools(deps)`), `manifest.test.ts` (Manifest und Handler bleiben gleich), `noSecrets.test.ts` (keine Zugangsdaten) | Muster, kein Paket. Die Tests prüfen genau, was unsere Spec fordert (FR-021, FR-054). | `app/tools/index.ts`, `app/tools/manifest.test.ts`, `app/tools/noSecrets.test.ts` |
 | Ansicht mit Zoom zum Mauszeiger, Verschieben und Pinch | `haex-draw/app/composables/useCanvasZoom.ts`, `useCanvasKeyboard.ts` (`isTypingTarget`) | Hängen an `useCanvasStore` von haex-draw (Strichzeichnen, Pixelraum). Wir brauchen Millimeterraum. Die Rechnung und `isTypingTarget` werden übernommen. | `app/composables/useViewport.ts`, `useEditorKeyboard.ts` |
 | SVG lesen und in Konturen umrechnen | `haex-draw/app/composables/useSvgImport.ts:19-95` (`parseSvg`), `utils/canvas/svgStencil.ts` | Es sammelt nur Pfadtexte, kennt keine Transformationen, keine Kurvenglättung auf eine Genauigkeit in mm und keine Löcher (FR-025). Die Umwandlung von rect, circle, ellipse und polygon in Pfade wird übernommen. | `app/lib/svg/parseSvg.ts`, `app/lib/geometry/contour.ts` |
-| Verlauf mit Rückgängig | `haex-draw/app/stores/canvas.ts:15-91` | Der Verlauf dort liegt nur im Speicher, hat keinen Urheber, keine Stapel und überlebt keinen Neustart (FR-036, FR-037). | `app/lib/history/` |
+| Verlauf mit Rückgängig | `haex-draw/app/stores/canvas.ts:15-91`, Bibliothek `immer` (Patches und Gegenpatches) | Der Verlauf dort liegt nur im Speicher, hat keinen Urheber, keine Stapel und überlebt keinen Neustart (FR-036, FR-037). `immer` wird genutzt (R4), die Speicherung, Kürzung und der Urheber sind unsere. | `app/lib/history/` |
 | Dokumentmodell, Befehle, Prüfungen, Vorlage Schwibbogen, Katalog, Suche, Tiefenberechnung | nichts Vergleichbares | Neu, das ist der Kern dieser Spec. | `app/lib/document/`, `app/lib/commands/`, `app/lib/checks/`, `app/lib/templates/`, `app/lib/catalog/` |
 
 **Platzierung:** Die Ordner `app/lib/…` halten jeweils eine Aufgabe, so wächst keine Datei über die Grenze.
@@ -87,7 +87,7 @@ Nichts. `UiEntityTile` war der nächste Kandidat für die Katalogkachel. Es ist 
 
 | Neu | Warum nichts Vorhandenes passt | Pfad |
 |---|---|---|
-| `StudioCanvas` (Ansicht in Millimetern mit Auswahl, Griffen, Einrasten, Hilfslinien) | haex-draws `InfiniteCanvas.vue` ist ein Strichzeichner im Pixelraum an einem eigenen Store | `app/components/studio/StudioCanvas.vue` |
+| `StudioCanvas` (Ansicht in Millimetern mit Auswahl, Griffen, Einrasten, Hilfslinien) | haex-draws `InfiniteCanvas.vue` ist ein Strichzeichner im Pixelraum an einem eigenen Store. `konva` ist der Alternativkandidat, entschieden wird nach dem kurzen Vergleich (R14) | `app/components/studio/StudioCanvas.vue` |
 | `StudioToolbar` | Aufbau aus `ShadcnToggleGroup`, aber mit unseren Werkzeugen und Kürzeln | `StudioToolbar.vue` |
 | `PartList` (Ebenen, Teile, Objekte als Baum, Ziehen zum Umordnen) | Es gibt keine Baumliste mit Sichtbarkeit, Sperre und Ziehen | `PartList.vue` |
 | `CatalogPanel` und Katalogkachel (Vorschaubild, Name, Tags, Maße, Filter) | Siehe `UiEntityTile` oben | `CatalogPanel.vue` |
@@ -115,7 +115,7 @@ Gilt: `.spaex/constitution.md` (erzeugt von spaex). Die Datei `.specify/memory/c
 | TypeScript strict, Prüfung an Vertrauensgrenzen, keine unbehandelten Promises | Eingaben von Werkzeugen, SVG und Datenbank werden geprüft (R3, R6); ein Befehlsprüfer statt Typzusicherungen |
 | Eine Design-Quelle, geteilte Bausteine | `DESIGN.md` vorhanden, Abschnitt "UI Building Blocks" oben |
 | graphify-first beim Schreiben | greift, sobald Code existiert; der Graph wird nach jedem Commit erneuert |
-| Ponytail: nichts bauen, was es gibt, keine neue Abhängigkeit ohne Not | zwei neue Abhängigkeiten (`clipper2-js`, `svgpath`) mit Begründung in R6; Validierung bewusst ohne Bibliothek (R3) |
+| Ponytail: nichts bauen, was es gibt, keine neue Abhängigkeit ohne Not | drei neue Abhängigkeiten (`immer`, `clipper2-js`, `svgpath`) mit Begründung in R4 und R6; Validierung bewusst ohne Bibliothek (R3); Marktsicht in `docs/marktueberblick.md` |
 | Änderungen an Harness-Konfiguration sind prüfpflichtig | nicht berührt |
 
 Ergebnis: keine Verletzung, keine Einträge in Complexity Tracking. Nach Phase 1 erneut geprüft: unverändert.

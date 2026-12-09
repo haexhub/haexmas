@@ -9,7 +9,7 @@ Tabellen der Erweiterung im Vault. Namen entstehen über `getTableName(publicKey
 | Spalte | Typ | Regel |
 |---|---|---|
 | name | Text | nicht leer, je Vault eindeutig ohne Beachtung der Groß- und Kleinschreibung |
-| value | Text | `#rrggbb`, vom Nutzer frei gewählt (FR-NEW-k5), nie ein Token |
+| value | Text | `#rrggbb`, vom Nutzer frei gewählt (FR-023), nie ein Token |
 | transparency | Text | `opaque`, `translucent`, `clear` |
 
 Die Deckkraft je Stufe ist eine Konstante in `app/lib/render/`, nicht in den Daten.
@@ -68,9 +68,22 @@ Ausführung eines Katalogteils.
 | size_mode | Text | `free`, `fixed` |
 | size_min_w, size_min_h, size_max_w, size_max_h | Zahl, optional | nur bei `free`, Grenzen der Skalierung |
 | sizes | JSON | nur bei `fixed`: Liste von `[Breite, Höhe]`, mindestens ein Eintrag |
-| price_minor | Ganzzahl, optional | nicht negativ |
+
+### variant_sources
+
+Bezugsquelle einer Ausführung. Eine Ausführung hat null bis viele.
+
+| Spalte | Typ | Regel |
+|---|---|---|
+| variant_id | Text | Verweis auf `catalog_variants` |
+| name | Text, optional | Händler oder Hersteller |
+| url | Text, optional | wird nur angezeigt, nie abgerufen |
+| order_no | Text, optional | Bestellnummer |
+| note | Text, optional | freier Hinweis |
+| price_minor | Ganzzahl, optional | nicht negativ, Preis je Stück in der kleinsten Einheit |
 | currency | Text, optional | Pflicht, wenn `price_minor` gesetzt ist (ISO-4217-Kürzel, nicht geprüft) |
-| source_name, source_url, source_order_no, source_note | Text, optional | Adresse wird nur angezeigt, nie abgerufen |
+
+Der Preis einer Ausführung wird beim Lesen aus den Quellen berechnet (niedrigster Preis, je Währung), nicht gespeichert.
 
 ### catalog_object_members
 
@@ -177,7 +190,7 @@ Die gespeicherte Lage `x, y` ist die des Ankerpunkts. `pose` wird beim Schreiben
 | author_name | Text | Name des Agenten, wie er ihn angegeben hat |
 | brief | Text, optional | Auftrag in einem Satz |
 | description | Text | kurze Beschreibung des Schritts |
-| patch | JSON | Liste `{table, id, before, after}` |
+| patch | JSON | Patches und Gegenpatches im Format von Immer (`{op, path, value}`) auf dem Dokumentabbild `{tabelle: {id: Zeile}}`. Der Pfad `[tabelle, id, spalte]` ergibt direkt die Spalte, die zu schreiben ist (siehe `research.md` R4) |
 | undone | 0/1 | gesetzt, wenn zurückgenommen, bis ein neuer Schritt die Wiederholungen verwirft |
 
 Je Projekt bleiben mindestens die letzten 200 Schritte.
@@ -221,7 +234,7 @@ Wird beim Kopieren, Verschieben und Einsetzen übernommen und nie überschrieben
 
 ```text
 colors 1─n materials          materials 1─n catalog_variants
-colors 1─n catalog_variants   catalog_items 1─n catalog_variants
+colors 1─n catalog_variants   catalog_items 1─n catalog_variants 1─n variant_sources
 catalog_items 1─n catalog_item_tags
 catalog_items (object) 1─n catalog_object_members n─1 catalog_items (part)
 
@@ -231,7 +244,7 @@ parts n─1 catalog_items (lose, ohne Fremdschlüssel)   parts n─1 catalog_var
 parts n─1 template_instances
 ```
 
-Verweise von `parts` und `objects` auf den Katalog sind absichtlich lose, weil das Löschen im Katalog Projekte nicht verändern darf (FR-NEW-k12).
+Verweise von `parts` und `objects` auf den Katalog sind absichtlich lose, weil das Löschen im Katalog Projekte nicht verändern darf (FR-030).
 
 ## Zustände und Übergänge
 
@@ -242,7 +255,7 @@ Verweise von `parts` und `objects` auf den Katalog sind absichtlich lose, weil d
 
 ## Gültigkeitsregeln (aus der Spec)
 
-- Dicke größer als 0 (FR-011), Skalierung größer als 0, Preis nicht negativ mit Währung, mindestens eine Größe bei `fixed`.
-- Ein Teil ohne Ausführung ist nicht einsetzbar (FR-NEW-k7).
+- Dicke größer als 0 (FR-011), Skalierung größer als 0, Preis einer Bezugsquelle nicht negativ und mit Währung, mindestens eine Größe bei `fixed`.
+- Ein Teil ohne Ausführung ist nicht einsetzbar (FR-025).
 - Löschen von Ebene, Material oder Farbe mit Abhängigen ist abgewiesen und nennt sie. Teile wandern nur mit ausdrücklicher Angabe auf eine andere Ebene.
 - Kein Feld für Zugangsdaten in irgendeiner Tabelle (FR-054, SC-014).
