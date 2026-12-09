@@ -120,7 +120,7 @@ describe("layer.delete", () => {
   it("fails with conflict and names the parts while a layer still holds parts", () => {
     const error = failure(() => del({ id: "middle" }));
     expect(error.code).toBe("conflict");
-    expect(error.message).toContain("a, b");
+    expect(error.message).toContain("Teil (a), Teil (b)");
     expect(error.validValues).toEqual(["deleteParts", "moveToLayer"]);
   });
 

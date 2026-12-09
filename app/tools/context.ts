@@ -2,6 +2,7 @@ import type { CommandRunner } from "~/lib/commands/run";
 import { CommandError, type CommandErrorInfo } from "~/lib/commands/errors";
 import { MAX_ANSWER_BYTES } from "~/lib/commands/limits";
 import type { DocumentStore } from "~/lib/document/store";
+import type { HistoryLog } from "~/lib/history/history";
 
 /**
  * What every tool shares (contracts/tools.md): the handler shape, the answer and error form and
@@ -21,6 +22,7 @@ export type ToolHandlers = Record<string, ToolHandler>;
 export interface ToolDeps {
   store: DocumentStore;
   runner: CommandRunner;
+  history: HistoryLog;
 }
 
 export type ToolDepsFn = () => Promise<ToolDeps>;

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import manifest from "../../haextension/manifest.json";
+import { TOOL_DEFINITIONS } from "./definitions";
 import { TOOL_EFFECTS } from "./effects";
 import { createTools } from "./index";
 import { hasFraction, inSubset, type ManifestTool } from "./schemaWalk";
 
-const tools = ((manifest as { tools?: ManifestTool[] }).tools ?? []) as ManifestTool[];
+const tools = ((manifest as unknown as { tools?: ManifestTool[] }).tools ?? []) as ManifestTool[];
 const handlers = createTools(async () => {
   throw new Error("no stores in this test");
 });
@@ -58,6 +59,19 @@ describe("the tools declared in the manifest", () => {
     expect(Object.keys(handlers).sort()).toEqual(tools.map((t) => t.name).sort());
   });
 
-  // T046 fills the manifest; this test then replaces the todo.
-  it.todo("declare all nine tools");
+  it("declare all nine tools", () => {
+    expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(TOOL_EFFECTS).sort());
+  });
+
+  it("are the ones in app/tools/definitions.ts (run `pnpm ext:manifest` after changing them)", () => {
+    expect(tools).toEqual(JSON.parse(JSON.stringify(TOOL_DEFINITIONS)));
+  });
+
+  it("ask the changing tools for agent and brief (FR-029), and no reading tool", () => {
+    for (const tool of tools) {
+      const required = tool.inputSchema.required ?? [];
+      if (tool.effect === "read" || tool.name === "undo_redo") expect(required, tool.name).not.toContain("brief");
+      else expect(required, tool.name).toEqual(expect.arrayContaining(["agent", "brief"]));
+    }
+  });
 });

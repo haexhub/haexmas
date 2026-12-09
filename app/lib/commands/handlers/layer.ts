@@ -166,7 +166,7 @@ export const layerCommands: CommandDef[] = [
       if (onLayer.length > 0 && !args.deleteParts && args.moveToLayer === undefined) {
         throw new CommandError({
           code: "conflict",
-          message: `Layer "${layer.name}" holds ${onLayer.length} parts: ${onLayer.map((p) => p.id).join(", ")}. Set deleteParts or moveToLayer.`,
+          message: `Layer "${layer.name}" holds ${onLayer.length} parts: ${onLayer.map((p) => `${p.name} (${p.id})`).join(", ")}. Set deleteParts or moveToLayer.`,
           path: "args.id",
           validValues: ["deleteParts", "moveToLayer"],
         });

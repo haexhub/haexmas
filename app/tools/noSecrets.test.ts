@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "../../haextension/manifest.json";
 import { descriptions, propertyNames, type ManifestTool } from "./schemaWalk";
 
-const tools = ((manifest as { tools?: ManifestTool[] }).tools ?? []) as ManifestTool[];
+const tools = ((manifest as unknown as { tools?: ManifestTool[] }).tools ?? []) as ManifestTool[];
 
 /** Words that point at credentials, in German and English. Passwords belong in the vault's password manager (FR-066). */
 const CREDENTIAL_WORDS =
