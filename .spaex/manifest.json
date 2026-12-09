@@ -22,8 +22,5 @@
   ],
   "identity": "com.github.haexmas.haexmas",
   "spaex_min_version": ">=5.0.0",
-  "spaex_version": "4",
-  "tracked_branches": [
-    "main"
-  ]
+  "spaex_version": "4"
 }
