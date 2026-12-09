@@ -12,7 +12,7 @@ haex-mas wird als Nuxt-4-Erweiterung für haex-vault gebaut (signiertes statisch
 
 **Language/Version**: TypeScript (strict), Vue 3.5, Nuxt 4.2, Node aus dem Nix-Devshell (Version vom Flake festgelegt)
 
-**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `immer` 11, `clipper2-wasm` 0.4.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel). Offen bis zum Vergleich: `konva` mit `vue-konva` für die Ansicht (R14).
+**Primary Dependencies**: `@haex-space/vault-sdk` ^6, `@haex-space/ui` 0.4.x (Nuxt-Layer mit shadcn-vue und reka-ui), `drizzle-orm`/`drizzle-kit`, Pinia, `@nuxtjs/i18n`, `@vueuse/core`, `immer` 11, `clipper2-wasm` 0.4.x, `svgpath` 2.x. Keine weitere neue Abhängigkeit (Ponytail-Regel). Die Ansicht ist ein eigener SVG-Editor ohne `konva` (R14).
 
 **Storage**: Tabellen im verschlüsselten, geräteübergreifend abgeglichenen SQLite des Vaults über das SDK (spaltenweise Zusammenführung), siehe [data-model.md](data-model.md)
 
@@ -87,7 +87,7 @@ Nichts. `UiEntityTile` war der nächste Kandidat für die Katalogkachel. Es ist 
 
 | Neu | Warum nichts Vorhandenes passt | Pfad |
 |---|---|---|
-| `StudioCanvas` (Ansicht in Millimetern mit Auswahl, Griffen, Einrasten, Hilfslinien) | haex-draws `InfiniteCanvas.vue` ist ein Strichzeichner im Pixelraum an einem eigenen Store. `konva` ist der Alternativkandidat, entschieden wird nach dem kurzen Vergleich (R14) | `app/components/studio/StudioCanvas.vue` |
+| `StudioCanvas` (Ansicht in Millimetern mit Auswahl, Griffen, Einrasten, Hilfslinien) | haex-draws `InfiniteCanvas.vue` ist ein Strichzeichner im Pixelraum an einem eigenen Store. `konva` fiel nach dem Vergleich weg: eigener SVG-Editor, Szene aus `app/lib/render/scene.ts` (R14) | `app/components/studio/StudioCanvas.vue` |
 | `StudioToolbar` | Aufbau aus `ShadcnToggleGroup`, aber mit unseren Werkzeugen und Kürzeln | `StudioToolbar.vue` |
 | `PartList` (Ebenen, Teile, Objekte als Baum, Ziehen zum Umordnen) | Es gibt keine Baumliste mit Sichtbarkeit, Sperre und Ziehen | `PartList.vue` |
 | `CatalogPanel` und Katalogkachel (Vorschaubild, Name, Tags, Maße, Filter) | Siehe `UiEntityTile` oben | `CatalogPanel.vue` |

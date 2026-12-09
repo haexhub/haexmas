@@ -66,7 +66,7 @@ Die Vorschau für Agenten (`get_preview`) ist **SVG-Text** der Frontansicht, nac
 
 **Begründung**: 200 Teile als DOM-Elemente sind für SVG unkritisch, und Transformationen sind billig (SC-005, unter 100 ms). Auswahl, Hit-Test und Tastaturbedienung kommen aus dem Browser. SVG ist ein Bildformat, aber nach R2 kommt beim eingebauten Modell nur Text an, deshalb ist SVG-Text die einzige Form, die dort wirkt. Externe Agenten über MCP bekämen später zusätzlich ein Rasterbild, wenn die Spec 021 Bilder erlaubt (offen, nicht Teil dieser Spec).
 
-**Offen bis zu einem kurzen Vergleich**: Die Marktsicht (`docs/marktueberblick.md`) hat mit `konva` (MIT, aktiv, `vue-konva` 4.0) eine fertige Lösung für Griffe, Drehen und Einrasten gefunden. Vor dem Bau der Ansicht läuft eine zeitlich begrenzte Aufgabe, die fünf schwierige Bedienungen in beiden Varianten prüft (R14). Der Plan baut bis dahin nichts an `StudioCanvas`.
+**Entschieden (R14)**: Die Ansicht ist ein eigener SVG-Editor, `konva` wird nicht verwendet.
 
 **Verworfen**: PNG als Vorschau (kommt nicht beim Modell an). Ganze Editor-Bibliotheken (`tldraw`: React und Lizenzschlüssel, `svgedit`: eigenständiger Editor mit LGPL-Anteilen).
 
@@ -113,6 +113,17 @@ Quelle: `docs/marktueberblick.md` (Websuche und npm-Registry, 2026-12-09). Ein S
 1. **Immer für den Verlauf** (R4). Neue Abhängigkeit, ersetzt eigenen Umkehrcode.
 2. **Mehrere Bezugsquellen je Ausführung mit eigenem Preis**, nach dem Vorbild von Teil, Lieferantenteil und Preisstaffel in InvenTree. Tabelle `variant_sources` statt Preisspalten an der Ausführung (`data-model.md`). Mengenstaffeln bleiben der Folge-Spec.
 3. **Kurzer Vergleich der Ansicht**: eigener SVG-Editor gegen `konva`. Geprüft werden: Klick auf ein Teil mit Löchern (Gerade-Ungerade-Füllung), Skalieren und Drehen um den Ankerpunkt (nicht die Mitte), Einrasten an Kanten und Mitten mit Hilfslinien, 200 Teile mit je 500 Punkten unter 100 ms je Bild beim Ziehen, Bedienung per Tastatur. Das Ergebnis steht als Entscheidung in dieser Datei, bevor `StudioCanvas` gebaut wird.
+
+**Entscheidung zur Ansicht (T024, 2026-12-09)**: Die Ansicht wird ein **eigener SVG-Editor** ohne `konva`. Gemessen wurde mit Wegwerf-Prototypen in Chromium 158 (ohne GPU, also eher pessimistisch), 200 Teile mit je 500 Punkten, davon ein Fünftel als Loch:
+
+| Messung | eigenes SVG | `konva` 10.14 |
+|---|---|---|
+| erstes Zeichnen | 71 ms | 192 ms |
+| ein Teil ziehen (Zeit je Bild, 16,7 ms ist die Bildrate) | 16,7 ms | 44 ms in einer Ebene, 16,6 ms nur mit eigener Ziehebene |
+| 20 Teile gemeinsam ziehen | 16,7 ms | 46 ms |
+| Klick ins Loch trifft das Teil dahinter (Gerade-Ungerade) | ja, nativ | ja, mit `fillRule: "evenodd"` |
+
+Beides liegt unter den 100 ms aus SC-005. Den Ausschlag geben: (1) SVG verschiebt ein Teil über `transform` am Gruppenelement ohne Neuzeichnen der übrigen, bei `konva` braucht es eine zweite Ebene für das gezogene Teil; (2) Treffer, Fokus, Tastatur und Beschriftung für Hilfsmittel (FR-051) sind im DOM schon da, auf einer Zeichenfläche müssten sie nachgebaut werden; (3) dieselbe Szene (T023) und derselbe Pfadtext (`contourToPath`) speisen die Ansicht und `get_preview`, ohne zweite Zeichenlogik; (4) keine neue Abhängigkeit (Ponytail-Regel). Skalieren und Drehen um den Ankerpunkt sowie Einrasten mit Hilfslinien sind in beiden Varianten eigene Rechnung (`konva` bietet Griffe, aber keinen Drehpunkt außerhalb der Mitte und kein Einrasten an Kanten); die Rechnung liegt ohnehin in `placement.ts` und `snap.ts`. Nicht gemessen: Zoom und Verschieben der ganzen Fläche (ein `transform` am Wurzelelement, bei 100 000 Punkten im Browser unkritisch; fällt es im Editor auf, steht ein Zwischenspeicher je Ebene bereit).
 4. **`clipper2-wasm`** (BSL-1.0, aktiver gepflegt) ist jetzt die gewählte Bibliothek, weil `clipper2-js` am Prüfstand scheiterte (R6). `makerjs` wird nicht als Rechenkern genutzt (offene Fehler bei `outline`, `combine` und SVG-Import).
 5. **Keine Werkzeuge mit beliebigem Code** für Agenten (Sicherheitsvorfälle bei CAD-MCP-Servern), bestätigt R2.
 6. **Für spätere Specs** (nicht jetzt): VTracer in WASM für Foto zu Silhouette, Ideen der Fingerzinken aus Boxes.py (GPL, nur Ideen), `replicad` und `manifold-3d` für 3D, Nesting als eigene Umsetzung oder getrennter Prozess.
