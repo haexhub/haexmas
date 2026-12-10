@@ -22,6 +22,7 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 | project.rename | change | both | `project`, `name` |
 | project.set_bounds | change | both | `project`, `width`, `height` |
 | project.set_settings | change | both | `project`, `minWeb?`, `stepSmall?`, `stepLarge?`, `grid?` |
+| project.create_example | change | both | `example` (`schwibbogen` oder `stern`), `name?`; legt das Projekt mit Ebenen, Teilen und den nötigen Katalogteilen an, Katalogteile eines früheren Beispiels werden wiederverwendet (FR-004) |
 | project.delete | destructive | both (Bestätigung) | `project` |
 | template.list | read | both | keine |
 | template.instantiate | change | both | `project`, `template`, `params`, `layers?` |
@@ -35,6 +36,7 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 
 | Befehl | Wirkung | Akteure | Eingabe (Kern) |
 |---|---|---|---|
+| catalog.seed_defaults | change | both | keine; legt die mitgelieferten Materialien und Farben an, wenn der Katalog noch leer ist |
 | catalog.create_part | change | both | `name`, `tags?`, genau eine Quelle: `svgPath` (mit `viewBox?`), `polygon`, `rings`, `shape` (`rect`, `ellipse`, `polygon`), `origin` (`source?`, `author?`, `license?`), `maxDeviation?`, `variant?` (erste Ausführung) |
 | catalog.update_part | change | both | `id`, `name?`, `contour?` (ersetzt die Kontur, erhöht die Revision), `origin?` |
 | catalog.promote | change | both | `part` oder `object` aus dem Projekt, `name?`, `tags?` |
@@ -103,4 +105,4 @@ Wie in `tools.md`. Ein Befehl liefert entweder Erfolg mit den Zeilenänderungen 
 
 ## Abdeckung (SC-003)
 
-Ein Test vergleicht die Registratur mit der Liste der Bedienaktionen der Oberfläche (jede Aktion nennt den Befehl, den sie aufruft) und meldet jede Lücke. Die erlaubten Lücken sind die Zeilen mit Akteur `user` (Sperren), und diese Liste steht im Test.
+Ein Test vergleicht die Registratur mit der Liste der Bedienaktionen der Oberfläche (jede Aktion nennt den Befehl, den sie aufruft) und meldet jede Lücke. Die erlaubten Lücken sind die Zeilen mit Akteur `user` (Sperren), und diese Liste steht im Test. Die Liste der vorläufigen Lücken (`OPEN_GAPS`) ist seit T087 leer; der Test `docs.test.ts` hält außerdem diese Datei und die Registratur in Name, Wirkung und Akteur gleich.
