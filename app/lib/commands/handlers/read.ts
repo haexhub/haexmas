@@ -10,6 +10,28 @@ import { findProject } from "./args";
 import { placeSchema } from "./place";
 import { describeTemplate } from "./template";
 
+/** Room kept in an answer for what the tool adds around the data (ok, summary, ids). */
+const ANSWER_MARGIN = 4 * 1024;
+const bytes = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length;
+
+/**
+ * The view as asked. When no `limit` is given and the whole view would not fit into one answer, the first page that
+ * fits is returned with `nextOffset`, so that a project of 200 parts is read without a detour through `too_large` (SC-009).
+ */
+function readFitting(draft: Parameters<typeof readProject>[0], projectId: string, options: Parameters<typeof readProject>[2] & object) {
+  const whole = readProject(draft, projectId, options);
+  if (options.limit !== undefined || bytes(whole) <= MAX_ANSWER_BYTES - ANSWER_MARGIN) return whole;
+  // The parts are about the same size, so the share that fits is close to the budget over the whole; shrink from there.
+  const budget = MAX_ANSWER_BYTES - ANSWER_MARGIN;
+  let limit = Math.max(1, Math.floor((whole.parts.length * budget) / bytes(whole)));
+  let page = readProject(draft, projectId, { ...options, limit });
+  while (limit > 1 && bytes(page) > budget) {
+    limit = Math.max(1, Math.floor(limit * 0.9));
+    page = readProject(draft, projectId, { ...options, limit });
+  }
+  return page;
+}
+
 /**
  * The read commands behind `read_project` and `describe_commands` (contracts/tools.md). They
  * change nothing, so they leave no history step. `commands.describe` needs the list of all
@@ -44,7 +66,7 @@ export function readCommands(all: () => readonly CommandDef[]): CommandDef[] {
         });
         if (args.limit !== undefined && args.limit < 1) throw invalid(`limit must be at least 1, got ${args.limit}.`, "args.limit");
         if (args.offset !== undefined && args.offset < 0) throw invalid(`offset must not be negative, got ${args.offset}.`, "args.offset");
-        const view = readProject(draft, project.id, { depth: args.depth, ids: args.ids, limit: args.limit, offset: args.offset });
+        const view = readFitting(draft, project.id, { depth: args.depth, ids: args.ids, limit: args.limit, offset: args.offset });
         return {
           ids: [project.id],
           summary: `Project "${project.name}": ${view.layers.length} layers, ${view.totalParts} parts${view.nextOffset !== undefined ? ` (showing ${view.parts.length}, next offset ${view.nextOffset})` : ""}`,

@@ -94,12 +94,28 @@ describe("describe_commands", () => {
 });
 
 describe("answers over 64 KiB", () => {
-  it("become too_large with a hint", async () => {
+  it("are cut to the first page of a project, with the offset of the next", async () => {
     const parts = Array.from({ length: 400 }, (_, i) => ({ command: "part.place", args: { project, item: Object.keys(t.store.doc.catalogItems)[0], layer, place: { x: i, y: 0 }, name: `Ein Teil mit einem recht langen Namen Nummer ${i}` } }));
     expect((await t.apply(parts.slice(0, 200), { project })).ok).toBe(true);
     expect((await t.apply(parts.slice(200), { project })).ok).toBe(true);
     const out = await t.call("read_project", { project });
-    expect(out.error).toMatchObject({ code: "too_large" });
+    expect(out.ok).toBe(true);
+    expect(out.parts.length).toBeLessThan(400);
+    expect(out.parts.length).toBeGreaterThan(50);
+    const total = Object.keys(t.store.doc.parts).length;
+    expect(total).toBeGreaterThanOrEqual(400);
+    expect(out.totalParts).toBe(total);
+    expect(out.nextOffset).toBe(out.parts.length);
+    // Following nextOffset reads every part exactly once.
+    const ids: string[] = [];
+    for (let page = out, guard = 0; ; guard++) {
+      expect(guard).toBeLessThan(20);
+      ids.push(...page.parts.map((p: { id: string }) => p.id));
+      if (page.nextOffset === undefined) break;
+      page = await t.call("read_project", { project, offset: page.nextOffset });
+    }
+    expect(new Set(ids).size).toBe(total);
+    expect(ids).toHaveLength(total);
     const page = await t.call("read_project", { project, limit: 50 });
     expect(page.ok).toBe(true);
     expect(page.parts).toHaveLength(50);

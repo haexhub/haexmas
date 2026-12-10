@@ -24,7 +24,7 @@ Eingabe: keine. Antwort: `projects: [{ id, name, updatedAt, parts, layers, mater
 
 Eingabe: `project` (Kennung, optional wenn genau eines offen ist), `depth` (`overview` oder `full`, Standard `overview`), `ids` (optional, Liste: bei `full` nur diese Elemente).
 
-Antwort `overview`: Projekt (Name, Bauraum, Mindeststegbreite, Raster), Ebenen mit Dicke, Abstand, Tiefenposition und Zahl der Teile, Gesamttiefe, Vorlageninstanzen mit Parametern, Objekte und Teile **ohne Konturpunkte** (Kennung, Name, Tags, Ausführung, Maße, Platzierung, Sichtbarkeit, `locked`, `katalogNeuer`, `herkunft`). Antwort `full`: wie `overview` plus Konturen der genannten Elemente.
+Antwort `overview`: Projekt (Name, Bauraum, Mindeststegbreite, Raster), Ebenen mit Dicke, Abstand, Tiefenposition und Zahl der Teile, Gesamttiefe, Vorlageninstanzen mit Parametern, Objekte und Teile **ohne Konturpunkte** (Kennung, Name, Tags, Ausführung, Maße, Platzierung, Sichtbarkeit, `locked`, `katalogNeuer`, `herkunft`). Antwort `full`: wie `overview` plus Konturen der genannten Elemente. Passt der Zustand nicht in eine Antwort und ist kein `limit` gegeben, kommt die erste Seite, die passt, mit `totalParts` und `nextOffset`; mit diesem `offset` geht es weiter (so ist auch ein Projekt mit 200 Teilen ohne Umweg über `too_large` lesbar, SC-009).
 
 ### search_catalog
 

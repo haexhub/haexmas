@@ -45,7 +45,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     title: { de: "Projekt lesen", en: "Read project" },
     description:
       "Reads a project: build space, layers with depth, template instances, objects and parts with size, placement, material, color, lock and origin. " +
-      "depth overview (default) has no contour points; full adds them. A large project comes in pages (limit, offset).",
+      "depth overview (default) has no contour points; full adds them. A project that does not fit in one answer is cut to the first page: parts holds that page, totalParts the whole count, and nextOffset (offset of the next page) is set; ask again with it, or give limit and offset yourself.",
     inputSchema: {
       type: "object",
       properties: {

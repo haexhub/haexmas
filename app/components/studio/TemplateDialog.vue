@@ -13,7 +13,7 @@
             <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("templates.layers") }}</h3>
             <p v-if="layers.length === 0" class="text-xs text-muted-foreground">{{ $t("templates.noLayers") }}</p>
             <label v-for="layer in layers" :key="layer.id" class="flex items-center gap-2 text-sm">
-              <input v-model="chosen" type="checkbox" :value="layer.id" :data-layer="layer.id" />
+              <input v-model="chosen" type="checkbox" :value="layer.id" :data-layer="layer.id">
               {{ layer.name }}
             </label>
             <p v-if="layers.length > 0" class="text-xs text-muted-foreground">{{ $t("templates.layersHint") }}</p>
