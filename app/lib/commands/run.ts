@@ -54,6 +54,11 @@ export class CommandRunner {
   }
 
   async run(input: RunInput): Promise<RunOutput> {
+    // What the user holds in his hand wins: an agent's change to it waits for the release, then goes on top.
+    if (input.actor.kind === "agent" && this.store.heldIds.length > 0) {
+      const text = JSON.stringify(input.commands);
+      await this.store.untilReleased(this.store.heldIds.filter((id) => text.includes(id)));
+    }
     const output = await this.store.enqueue(() => this.runNow(input));
     if (output.historySeq !== null || output.changed > 0) for (const watcher of this.watchers) watcher({ input, output });
     return output;

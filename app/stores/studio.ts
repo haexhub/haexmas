@@ -109,6 +109,10 @@ export const useStudioStore = defineStore("studio", () => {
     }
   }
 
+  /** The user takes parts in hand: agent changes to them wait until `releaseParts` (Edge Case "Agent ändert, während der Nutzer zieht"). */
+  const holdParts = (ids: string[]): void => need().store.hold(ids);
+  const releaseParts = (ids: string[]): void => need().store.release(ids);
+
   async function openProject(id: string): Promise<boolean> {
     const { store } = need();
     const found = await store.enqueue(async () => (store.doc.projects[id] ? true : store.loadProject(id)));
@@ -147,6 +151,8 @@ export const useStudioStore = defineStore("studio", () => {
     undo,
     redo,
     run,
+    holdParts,
+    releaseParts,
     openProject,
     closeProject,
     services: need,

@@ -30,7 +30,18 @@
     "emptyProject": "Noch ist nichts im Werk. Ziehe ein Teil aus dem Katalog hierher, lege eine Vorlage an oder bitte einen Agenten.",
     "buildSpace": "Bauraum",
     "viewLabel": "Frontansicht des Entwurfs",
-    "locked": "gesperrt"
+    "locked": "gesperrt",
+    "tools": {
+      "select": "Auswahl",
+      "pan": "Verschieben"
+    },
+    "space": "Leertaste",
+    "snap": "Einrasten",
+    "snapHint": "Einrasten an Raster, Kanten und Mitten (Alt hält es für eine Bewegung an)",
+    "gridSettings": "Raster und Schritte",
+    "grid": "Raster (mm)",
+    "stepSmall": "Kleiner Schritt (mm)",
+    "stepLarge": "Großer Schritt (mm)"
   },
   "parts": {
     "layers": "Ebenen",
