@@ -68,6 +68,35 @@ function inBatch(error: CommandError, index: number): CommandError {
 }
 
 /**
+ * Runs commands on a draft, in order, each seeing what the ones before it produced; `results` collects their answers and is
+ * what `ref` points into. A failure is an error of the command at its place in the list. `applyBatch` uses it, and so can a
+ * command that is made of other commands (an example project), so that all of it stays one step.
+ */
+export function runInline(
+  draft: Doc,
+  registry: CommandRegistry,
+  commands: readonly BatchCommand[],
+  ctx: { actor: Actor; newId(): string },
+  results: BatchResult[] = [],
+): BatchResult[] {
+  commands.forEach((entry, index) => {
+    try {
+      const def = registry.get(entry.command);
+      const args = resolveRefs(entry.args ?? {}, results, index, "args");
+      registry.validateArgs(entry.command, args);
+      const result = def.run(draft, args as Record<string, unknown>, ctx);
+      // Read commands answer from the draft. Its proxies die with the batch, so the answer is
+      // copied to plain data now, while they are still alive.
+      if (result.data !== undefined) result.data = JSON.parse(JSON.stringify(result.data));
+      results.push({ command: entry.command, ok: true, ...result });
+    } catch (error) {
+      throw error instanceof CommandError ? inBatch(error, index) : error;
+    }
+  });
+  return results;
+}
+
+/**
  * Run a list of commands as one step: all or nothing (FR-035). Every command sees the state the
  * ones before it produced. A user lock is checked against the document as it was before the
  * batch, and a batch that touches a locked part or object changes nothing and fails with `locked`.
@@ -107,20 +136,7 @@ export function applyBatch(
   const ctx = { actor, newId: deps.newId };
 
   const [next, patches, inverse] = produceWithPatches(doc, (draft) => {
-    input.commands.forEach((entry, index) => {
-      try {
-        const def = registry.get(entry.command);
-        const args = resolveRefs(entry.args ?? {}, results, index, "args");
-        registry.validateArgs(entry.command, args);
-        const result = def.run(draft, args as Record<string, unknown>, ctx);
-        // Read commands answer from the draft. Its proxies die with the batch, so the answer is
-        // copied to plain data now, while they are still alive.
-        if (result.data !== undefined) result.data = JSON.parse(JSON.stringify(result.data));
-        results.push({ command: entry.command, ok: true, ...result });
-      } catch (error) {
-        throw error instanceof CommandError ? inBatch(error, index) : error;
-      }
-    });
+    runInline(draft, registry, input.commands, ctx, results);
   });
 
   if (actor.kind === "agent") {

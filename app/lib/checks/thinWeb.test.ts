@@ -52,4 +52,14 @@ describe("thin_web", () => {
     expect(out.length).toBeGreaterThan(0);
     expect(out.every((f) => f.data.width === 0.8)).toBe(true);
   });
+
+  it("takes the rounding of curves and star tips for no web", async () => {
+    const star = { rings: [{ points: Array.from({ length: 16 }, (_, k): [number, number] => {
+      const radius = k % 2 === 0 ? 80 : 40;
+      const angle = Math.PI / 2 + (Math.PI * k) / 8;
+      return [Math.round((80 + radius * Math.cos(angle)) * 100) / 100, Math.round((80 + radius * Math.sin(angle)) * 100) / 100];
+    }) }] };
+    const ellipse = { rings: [{ points: Array.from({ length: 180 }, (_, k): [number, number] => [100 + 100 * Math.cos((2 * Math.PI * k) / 180), 60 + 60 * Math.sin((2 * Math.PI * k) / 180)]) }] };
+    expect(await found(checkDoc([{ fassung: shape(star), x: 100, y: 20 }, { fassung: shape(ellipse), x: 200, y: 20 }]))).toEqual([]);
+  });
 });
