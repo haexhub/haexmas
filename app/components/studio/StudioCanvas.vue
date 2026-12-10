@@ -148,15 +148,17 @@ const projectId = toRef(props, "projectId");
 const interaction = useCanvasInteraction({ projectId, el, viewport, scene, snap: prefs.snap, space });
 useEditorKeyboard({ projectId, cancel: interaction.cancel });
 
-// While something is in hand the outline follows the pointer; otherwise the drawn contour is used as it is.
-const paths = computed(() =>
-  new Map(
-    scene.value.items.map((item) => {
-      const part = interaction.preview.value.has(item.id) ? studio.doc.parts[item.id] : undefined;
-      return [item.id, contourToPath(part ? interaction.previewContour(part) : item.contour)] as const;
-    }),
-  ),
-);
+// The outlines of the parts are written once per change of the scene; while something is in hand only the outline that
+// follows the pointer is written again, so that a frame of a drag stays cheap in a project of 200 parts (SC-005).
+const drawn = computed(() => new Map(scene.value.items.map((item) => [item.id, contourToPath(item.contour)] as const)));
+const paths = computed(() => {
+  const all = new Map(drawn.value);
+  for (const id of interaction.preview.value.keys()) {
+    const part = studio.doc.parts[id];
+    if (part && all.has(id)) all.set(id, contourToPath(interaction.previewContour(part)));
+  }
+  return all;
+});
 
 const CURSORS: Record<string, string> = { "0-0": "nesw-resize", "1-1": "nesw-resize", "0-1": "nwse-resize", "1-0": "nwse-resize", "0.5-0": "ns-resize", "0.5-1": "ns-resize", "0-0.5": "ew-resize", "1-0.5": "ew-resize" };
 const HANDLES: Handle[] = [0, 0.5, 1].flatMap((hy) => [0, 0.5, 1].filter((hx) => !(hx === 0.5 && hy === 0.5)).map((hx) => ({ hx, hy }) as Handle));

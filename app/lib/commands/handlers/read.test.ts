@@ -99,14 +99,15 @@ describe("project.read at size (SC-009)", () => {
     return d;
   };
 
-  it("answers for 200 parts in well under two seconds", () => {
+  it("answers for 200 parts in well under two seconds, as the first page when they do not fit into one answer", () => {
     const d = big();
     const start = performance.now();
     const view = read({}, d);
     expect(performance.now() - start).toBeLessThan(2000);
-    expect(view.parts).toHaveLength(202);
     expect(view.totalParts).toBe(202);
-    expect(view.nextOffset).toBeUndefined();
+    expect(new TextEncoder().encode(JSON.stringify(view)).length).toBeLessThan(64 * 1024);
+    // Either everything fits, or the page says where the next one starts.
+    expect(view.nextOffset).toBe(view.parts.length === 202 ? undefined : view.parts.length);
   });
 
   it("pages through the parts so that every page fits into one tool answer, and misses none", () => {
