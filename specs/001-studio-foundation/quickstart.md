@@ -55,6 +55,8 @@ Das Fixture-Projekt `tests/fixtures/projects/known-errors.json` laden (Teil auß
 
 Erwartet: `run_checks` meldet jeden eingebauten Fehler mit Teil und Stelle, das Fixture `clean` meldet nichts. Ein Klick auf einen Befund springt zum Teil.
 
+Über MCP lässt sich das Fixture nicht laden (`project.create_example` kennt nur `schwibbogen` und `stern`). Dort baut man die Fehlerarten per Befehl nach: Teil außerhalb des Bauraums, Teil mit loser Insel (Ring in einem Loch), Teil mit zu dünnem Steg, Teil größer als das Plattenformat. `invalid_contour` lehnt schon der Befehl ab, `missing_variant_or_layer` lässt sich per Befehl nicht erzeugen. Das Fixture selbst prüfen die automatischen Tests (`app/lib/checks/run.test.ts`).
+
 ### 6. Abgleich über Geräte (Story 7, SC-010)
 
 Auf Gerät A Katalog (mit Tags, Farben, Materialien) und zwei Projekte anlegen, auf Gerät B nach dem Abgleich öffnen. Gleichzeitig auf A ein Teil verschieben und auf B dasselbe Teil umfärben (andere Ausführung).
