@@ -1,12 +1,12 @@
 <template>
-  <div class="grid h-full min-h-0 md:grid-cols-[minmax(20rem,2fr)_3fr]" data-testid="catalog-page">
-    <div class="flex min-h-0 flex-col border-r">
-      <div class="flex items-center gap-2 px-2 pt-2">
+  <div class="grid h-full min-h-0 md:grid-cols-[minmax(20rem,2fr)_minmax(0,3fr)]" data-testid="catalog-page">
+    <div class="flex min-h-0 min-w-0 flex-col border-r">
+      <div class="flex flex-wrap items-center gap-2 px-2 pt-2">
         <ShadcnButton size="sm" :disabled="studio.phase !== 'ready'" @click="builderOpen = true">{{ $t("builder.open") }}</ShadcnButton>
         <ShadcnButton size="sm" variant="secondary" :disabled="studio.phase !== 'ready'" data-testid="open-materials" @click="materialsOpen = true">{{ $t("materials.open") }}</ShadcnButton>
         <ShadcnButton size="sm" variant="secondary" :disabled="studio.phase !== 'ready'" data-testid="open-composer" @click="composerOpen = true">{{ $t("composer.open") }}</ShadcnButton>
         <ShadcnButton size="sm" variant="secondary" :disabled="studio.phase !== 'ready'" data-testid="open-tags" @click="tagsOpen = true">{{ $t("tags.open") }}</ShadcnButton>
-        <p class="text-xs text-muted-foreground">{{ $t("builder.dropHint") }}</p>
+        <p class="w-full text-xs text-muted-foreground">{{ $t("builder.dropHint") }}</p>
       </div>
       <CatalogPanel variant="page" class="min-h-0 flex-1" />
     </div>
