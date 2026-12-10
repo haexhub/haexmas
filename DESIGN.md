@@ -12,7 +12,7 @@
 
 **Extends**: `@haex-space/ui` (haex-ui), its `DESIGN.md` in the package root. Hier steht nur, was haex-mas ergänzt oder anders macht. Regeln von haex-ui werden nicht wiederholt.
 
-Stand: Alle Bausteine dieser Tabellen sind umgesetzt, aber noch nicht im Browser geprüft (das macht die Person im Vault, Quickstart-Szenario 1 bis 6). Alle Pfade stehen mit `app/lib/commands/docs.test.ts` und der Prüfung in `design-paths.test.ts` unter Beobachtung.
+Stand: Alle Bausteine dieser Tabellen sind umgesetzt, aber noch nicht im Browser geprüft (das macht die Person im Vault, Quickstart-Szenario 1 bis 6). Pfade und Zeilen je Komponente hält `app/lib/design.test.ts` in Ordnung.
 
 ## 1. Character
 
