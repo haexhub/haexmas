@@ -6,7 +6,7 @@ import { panBy, pinch, fitBox, viewMatrix, wheelFactor, zoomAt, toPlane, type Bo
  * middle button pans, two fingers pinch). The arithmetic is in `lib/render/viewport.ts`; this
  * wires it to the events of one element.
  */
-export function useViewport(container: Ref<HTMLElement | null>) {
+export function useViewport(container: Ref<HTMLElement | null>, handTool: Ref<boolean> = ref(false)) {
   const view = ref<Viewport>({ scale: 1, tx: 0, ty: 0 });
   const size = ref({ width: 0, height: 0 });
   const panning = ref(false);
@@ -14,6 +14,8 @@ export function useViewport(container: Ref<HTMLElement | null>) {
   const pointers = new Map<number, { x: number; y: number }>();
   let pinchDistance = 0;
   let fitted = false;
+  /** Dragging pans: while space is held, or when the hand tool is chosen. */
+  const panMode = computed(() => spaceDown.value || handTool.value);
 
   const local = (event: { clientX: number; clientY: number }) => {
     const rect = container.value!.getBoundingClientRect();
@@ -54,7 +56,7 @@ export function useViewport(container: Ref<HTMLElement | null>) {
       const [a, b] = [...pointers.values()];
       pinchDistance = pinch(a!, b!).distance;
     }
-    if (event.button === 1 || spaceDown.value) {
+    if (event.button === 1 || panMode.value) {
       panning.value = true;
       container.value?.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -101,6 +103,7 @@ export function useViewport(container: Ref<HTMLElement | null>) {
     size,
     panning,
     spaceDown,
+    panMode,
     matrix: computed(() => viewMatrix(view.value)),
     fit,
     fitOnce,

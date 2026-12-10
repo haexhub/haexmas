@@ -13,6 +13,9 @@ export interface DocStorage {
   transaction(statements: Statement[]): Promise<void>;
 }
 
+/** How long a hold lasts at most. */
+export const HOLD_LIMIT_MS = 30_000;
+
 const CATALOG_TABLES = [
   "colors",
   "materials",
@@ -58,6 +61,47 @@ export class DocumentStore {
   }
 
   constructor(readonly storage: DocStorage) {}
+
+  private readonly holds = new Map<string, { count: number; timer: ReturnType<typeof setTimeout> }>();
+  private waiting: { ids: string[]; resolve: () => void }[] = [];
+
+  /**
+   * The user is dragging these parts: changes by an agent that mention them wait until `release` (Edge Case
+   * "Agent ändert, während der Nutzer zieht"). A hold ends by itself after `HOLD_LIMIT_MS`, so a lost pointer
+   * event cannot block an agent for good.
+   */
+  hold(ids: readonly string[]): void {
+    for (const id of ids) {
+      const held = this.holds.get(id);
+      if (held) clearTimeout(held.timer);
+      this.holds.set(id, { count: (held?.count ?? 0) + 1, timer: setTimeout(() => this.drop(id, true), HOLD_LIMIT_MS) });
+    }
+  }
+
+  release(ids: readonly string[]): void {
+    for (const id of ids) this.drop(id, false);
+  }
+
+  private drop(id: string, all: boolean): void {
+    const held = this.holds.get(id);
+    if (!held) return;
+    clearTimeout(held.timer);
+    if (!all && held.count > 1) this.holds.set(id, { count: held.count - 1, timer: setTimeout(() => this.drop(id, true), HOLD_LIMIT_MS) });
+    else this.holds.delete(id);
+    const ready = this.waiting.filter((w) => !w.ids.some((x) => this.holds.has(x)));
+    this.waiting = this.waiting.filter((w) => !ready.includes(w));
+    for (const w of ready) w.resolve();
+  }
+
+  /** Resolves when none of `ids` is held any more. */
+  untilReleased(ids: readonly string[]): Promise<void> {
+    if (!ids.some((id) => this.holds.has(id))) return Promise.resolve();
+    return new Promise((resolve) => this.waiting.push({ ids: [...ids], resolve }));
+  }
+
+  get heldIds(): string[] {
+    return [...this.holds.keys()];
+  }
 
   /** Run `job` after every earlier job has finished, whether those succeeded or failed. */
   enqueue<T>(job: () => Promise<T>): Promise<T> {

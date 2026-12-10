@@ -30,7 +30,18 @@
     "emptyProject": "Nothing here yet. Drag a part from the catalog, add a template, or ask an agent.",
     "buildSpace": "Build space",
     "viewLabel": "Front view of the design",
-    "locked": "locked"
+    "locked": "locked",
+    "tools": {
+      "select": "Select",
+      "pan": "Pan"
+    },
+    "space": "Space",
+    "snap": "Snapping",
+    "snapHint": "Snap to grid, edges and centers (hold Alt to switch off for one move)",
+    "gridSettings": "Grid and steps",
+    "grid": "Grid (mm)",
+    "stepSmall": "Small step (mm)",
+    "stepLarge": "Large step (mm)"
   },
   "parts": {
     "layers": "Layers",
