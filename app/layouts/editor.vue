@@ -19,7 +19,7 @@
       </ShadcnResizablePanel>
       <ShadcnResizableHandle with-handle />
       <ShadcnResizablePanel :default-size="22" :min-size="12" :max-size="40" collapsible class="bg-card">
-        <div class="p-3 text-sm text-muted-foreground">{{ $t("editor.right") }}</div>
+        <EditorRight :project-id="projectId" />
       </ShadcnResizablePanel>
     </ShadcnResizablePanelGroup>
     <main v-else class="min-h-0 flex-1"><slot /></main>
@@ -31,8 +31,9 @@
       </ShadcnSheetContent>
     </ShadcnSheet>
     <ShadcnSheet v-model:open="rightOpen">
-      <ShadcnSheetContent side="right" class="w-80">
-        <ShadcnSheetHeader><ShadcnSheetTitle>{{ $t("editor.right") }}</ShadcnSheetTitle></ShadcnSheetHeader>
+      <ShadcnSheetContent side="right" class="w-80 p-0">
+        <ShadcnSheetHeader class="sr-only"><ShadcnSheetTitle>{{ $t("editor.right") }}</ShadcnSheetTitle></ShadcnSheetHeader>
+        <EditorRight :project-id="projectId" />
       </ShadcnSheetContent>
     </ShadcnSheet>
   </div>

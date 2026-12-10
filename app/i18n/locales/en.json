@@ -41,7 +41,10 @@
     "gridSettings": "Grid and steps",
     "grid": "Grid (mm)",
     "stepSmall": "Small step (mm)",
-    "stepLarge": "Large step (mm)"
+    "stepLarge": "Large step (mm)",
+    "properties": "Properties",
+    "checks": "Checks",
+    "checksSoon": "The checks arrive with a later task."
   },
   "parts": {
     "layers": "Layers",
@@ -165,5 +168,54 @@
   "agent": {
     "changedParts": "{name} changed {n} part | {name} changed {n} parts",
     "changed": "{name} changed something"
+  },
+  "property": {
+    "nothing": "Pick a part in the view or in the list.",
+    "many": "{n} parts selected",
+    "placement": "Placement",
+    "x": "x (mm)",
+    "y": "y (mm)",
+    "size": "Size",
+    "rotation": "Rotation (°)",
+    "mirror": "Mirror",
+    "anchor": "Anchor point",
+    "anchorAt": "Anchor point {x} / {y}",
+    "build": "Build",
+    "variant": "Variant",
+    "layer": "Layer",
+    "thickness": "Thickness (mm)",
+    "layerThickness": "Like layer",
+    "depthOffset": "Depth offset (mm)",
+    "refresh": "Refresh from the catalog",
+    "replace": "Replace with another catalog part",
+    "promote": "Take into the catalog",
+    "promoted": "“{name}” is in the catalog now.",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "badNumber": "Enter a number.",
+    "min": "at least {size} mm",
+    "max": "at most {size} mm",
+    "sizeOutside": "The variant does not offer this size. It is saved and reported in the checks.",
+    "replaceTitle": "Replace with another catalog part",
+    "replaceHint": "Position, size and rotation stay. Choose the variant of the new part."
+  },
+  "history": {
+    "title": "History",
+    "empty": "Nothing changed yet.",
+    "agent": "{name} (agent)",
+    "user": "You",
+    "template": "Template"
+  },
+  "layers": {
+    "add": "Add layer",
+    "newName": "Layer {n}",
+    "edit": "Edit layer",
+    "gap": "Gap (mm)",
+    "partsGoTo": "{n} parts on the layer",
+    "moveTo": "Move to “{name}”",
+    "deleteParts": "Delete with the layer",
+    "lastLayer": "There is no other layer: the parts are deleted with it.",
+    "delete": "Delete layer",
+    "dragHint": "Drag layers to order them; drag parts onto a layer to move them."
   }
 }
