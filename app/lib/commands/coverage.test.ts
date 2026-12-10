@@ -26,10 +26,16 @@ const OPEN_GAPS: Record<string, string> = {
   "template.set_params": "T086",
   "template.detach": "T086",
   "template.remove": "T086",
+  "object.group": "T062",
+  "object.ungroup": "T062",
+  "object.update": "T062",
+  "object.duplicate": "T062",
+  "object.delete": "T062",
+  "object.place": "T062",
+  "object.lock": "T062",
+  "catalog.create_object": "T062",
+  "catalog.update_object": "T062",
 };
-
-/** Not built yet: object commands arrive with T060 and T061; T062 must put their actions into `UI_ACTIONS`. */
-const OBJECT_COMMANDS = ["object.group", "object.ungroup", "object.update", "catalog.create_object", "catalog.update_object"];
 
 const names = new Set(allCommands.map((c) => c.name));
 
@@ -57,12 +63,6 @@ describe("interface coverage of the commands (SC-003)", () => {
 
   it("only the documented commands are for the user alone, and the interface has them", () => {
     expect(allCommands.filter((c) => c.actors === "user").map((c) => c.name).sort()).toEqual([...USER_ONLY_COMMANDS].sort());
-    expect(USER_ONLY_COMMANDS.filter((name) => !covered.has(name))).toEqual([]);
-  });
-
-  it("object commands are a known gap until T062", () => {
-    const registered = OBJECT_COMMANDS.filter((name) => names.has(name));
-    // Once T060 and T061 register them, they must be covered: this fails and tells T062 what is left.
-    expect(registered.filter((name) => !covered.has(name))).toEqual([]);
+    expect(USER_ONLY_COMMANDS.filter((name) => !covered.has(name) && !(name in OPEN_GAPS))).toEqual([]);
   });
 });

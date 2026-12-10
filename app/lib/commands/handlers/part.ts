@@ -7,6 +7,7 @@ import { contourBounds } from "~/lib/geometry/contour";
 import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
 import type { Schema } from "../schema";
+import { promoteObject } from "./catalogObject";
 import { findItem, findLayer, findProject, positive } from "./args";
 import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
@@ -209,15 +210,17 @@ export const partCommands: CommandDef[] = [
     },
     input: {
       type: "object",
-      required: ["part"],
       properties: {
-        part: { type: "string", description: "Id of the part in the project." },
+        part: { type: "string", description: "Id of the part in the project. Give part or object." },
+        object: { type: "string", description: "Id of an object in the project: it becomes a catalog object with its parts as members. Give part or object." },
         name: { type: "string", description: "Name in the catalog. Default: the part's name." },
         tags: { type: "array", description: "Tags. Default: the part's tags.", items: { type: "string" } },
       },
     },
-    run(draft, args: { part: string; name?: string; tags?: string[] }, ctx) {
-      const part = draft.parts[args.part];
+    run(draft, args: { part?: string; object?: string; name?: string; tags?: string[] }, ctx) {
+      if ((args.part === undefined) === (args.object === undefined)) throw invalid("Give either part or object.", "args", ["part", "object"]);
+      if (args.object !== undefined) return promoteObject(draft, args.object, args.name, args.tags, ctx);
+      const part = draft.parts[args.part!];
       if (!part) throw invalid(`There is no part "${args.part}".`, "args.part");
       const name = (args.name ?? part.name).trim();
       if (name === "") throw invalid("name must not be empty.", "args.name");

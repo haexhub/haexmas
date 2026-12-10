@@ -2,11 +2,11 @@
   <ShadcnTooltipProvider :delay-duration="400">
     <div class="flex items-center gap-1 rounded-lg border bg-card p-1" data-testid="studio-toolbar">
       <ShadcnToggleGroup type="single" variant="outline" size="sm" :model-value="tool" @update:model-value="(v: unknown) => (v === 'select' || v === 'pan') && (tool = v)">
-        <ShadcnTooltip v-for="t in tools" :key="t.id">
+        <ShadcnTooltip v-for="tl in tools" :key="tl.id">
           <ShadcnTooltipTrigger as-child>
-            <ShadcnToggleGroupItem :value="t.id" :aria-label="$t(`editor.tools.${t.id}`)"><component :is="t.icon" /></ShadcnToggleGroupItem>
+            <ShadcnToggleGroupItem :value="tl.id" :aria-label="$t(`editor.tools.${tl.id}`)"><component :is="tl.icon" /></ShadcnToggleGroupItem>
           </ShadcnTooltipTrigger>
-          <ShadcnTooltipContent>{{ $t(`editor.tools.${t.id}`) }} ({{ t.key }})</ShadcnTooltipContent>
+          <ShadcnTooltipContent>{{ $t(`editor.tools.${tl.id}`) }} ({{ tl.key }})</ShadcnTooltipContent>
         </ShadcnTooltip>
       </ShadcnToggleGroup>
 
