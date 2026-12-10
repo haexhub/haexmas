@@ -101,6 +101,7 @@ export const color = (over: Partial<Color> = {}): Color => ({
   name: "Natur",
   value: "#d9b27c",
   transparency: "opaque",
+  texture: null,
   ...over,
 });
 

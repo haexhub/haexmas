@@ -12,7 +12,7 @@
           <li v-for="item in items" :key="item.id" class="flex items-center gap-2 rounded-md border p-2">
             <span class="min-w-0 flex-1 truncate text-sm">{{ item.name }}</span>
             <ShadcnButton v-for="v in item.variants" :key="v.id" size="sm" variant="secondary" :data-replace="`${item.id}:${v.id}`" @click="pick(item.id, v.id)">
-              {{ v.material?.name ?? "" }}<template v-if="v.color"> · {{ v.color.name }}</template>
+              {{ v.material?.name ?? "" }}<template v-if="v.colors.length > 0"> · {{ v.colors.map((c) => c.name).join(", ") }}</template>
             </ShadcnButton>
           </li>
         </ul>

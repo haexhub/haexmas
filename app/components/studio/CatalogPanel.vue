@@ -34,8 +34,7 @@
           <div class="truncate text-sm font-medium">{{ item.name }}</div>
           <div class="truncate text-xs text-muted-foreground tabular-nums">{{ $t("catalog.size", { w: round(item.dimensions.width), h: round(item.dimensions.height) }) }}</div>
           <div class="flex min-h-4 flex-wrap items-center gap-1">
-            <!-- The dots are colors of the user's variants: data, see DESIGN.md section 8. -->
-            <span v-for="(c, i) in colorsOf(item)" :key="i" class="size-3 rounded-full border" :style="{ backgroundColor: c }" />
+            <ColorDot v-for="(c, i) in colorsOf(item)" :key="i" :value="c" size="sm" />
             <ShadcnBadge v-for="tag in item.tags.slice(0, 2)" :key="tag" variant="secondary" class="bg-muted px-1.5 py-0 text-[10px] text-muted-foreground">{{ tag }}</ShadcnBadge>
           </div>
           <UiButtonIcon
@@ -85,7 +84,7 @@ const tileStyle = (id: string) => {
   return { maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain", WebkitMaskSize: "contain" };
 };
 const colorsOf = (item: ItemView): string[] =>
-  [...new Set(item.variants.map((v) => v.color?.value).filter((v): v is string => !!v))].slice(0, 5);
+  [...new Set(item.variants.flatMap((v) => v.colors.map((c) => c.value)))].slice(0, 5);
 
 function onDragStart(id: string, event: DragEvent): void {
   event.dataTransfer?.setData("application/x-haexmas-item", id);

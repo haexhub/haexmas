@@ -3,6 +3,7 @@ import { invalid } from "~/lib/commands/errors";
 import type { Schema } from "~/lib/commands/schema";
 import type { CatalogVariant, Doc, VariantSource } from "~/lib/document/types";
 import { toMinor } from "./price";
+import { setVariantColors } from "./variantColors";
 
 /**
  * Building variants and sources from command arguments, shared by `variant.create`,
@@ -32,7 +33,10 @@ export type SourceSpec = {
 
 export type VariantSpec = {
   material?: string;
+  /** One color; the same as `colors: [color]`. */
   color?: string;
+  /** All colors the variant can be had in, the first one is the default. */
+  colors?: string[];
   size?: SizeSpec;
   sources?: SourceSpec[];
 };
@@ -142,23 +146,31 @@ export function newSource(variantId: string, position: number, spec: SourceSpec,
   };
 }
 
-/** Checks that material and color exist; a plate part needs a material. */
-export function checkMaterialAndColor(draft: Doc, spec: Pick<VariantSpec, "material" | "color">, needsMaterial: boolean): void {
+/** The colors a spec names, without duplicates; `undefined` when it names none. `color` and `colors` together are an error. */
+export function colorList(spec: Pick<VariantSpec, "color" | "colors">, path = "args"): string[] | undefined {
+  if (spec.color !== undefined && spec.colors !== undefined) throw invalid("Use either color or colors, not both.", `${path}.color`);
+  const list = spec.colors ?? (spec.color !== undefined ? [spec.color] : undefined);
+  return list ? [...new Set(list)] : undefined;
+}
+
+/** Checks that material and every color exist; a plate part needs a material. */
+export function checkMaterialAndColor(draft: Doc, spec: Pick<VariantSpec, "material" | "color" | "colors">, needsMaterial: boolean, path = "args"): void {
   if (spec.material !== undefined && !draft.materials[spec.material]) {
-    throw invalid(`There is no material "${spec.material}".`, "args.material", Object.keys(draft.materials));
+    throw invalid(`There is no material "${spec.material}".`, `${path}.material`, Object.keys(draft.materials));
   }
-  if (spec.color !== undefined && !draft.colors[spec.color]) {
-    throw invalid(`There is no color "${spec.color}".`, "args.color", Object.keys(draft.colors));
-  }
+  const colors = colorList(spec, path);
+  colors?.forEach((id, index) => {
+    if (!draft.colors[id]) throw invalid(`There is no color "${id}".`, spec.colors ? `${path}.colors[${index}]` : `${path}.color`, Object.keys(draft.colors));
+  });
   if (needsMaterial && spec.material === undefined) {
-    throw invalid("A plate part needs a material in every variant.", "args.material", Object.keys(draft.materials));
+    throw invalid("A plate part needs a material in every variant.", `${path}.material`, Object.keys(draft.materials));
   }
 }
 
 /** Adds a variant with its sources to the draft and returns the ids it created, variant first. */
 export function addVariant(draft: Doc, itemId: string, spec: VariantSpec, ctx: CommandContext, argPath = "args"): string[] {
   const item = draft.catalogItems[itemId]!;
-  checkMaterialAndColor(draft, spec, item.partKind === "plate");
+  checkMaterialAndColor(draft, spec, item.partKind === "plate", argPath);
   const columns = sizeColumns(spec.size ?? { mode: "free" }, `${argPath}.size`);
   const position = Object.values(draft.catalogVariants).filter((v) => v.itemId === itemId).length;
   const id = ctx.newId();
@@ -167,10 +179,11 @@ export function addVariant(draft: Doc, itemId: string, spec: VariantSpec, ctx: C
     itemId,
     position,
     materialId: spec.material ?? null,
-    colorId: spec.color ?? null,
+    colorId: null,
     ...columns,
   };
   draft.catalogVariants[id] = variant;
+  setVariantColors(draft, id, colorList(spec, argPath) ?? []);
   const ids = [id];
   (spec.sources ?? []).forEach((source, index) => {
     const sourceId = ctx.newId();

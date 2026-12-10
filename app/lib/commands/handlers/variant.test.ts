@@ -153,3 +153,101 @@ describe("variant.delete", () => {
     expect(Object.keys(out.doc.variantSources)).toEqual(["s2"]);
   });
 });
+
+describe("colors of a variant", () => {
+  const withColors = (): Doc => {
+    const d = doc();
+    d.colors.c3 = color({ id: "c3", name: "Rot", value: "#aa2222" });
+    d.catalogVariants.v1 = variant();
+    return d;
+  };
+  const run = (commands: { command: string; args: Record<string, unknown> }[], d = withColors()) => runCommands(commands, d);
+  const colorsOf = (d: Doc, v = "v1") =>
+    Object.values(d.catalogVariantColors).filter((c) => c.variantId === v).sort((a, b) => a.position - b.position).map((c) => c.colorId);
+
+  it("creates a variant with a list of colors, the first one is mirrored", () => {
+    const out = create({ colors: ["c2", "c1", "c2"] });
+    expect(colorsOf(out.doc, "id1")).toEqual(["c2", "c1"]);
+    expect(out.doc.catalogVariants.id1!.colorId).toBe("c2");
+  });
+
+  it("treats color as a list of one and refuses both together", () => {
+    expect(colorsOf(create({ color: "c2" }).doc, "id1")).toEqual(["c2"]);
+    const error = failure(() => create({ color: "c1", colors: ["c2"] }));
+    expect(error.code).toBe("invalid_input");
+    expect(error.path).toBe("commands[0].args.color");
+  });
+
+  it("names the colors that exist when one is unknown", () => {
+    const error = failure(() => create({ colors: ["c1", "zz"] }));
+    expect(error.path).toBe("commands[0].args.colors[1]");
+    expect(error.validValues).toEqual(["c1", "c2"]);
+  });
+
+  it("FR-002: two colors share one source and one size", () => {
+    const d = withColors();
+    d.variantSources.s1 = source();
+    const out = run(
+      [
+        { command: "variant.update", args: { id: "v1", colors: ["c1", "c2"], size: { mode: "fixed", sizes: [[50, 80]] } } },
+        { command: "source.update", args: { id: "s1", name: "Neuer Shop" } },
+      ],
+      d,
+    );
+    expect(colorsOf(out.doc)).toEqual(["c1", "c2"]);
+    expect(Object.values(out.doc.variantSources).filter((s) => s.variantId === "v1")).toHaveLength(1);
+    expect(out.doc.variantSources.s1!.name).toBe("Neuer Shop");
+    expect(out.doc.catalogVariants.v1).toMatchObject({ sizeMode: "fixed", sizes: [[50, 80]] });
+  });
+
+  it("variant.update replaces the list; clearColor empties it", () => {
+    const d = withColors();
+    const first = run([{ command: "variant.update", args: { id: "v1", colors: ["c1", "c2"] } }], d);
+    const replaced = run([{ command: "variant.update", args: { id: "v1", colors: ["c3"] } }], first.doc);
+    expect(colorsOf(replaced.doc)).toEqual(["c3"]);
+    expect(replaced.doc.catalogVariants.v1!.colorId).toBe("c3");
+    const cleared = run([{ command: "variant.update", args: { id: "v1", clearColor: true } }], replaced.doc);
+    expect(colorsOf(cleared.doc)).toEqual([]);
+    expect(cleared.doc.catalogVariants.v1!.colorId).toBeNull();
+  });
+
+  it("variant.add_color appends, and does nothing for a color that is there", () => {
+    const once = run([{ command: "variant.add_color", args: { id: "v1", color: "c2" } }]);
+    const twice = run([{ command: "variant.add_color", args: { id: "v1", color: "c2" } }, { command: "variant.add_color", args: { id: "v1", color: "c3" } }, { command: "variant.add_color", args: { id: "v1", color: "c2" } }]);
+    expect(colorsOf(once.doc)).toEqual(["c2"]);
+    expect(colorsOf(twice.doc)).toEqual(["c2", "c3"]);
+    expect(failure(() => run([{ command: "variant.add_color", args: { id: "v1", color: "zz" } }])).validValues).toEqual(["c1", "c2", "c3"]);
+  });
+
+  it("variant.remove_color removes one; when it was the first, the next moves up", () => {
+    const d = run([{ command: "variant.update", args: { id: "v1", colors: ["c1", "c2", "c3"] } }]).doc;
+    const out = run([{ command: "variant.remove_color", args: { id: "v1", color: "c1" } }], d);
+    expect(colorsOf(out.doc)).toEqual(["c2", "c3"]);
+    expect(out.doc.catalogVariants.v1!.colorId).toBe("c2");
+    expect(failure(() => run([{ command: "variant.remove_color", args: { id: "v1", color: "c1" } }], out.doc)).validValues).toEqual(["c2", "c3"]);
+  });
+
+  it("is refused while a catalog object holds the color, and names the object", () => {
+    const d = structuredClone(run([{ command: "variant.update", args: { id: "v1", colors: ["c1", "c2"] } }]).doc);
+    d.catalogItems.o1!.name = "Krippe";
+    d.catalogObjectMembers.x1 = {
+      id: "x1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false,
+      layerOffset: 0, depthOffset: 0, ownThickness: null, colorId: "c2",
+    };
+    const removal = failure(() => run([{ command: "variant.remove_color", args: { id: "v1", color: "c2" } }], d));
+    expect(removal.code).toBe("invalid_input");
+    expect(removal.message).toContain("Krippe");
+    const update = failure(() => run([{ command: "variant.update", args: { id: "v1", colors: ["c1"] } }], d));
+    expect(update.message).toContain("Krippe");
+    expect(update.path).toBe("commands[0].args.colors");
+    expect(colorsOf(d)).toEqual(["c1", "c2"]);
+  });
+
+  it("variant.delete removes the color rows of the variant only", () => {
+    const d = structuredClone(run([{ command: "variant.update", args: { id: "v1", colors: ["c1", "c2"] } }]).doc);
+    d.catalogVariants.v2 = variant({ id: "v2", position: 1 });
+    d.catalogVariantColors["v2:c1"] = { id: "v2:c1", variantId: "v2", colorId: "c1", position: 0 };
+    const out = runCommands([{ command: "variant.delete", args: { id: "v1" } }], d, user, true);
+    expect(Object.keys(out.doc.catalogVariantColors)).toEqual(["v2:c1"]);
+  });
+});

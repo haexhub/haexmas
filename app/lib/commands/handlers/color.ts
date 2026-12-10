@@ -40,7 +40,7 @@ export const colorCommands: CommandDef[] = [
     run(draft, args: { name: string; value: string; transparency: Transparency }, ctx) {
       const colorName = checkName(draft, args.name);
       const colorId = ctx.newId();
-      draft.colors[colorId] = { id: colorId, name: colorName, value: checkValue(args.value), transparency: args.transparency };
+      draft.colors[colorId] = { id: colorId, name: colorName, value: checkValue(args.value), transparency: args.transparency, texture: null };
       return { ids: [colorId], summary: `Color "${colorName}" created` };
     },
   },
@@ -69,8 +69,8 @@ export const colorCommands: CommandDef[] = [
     effect: "destructive",
     actors: "both",
     description: {
-      de: "Löscht eine Farbe, die keine Ausführung und kein Material nutzt",
-      en: "Deletes a color that no variant and no material uses",
+      de: "Löscht eine Farbe, die keine Ausführung, kein Objekt und kein Material nutzt",
+      en: "Deletes a color that no variant, no object and no material uses",
     },
     input: { type: "object", required: ["id"], properties: { id } },
     run(draft, args: { id: string }) {
@@ -78,7 +78,10 @@ export const colorCommands: CommandDef[] = [
       const users = [
         ...Object.values(draft.materials).filter((m) => m.colorId === color.id).map((m) => `material ${m.id}`),
         ...Object.values(draft.catalogVariants).filter((v) => v.colorId === color.id).map((v) => `variant ${v.id}`),
+        ...Object.values(draft.catalogVariantColors).filter((row) => row.colorId === color.id).map((row) => `variant ${row.variantId}`),
+        ...Object.values(draft.catalogObjectMembers).filter((m) => m.colorId === color.id).map((m) => `object ${m.objectId}`),
       ];
+      users.splice(0, users.length, ...new Set(users));
       if (users.length > 0) throw inUse("Color", color.name, users);
       removeRow(draft.colors, color.id);
       return { ids: [color.id], summary: `Color "${color.name}" deleted` };

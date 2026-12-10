@@ -68,6 +68,20 @@ describe("searchCatalog", () => {
     expect(names(doc(), { color: "natur" })).toEqual(["Fachwerkhaus", "Tanne"]);
   });
 
+  it("lists every color of a variant in order, and a color filter finds an item by any of them (FR-003)", () => {
+    const d = doc();
+    d.colors.rot = color({ id: "rot", name: "Rot", value: "#aa2222" });
+    d.catalogVariantColors["v3:rot"] = { id: "v3:rot", variantId: "v3", colorId: "rot", position: 0 };
+    d.catalogVariantColors["v3:natur"] = { id: "v3:natur", variantId: "v3", colorId: "natur", position: 1 };
+    expect(names(d, { color: "rot" })).toEqual(["Fachwerkhaus"]);
+    expect(names(d, { color: "natur" })).toEqual(["Fachwerkhaus", "Tanne"]);
+    const [haus] = searchCatalog(d, { ids: ["haus"] }).items;
+    expect(haus!.variants[0]!.colors).toEqual([
+      { id: "rot", name: "Rot", value: "#aa2222" },
+      { id: "natur", name: "Natur", value: "#d9b27c" },
+    ]);
+  });
+
   it("filters by the lowest price in one currency", () => {
     expect(names(doc(), { maxPrice: { amount: 1.1, currency: "eur" } })).toEqual(["Tanne"]);
     expect(names(doc(), { maxPrice: { amount: 1, currency: "EUR" } })).toEqual([]);
@@ -77,9 +91,9 @@ describe("searchCatalog", () => {
   it("lists variants without contour and with the lowest price and the number of sources", () => {
     const [tanne] = searchCatalog(doc(), { query: "tanne" }).items;
     expect(tanne).not.toHaveProperty("contour");
-    expect(tanne!.variants.map((v) => [v.id, v.material?.name, v.color?.name, v.lowestPrice, v.sources])).toEqual([
-      ["v1", "Birkensperrholz", "Natur", { amount: 1.05, currency: "EUR" }, 2],
-      ["v2", "Acryl", "Grün", { amount: 9, currency: "EUR" }, 1],
+    expect(tanne!.variants.map((v) => [v.id, v.material?.name, v.colors.map((c) => c.name), v.lowestPrice, v.sources])).toEqual([
+      ["v1", "Birkensperrholz", ["Natur"], { amount: 1.05, currency: "EUR" }, 2],
+      ["v2", "Acryl", ["Grün"], { amount: 9, currency: "EUR" }, 1],
     ]);
     expect(tanne!.variants[1]!.size).toEqual({ mode: "fixed", sizes: [[50, 80], [100, 160]] });
     expect(tanne).toMatchObject({ kind: "part", tags: ["Baum", "Nadelbaum"], dimensions: { width: 60, height: 10 }, revision: 1, origin: { kind: "hand" } });
@@ -100,7 +114,7 @@ describe("searchCatalog", () => {
   it("shows the members of an object in full depth", () => {
     const d = doc();
     d.catalogObjectMembers.m1 = {
-      id: "m1", objectId: "laterne", itemId: "tanne", variantId: "v1", dx: 5, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 1, depthOffset: 0, ownThickness: null,
+      id: "m1", objectId: "laterne", itemId: "tanne", variantId: "v1", dx: 5, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 1, depthOffset: 0, ownThickness: null, colorId: null,
     };
     const [laterne] = searchCatalog(d, { ids: ["laterne"] }).items;
     expect(laterne!.members).toEqual([expect.objectContaining({ itemId: "tanne", dx: 5, layerOffset: 1 })]);

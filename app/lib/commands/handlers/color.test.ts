@@ -23,7 +23,7 @@ const doc = (): Doc => {
 describe("color.create", () => {
   it("creates a color and writes the value in lower case", () => {
     const out = runCommands([{ command: "color.create", args: { name: "Tannengrün", value: "#2E6B3A", transparency: "opaque" } }], doc());
-    expect(out.doc.colors.id1).toEqual({ id: "id1", name: "Tannengrün", value: "#2e6b3a", transparency: "opaque" });
+    expect(out.doc.colors.id1).toEqual({ id: "id1", name: "Tannengrün", value: "#2e6b3a", transparency: "opaque", texture: null });
   });
 
   it("rejects a name that exists ignoring case, naming the existing one", () => {
@@ -73,5 +73,20 @@ describe("color.delete", () => {
     expect(error.code).toBe("conflict");
     expect(error.message).toContain("material m1");
     expect(error.message).toContain("variant v1");
+  });
+  it("also fails for a color in a variant's list, and for one a catalog object holds", () => {
+    const listed = doc();
+    listed.catalogVariants.v1 = variant();
+    listed.catalogVariantColors["v1:c1"] = { id: "v1:c1", variantId: "v1", colorId: "c1", position: 0 };
+    const inList = failure(() => del(listed));
+    expect(inList.code).toBe("conflict");
+    expect(inList.message).toContain("variant v1");
+
+    const held = doc();
+    held.catalogObjectMembers.x1 = {
+      id: "x1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false,
+      layerOffset: 0, depthOffset: 0, ownThickness: null, colorId: "c1",
+    };
+    expect(failure(() => del(held)).message).toContain("object o1");
   });
 });

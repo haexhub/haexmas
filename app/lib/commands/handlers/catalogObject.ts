@@ -97,6 +97,7 @@ function rowsOf(doc: Doc, members: readonly MemberSpec[]): MemberRow[] {
       layerOffset: m.layerOffset ?? 0,
       depthOffset: m.depthOffset ?? 0,
       ownThickness: m.ownThickness ?? null,
+      colorId: null,
     };
   });
 }
@@ -167,6 +168,7 @@ export function promoteObject(draft: Doc, objectId: string, name: string | undef
       layerOffset: layer ? layer.position - base : 0,
       depthOffset: part.depthOffset,
       ownThickness: part.ownThickness,
+      colorId: null,
     };
   });
   const id = ctx.newId();

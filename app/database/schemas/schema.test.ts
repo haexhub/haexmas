@@ -29,4 +29,11 @@ describe("schema", () => {
       expect(getTableName(table)).toMatch(/^[0-9a-f]{64}__haex-mas__[a-z_]+$/);
     }
   });
+
+  it("keeps a color for a variant in one row per pair, with an order and indexes (data-model.md)", () => {
+    const names = Object.values(getTableColumns(tables.catalogVariantColors)).map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(["variant_id", "color_id", "position"]));
+    expect(Object.values(getTableColumns(tables.colors)).map((c) => c.name)).toContain("texture");
+    expect(Object.values(getTableColumns(tables.catalogObjectMembers)).map((c) => c.name)).toContain("color_id");
+  });
 });

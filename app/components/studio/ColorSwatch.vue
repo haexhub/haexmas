@@ -2,9 +2,8 @@
   <ShadcnPopover v-model:open="open">
     <ShadcnPopoverTrigger as-child>
       <ShadcnButton variant="outline" class="min-w-0 justify-start gap-2" :aria-label="label" data-testid="color-swatch">
-        <!-- Colors are data of the user (materials and variants), see DESIGN.md section 8. -->
-        <span class="size-4 shrink-0 rounded-full border" :style="{ backgroundColor: current?.value ?? 'transparent' }" />
-        <span class="truncate">{{ current?.name ?? emptyLabel ?? $t('catalog.color') }}</span>
+        <ColorDot :value="current?.value" />
+        <span class="truncate">{{ current?.name ?? placeholder ?? emptyLabel ?? $t('catalog.color') }}</span>
       </ShadcnButton>
     </ShadcnPopoverTrigger>
     <ShadcnPopoverContent class="flex w-72 flex-col gap-3">
@@ -14,7 +13,7 @@
         </li>
         <li v-for="c in colors" :key="c.id">
           <ShadcnButton variant="ghost" size="sm" class="w-full justify-start gap-2" :class="c.id === modelValue && 'bg-hover'" :data-color="c.id" @click="choose(c.id)">
-            <span class="size-4 shrink-0 rounded-full border" :style="{ backgroundColor: c.value }" />
+            <ColorDot :value="c.value" />
             <span class="truncate">{{ c.name }}</span>
           </ShadcnButton>
         </li>
@@ -39,6 +38,8 @@ const props = defineProps<{
   label?: string;
   /** Offer "no color of its own" with this text, for a variant that takes the color of its material. */
   emptyLabel?: string;
+  /** Text of the button while no color is chosen. */
+  placeholder?: string;
 }>();
 const emit = defineEmits<{ "update:modelValue": [id: string | null] }>();
 

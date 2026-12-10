@@ -1,7 +1,8 @@
 import { invalid } from "~/lib/commands/errors";
-import type { CatalogItem, CatalogVariant, Color, Doc, Herkunft, Kontur, VariantSource } from "~/lib/document/types";
+import type { CatalogItem, CatalogVariant, Doc, Herkunft, Kontur, VariantSource } from "~/lib/document/types";
 import { fromMinor, lowestPrices, toMinor, type LowestPrice } from "./price";
 import { tagKey } from "./tags";
+import { variantColors } from "./variantColors";
 
 /** Catalog search (contracts/tools.md, `search_catalog`). Works on the loaded catalog rows. */
 
@@ -17,7 +18,7 @@ export interface SearchQuery {
   kind?: string;
   /** Id or name of a material one of the variants uses. */
   material?: string;
-  /** Id or name of the color one of the variants has (its own or its material's). */
+  /** Id or name of a color one of the variants can be had in (also the color of its material, for a variant without own colors). */
   color?: string;
   origin?: Herkunft["kind"];
   size?: { minWidth?: number; maxWidth?: number };
@@ -42,7 +43,8 @@ export interface SourceView {
 export interface VariantView {
   id: string;
   material: { id: string; name: string; kind: string } | null;
-  color: { id: string; name: string; value: string; transparency: Color["transparency"] } | null;
+  /** Every color the variant can be had in, the first one is used when none is chosen. */
+  colors: { id: string; name: string; value: string }[];
   size: { mode: "free" | "fixed"; min?: [number, number]; max?: [number, number]; sizes?: [number, number][] };
   lowestPrice: { amount: number; currency: string } | null;
   sources: number | SourceView[];
@@ -104,16 +106,8 @@ const matchesRef = (needle: string, id: string, name: string): boolean => {
   return id.toLowerCase() === wanted || name.toLowerCase() === wanted;
 };
 
-function effectiveColor(doc: Doc, variant: CatalogVariant): Color | null {
-  const own = variant.colorId ? doc.colors[variant.colorId] : undefined;
-  if (own) return own;
-  const material = variant.materialId ? doc.materials[variant.materialId] : undefined;
-  return material ? (doc.colors[material.colorId] ?? null) : null;
-}
-
 function variantView(doc: Doc, variant: CatalogVariant, sources: VariantSource[], full: boolean): VariantView {
   const material = variant.materialId ? doc.materials[variant.materialId] : undefined;
-  const color = effectiveColor(doc, variant);
   const lowest = lowestPrices(sources)[0];
   const view = (price: LowestPrice | undefined) => (price ? { amount: fromMinor(price.priceMinor, price.currency), currency: price.currency } : null);
   const size: VariantView["size"] = { mode: variant.sizeMode };
@@ -125,7 +119,7 @@ function variantView(doc: Doc, variant: CatalogVariant, sources: VariantSource[]
   return {
     id: variant.id,
     material: material ? { id: material.id, name: material.name, kind: material.kind } : null,
-    color: color ? { id: color.id, name: color.name, value: color.value, transparency: color.transparency } : null,
+    colors: variantColors(doc, variant).map((c) => ({ id: c.id, name: c.name, value: c.value })),
     size,
     lowestPrice: view(lowest),
     sources: full
@@ -197,10 +191,7 @@ function matches(doc: Doc, item: CatalogItem, index: Index, q: SearchQuery): boo
   }
   if (q.color) {
     const wanted = q.color;
-    const found = variants.some((v) => {
-      const color = effectiveColor(doc, v);
-      return !!color && matchesRef(wanted, color.id, color.name);
-    });
+    const found = variants.some((v) => variantColors(doc, v).some((color) => matchesRef(wanted, color.id, color.name)));
     if (!found) return false;
   }
   if (q.maxPrice) {

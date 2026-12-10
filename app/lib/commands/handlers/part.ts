@@ -2,6 +2,7 @@ import { sheetFit } from "~/lib/checks/sheetFormat";
 import { makeFassung } from "~/lib/catalog/fassung";
 import { makePreview } from "~/lib/catalog/preview";
 import { addTags, cleanTags, tagsOf } from "~/lib/catalog/tags";
+import { setVariantColors } from "~/lib/catalog/variantColors";
 import { derivePose } from "~/lib/document/pose";
 import type { CatalogItem, CatalogVariant, Doc, Fassung, Part } from "~/lib/document/types";
 import { contourBounds } from "~/lib/geometry/contour";
@@ -268,7 +269,7 @@ export const partCommands: CommandDef[] = [
         itemId,
         position: 0,
         materialId: material.id,
-        colorId: draft.colors[color.id] ? color.id : null,
+        colorId: null,
         sizeMode: "free",
         sizeMinW: null,
         sizeMinH: null,
@@ -276,6 +277,7 @@ export const partCommands: CommandDef[] = [
         sizeMaxH: null,
         sizes: [],
       };
+      setVariantColors(draft, variantId, draft.colors[color.id] ? [color.id] : []);
       addTags(draft, itemId, cleanTags(args.tags ?? part.tags));
       return {
         ids: [itemId, variantId],

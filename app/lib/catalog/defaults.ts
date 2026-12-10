@@ -6,18 +6,18 @@ import type { Color, Material } from "~/lib/document/types";
  * at the same time end up with the same rows instead of two copies.
  */
 export const DEFAULT_COLORS: readonly Color[] = [
-  { id: "default-color-natur", name: "Natur", value: "#d9b27c", transparency: "opaque" },
-  { id: "default-color-weiss", name: "Weiß", value: "#f5f5f0", transparency: "opaque" },
-  { id: "default-color-schwarz", name: "Schwarz", value: "#1a1a1a", transparency: "opaque" },
-  { id: "default-color-rot", name: "Rot", value: "#b3262e", transparency: "opaque" },
-  { id: "default-color-gruen", name: "Grün", value: "#2e6b3a", transparency: "opaque" },
-  { id: "default-color-blau", name: "Blau", value: "#2a5d9f", transparency: "opaque" },
-  { id: "default-color-gold", name: "Gold", value: "#c9a227", transparency: "opaque" },
-  { id: "default-color-silber", name: "Silber", value: "#b8bcc2", transparency: "opaque" },
-  { id: "default-color-klar", name: "Klar", value: "#cfe8f5", transparency: "clear" },
-  { id: "default-color-opal", name: "Opal", value: "#e8eef2", transparency: "translucent" },
-  { id: "default-color-grau", name: "Pappgrau", value: "#a89f91", transparency: "opaque" },
-  { id: "default-color-filz", name: "Filzgrau", value: "#8d8b87", transparency: "opaque" },
+  { id: "default-color-natur", name: "Natur", value: "#d9b27c", transparency: "opaque", texture: null },
+  { id: "default-color-weiss", name: "Weiß", value: "#f5f5f0", transparency: "opaque", texture: null },
+  { id: "default-color-schwarz", name: "Schwarz", value: "#1a1a1a", transparency: "opaque", texture: null },
+  { id: "default-color-rot", name: "Rot", value: "#b3262e", transparency: "opaque", texture: null },
+  { id: "default-color-gruen", name: "Grün", value: "#2e6b3a", transparency: "opaque", texture: null },
+  { id: "default-color-blau", name: "Blau", value: "#2a5d9f", transparency: "opaque", texture: null },
+  { id: "default-color-gold", name: "Gold", value: "#c9a227", transparency: "opaque", texture: null },
+  { id: "default-color-silber", name: "Silber", value: "#b8bcc2", transparency: "opaque", texture: null },
+  { id: "default-color-klar", name: "Klar", value: "#cfe8f5", transparency: "clear", texture: null },
+  { id: "default-color-opal", name: "Opal", value: "#e8eef2", transparency: "translucent", texture: null },
+  { id: "default-color-grau", name: "Pappgrau", value: "#a89f91", transparency: "opaque", texture: null },
+  { id: "default-color-filz", name: "Filzgrau", value: "#8d8b87", transparency: "opaque", texture: null },
 ];
 
 const material = (

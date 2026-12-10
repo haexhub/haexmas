@@ -186,6 +186,7 @@ describe("catalog.promote", () => {
     expect(out.doc.catalogItems[itemId!]).toMatchObject({ name: "Große Tanne", width: 20, height: 20, revision: 1, itemKind: "part" });
     expect(out.doc.catalogVariants[variantId!]).toMatchObject({ itemId, materialId: "m1", colorId: "c1", sizeMode: "free" });
     expect(Object.values(out.doc.catalogItemTags).filter((t) => t.itemId === itemId).map((t) => t.tag).sort()).toEqual(["Baum", "Tanne"]);
+    expect(Object.values(out.doc.catalogVariantColors).filter((c) => c.variantId === variantId).map((c) => c.colorId)).toEqual(["c1"]);
     expect(out.doc.parts.id1).toEqual(d.parts.id1);
   });
 

@@ -1,5 +1,6 @@
 import { invalid } from "~/lib/commands/errors";
 import type { CatalogItem, CatalogVariant, Doc, Fassung, FassungSize, Kontur, Part } from "~/lib/document/types";
+import { variantColors } from "./variantColors";
 
 /**
  * The Fassung of a part (data-model.md): an immutable copy of contour, material, color and size
@@ -20,13 +21,23 @@ const cloneKontur = (kontur: Kontur): Kontur => ({
   rings: kontur.rings.map((ring) => ({ points: ring.points.map(([x, y]): [number, number] => [x, y]) })),
 });
 
-/** The copy for a part of `item` in `variant`. Throws `invalid_input` with the cause when the catalog cannot give one. */
-export function makeFassung(doc: Doc, item: CatalogItem, variant: CatalogVariant): Fassung {
+/**
+ * The copy for a part of `item` in `variant`. Without `colorId` the first color of the variant is
+ * taken; with it, the color must be one of the variant. Throws `invalid_input` with the cause when
+ * the catalog cannot give a copy.
+ */
+export function makeFassung(doc: Doc, item: CatalogItem, variant: CatalogVariant, colorId?: string): Fassung {
   if (item.itemKind !== "part" || !item.contour) throw invalid(`"${item.name}" is not a catalog part with a contour.`, "args.item");
   const material = variant.materialId ? doc.materials[variant.materialId] : undefined;
   if (!material) throw invalid(`The variant of "${item.name}" has no material. Give it one first.`, "args.variant");
-  const color = doc.colors[variant.colorId ?? material.colorId];
-  if (!color) throw invalid(`The color of the variant of "${item.name}" does not exist any more. Choose another.`, "args.variant");
+  const offered = variantColors(doc, variant);
+  const color = colorId === undefined ? offered[0] : offered.find((c) => c.id === colorId);
+  if (!color) {
+    if (colorId !== undefined) {
+      throw invalid(`The variant of "${item.name}" cannot be had in the color "${colorId}".`, "args.color", offered.map((c) => c.id));
+    }
+    throw invalid(`The color of the variant of "${item.name}" does not exist any more. Choose another.`, "args.variant");
+  }
   return {
     contour: cloneKontur(item.contour),
     material: {
@@ -37,7 +48,7 @@ export function makeFassung(doc: Doc, item: CatalogItem, variant: CatalogVariant
       ...(material.sheetWidth !== null && material.sheetHeight !== null ? { sheet: { width: material.sheetWidth, height: material.sheetHeight } } : {}),
       ...(material.minWeb !== null ? { minWeb: material.minWeb } : {}),
     },
-    color: { id: color.id, name: color.name, value: color.value, transparency: color.transparency },
+    color: { id: color.id, name: color.name, value: color.value, transparency: color.transparency, ...(color.texture ? { texture: color.texture } : {}) },
     size: sizeOf(variant),
   };
 }

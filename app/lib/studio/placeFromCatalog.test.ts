@@ -63,7 +63,7 @@ describe("planPlace for a catalog object", () => {
     const d = doc();
     d.catalogItems.i1 = catalogItem({ height: 10 });
     d.catalogItems.o1 = catalogItem({ id: "o1", itemKind: "object", contour: null, width: 30, height: 10 });
-    d.catalogObjectMembers.m1 = { id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: -10, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null };
+    d.catalogObjectMembers.m1 = { id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: -10, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null, colorId: null };
     d.catalogObjectMembers.m2 = { ...d.catalogObjectMembers.m1, id: "m2", dx: 10, layerOffset: 1 };
     return d;
   };

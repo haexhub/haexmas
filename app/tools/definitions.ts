@@ -67,7 +67,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     title: { de: "Katalog durchsuchen", en: "Search catalog" },
     description:
       "Searches the catalog of parts and objects by words, tags, kind, material, color, origin, size and price. " +
-      "Answers a list without contour points; with depth full or ids the whole entry with its variants and sources. " +
+      "Answers a list without contour points; with depth full or ids the whole entry with its variants and sources. Every variant lists all colors it can be had in. " +
       "Also answers all materials of the catalog: kind, color, transparency, default thickness, sheet format, minimum web, and how many variants and parts use each.",
     inputSchema: {
       type: "object",
@@ -76,7 +76,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
         tags: { type: "array", items: { type: "string" }, description: "Tags; all must match." },
         kind: { type: "string", description: "part, object or plate." },
         material: { type: "string", description: "Id or name of a material." },
-        color: { type: "string", description: "Id or name of a color." },
+        color: { type: "string", description: "Id or name of a color; matches when any variant can be had in it." },
         origin: { type: "string", enum: ["hand", "import", "template", "agent"], description: "Where the part comes from." },
         size: {
           type: "object",

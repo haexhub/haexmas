@@ -2,8 +2,12 @@
   <div class="flex flex-col gap-3 rounded-lg border bg-card p-3" :data-variant-row="variant.id">
     <div class="flex items-center gap-2">
       <UiSelect :model-value="variant.materialId" :options="materialOptions" :label="$t('catalog.material')" class="flex-1" @update:model-value="(m) => m && update({ material: m })" />
-      <ColorSwatch :model-value="variant.colorId" :label="$t('catalog.color')" :empty-label="$t('variants.colorOfMaterial')" @update:model-value="setColor" />
       <UiButtonDelete :label="$t('variants.delete')" @click="remove" />
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("variants.colors") }}</h3>
+      <VariantColors :variant="variant" />
     </div>
 
     <div class="flex flex-col gap-2">
@@ -65,7 +69,6 @@ const sizeError = ref<string | undefined>();
 const freeError = ref<string | undefined>();
 
 const update = (args: Record<string, unknown>) => run([{ command: "variant.update", args: { id: props.variant.id, ...args } }]);
-const setColor = (id: string | null) => update(id === null ? { clearColor: true } : { color: id });
 const remove = () => run([{ command: "variant.delete", args: { id: props.variant.id } }]);
 
 function setMode(mode: unknown): void {

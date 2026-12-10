@@ -46,8 +46,10 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 | tag.add | change | both | `items`, `tags` |
 | tag.remove | change | both | `items`, `tags` |
 | tag.rename_all | change | both | `from`, `to` (führt zusammen, wenn `to` schon vorkommt) |
-| variant.create | change | both | `item`, `material?`, `color?`, `size` (`mode`, `min?`, `max?`, `sizes?`), `sources?` (Liste, je `name?`, `url?`, `orderNo?`, `note?`, `price?` mit `amount` und `currency`) |
+| variant.create | change | both | `item`, `material?`, `color?`, `colors?` (Spec 002), `size` (`mode`, `min?`, `max?`, `sizes?`), `sources?` (Liste, je `name?`, `url?`, `orderNo?`, `note?`, `price?` mit `amount` und `currency`) |
 | variant.update | change | both | `id`, wie `variant.create`, einzelne Felder (Bezugsquellen ändern geht über `source.*`) |
+| variant.add_color | change | both | `id`, `color`: hängt eine Farbe an die Farbliste der Ausführung an (Spec 002) |
+| variant.remove_color | change | both | `id`, `color`: nimmt eine Farbe von der Liste, abgewiesen solange ein Katalogobjekt sie festhält (Spec 002) |
 | variant.delete | destructive | both | `id` |
 | source.add | change | both | `variant`, Felder einer Bezugsquelle |
 | source.update | change | both | `id`, Felder |

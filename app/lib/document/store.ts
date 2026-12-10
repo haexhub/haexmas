@@ -22,6 +22,7 @@ const CATALOG_TABLES = [
   "catalogItems",
   "catalogItemTags",
   "catalogVariants",
+  "catalogVariantColors",
   "variantSources",
   "catalogObjectMembers",
 ] as const satisfies readonly DocTableName[];

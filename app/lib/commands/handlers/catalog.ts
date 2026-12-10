@@ -3,6 +3,7 @@ import { DEFAULT_COLORS, DEFAULT_MATERIALS } from "~/lib/catalog/defaults";
 import { makePreview } from "~/lib/catalog/preview";
 import { addTags, cleanTags } from "~/lib/catalog/tags";
 import { addVariant, sizeSchema, sourceSchema, type SizeSpec, type SourceSpec } from "~/lib/catalog/variants";
+import { colorsSchema } from "./variant";
 import { contourBounds } from "~/lib/geometry/contour";
 import { removeRow } from "~/lib/document/rows";
 import type { CatalogItem, Doc, Kontur } from "~/lib/document/types";
@@ -103,7 +104,8 @@ export const catalogPartCommands: CommandDef[] = [
           description: "The first variant. Without it the part is a draft that cannot be placed yet.",
           properties: {
             material: { type: "string", description: "Id of the material. Required for plate parts." },
-            color: { type: "string", description: "Id of a color that replaces the material's color." },
+            color: { type: "string", description: "Id of the one color the variant can be had in. The same as colors with one entry." },
+            colors: colorsSchema,
             size: sizeSchema,
             sources: { type: "array", description: "Where to buy it, with prices.", items: sourceSchema },
           },
@@ -116,7 +118,7 @@ export const catalogPartCommands: CommandDef[] = [
         name: string;
         tags?: string[];
         origin?: OriginArgs;
-        variant?: { material?: string; color?: string; size?: SizeSpec; sources?: SourceSpec[] };
+        variant?: { material?: string; color?: string; colors?: string[]; size?: SizeSpec; sources?: SourceSpec[] };
       },
       ctx,
     ) {
@@ -213,6 +215,7 @@ export const catalogPartCommands: CommandDef[] = [
       }
       const variantIds = new Set(Object.values(draft.catalogVariants).filter((v) => v.itemId === item.id).map((v) => v.id));
       for (const source of Object.values(draft.variantSources)) if (variantIds.has(source.variantId)) removeRow(draft.variantSources, source.id);
+      for (const row of Object.values(draft.catalogVariantColors)) if (variantIds.has(row.variantId)) removeRow(draft.catalogVariantColors, row.id);
       for (const id of variantIds) removeRow(draft.catalogVariants, id);
       for (const tag of Object.values(draft.catalogItemTags)) if (tag.itemId === item.id) removeRow(draft.catalogItemTags, tag.id);
       for (const member of Object.values(draft.catalogObjectMembers)) if (member.objectId === item.id) removeRow(draft.catalogObjectMembers, member.id);
