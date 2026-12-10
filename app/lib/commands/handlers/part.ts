@@ -14,7 +14,7 @@ import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
 const sizeArg: Schema = {
   type: "object",
-  description: "Size of the part in mm instead of scale. For fixed sizes, one of the offered sizes.",
+  description: "Size of the part in mm instead of scale. It should be one of the sizes the variant offers; another size is accepted and run_checks reports it as size_not_offered.",
   required: ["width", "height"],
   properties: {
     width: { type: "number", description: "Width in mm, greater than 0." },

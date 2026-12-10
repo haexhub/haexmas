@@ -35,6 +35,13 @@ describe("shapeContour", () => {
     expect(contourBounds(hexagon)!.height).toBeCloseTo(20, 5);
   });
 
+  it("inscribes a polygon in the ellipse of the given size, so its outline can be smaller", () => {
+    const triangle = contourBounds(shapeContour({ kind: "polygon", width: 30, height: 55, sides: 3 }, 0.05))!;
+    // The top corner touches the ellipse; the base corners sit at 30 degrees below the centre line.
+    expect(triangle.width).toBeCloseTo(30 * Math.cos(Math.PI / 6), 4);
+    expect(triangle.height).toBeCloseTo(55 * 0.75, 4);
+  });
+
   it("rejects sizes of 0 and a polygon without enough sides", () => {
     expect(failure(() => shapeContour({ kind: "rect", width: 0, height: 5 }, 0.05)).path).toBe("args.shape.width");
     expect(failure(() => shapeContour({ kind: "ellipse", width: 5, height: -1 }, 0.05)).path).toBe("args.shape.height");
