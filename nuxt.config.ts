@@ -7,6 +7,10 @@ export default defineNuxtConfig({
 
   extends: ["@haex-space/ui"],
 
+  // Components keep the name of their file: `components/studio/CatalogPanel.vue` is <CatalogPanel>,
+  // not <StudioCatalogPanel>. app/lib/componentResolve.test.ts checks every tag against this.
+  components: [{ path: "~/components/studio", pathPrefix: false }],
+
   vue: {
     runtimeCompiler: false,
   },
