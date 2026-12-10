@@ -54,7 +54,7 @@ Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der St
 | Grundformen | Neues Katalogteil von Hand aus Rechteck, Ellipse oder Polygon aus angeklickten Punkten konstruieren | Rechteck, Ellipse, Polygon | Punkte setzen per Klick, "Letzten entfernen" nimmt einen zurück, die Fläche schließt sich selbst; ersetzt nicht den späteren Vektor-Editor | `app/components/studio/ShapeBuilder.vue` |
 | Materialverwaltung | Materialien mit Art, Farbe, Plattenformat, Mindeststegbreite und Standarddicke pflegen | Liste, Bearbeiten im Dialog | Löschen eines genutzten Materials wird abgewiesen und nennt die Ausführungen | `app/components/studio/MaterialManager.vue` (geplant) |
 | Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
-| Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` (geplant) |
+| Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` |
 | Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` (geplant) |
 
 Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `<button>`, `<input>`, `<select>`, `<textarea>`, weil die Shadcn*/Ui*-Komponenten existieren.

@@ -79,6 +79,10 @@
 
     <svg class="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
       <Lock v-for="item in lockedItems" :key="`lock-${item.id}`" :x="item.x" :y="item.y" :width="14" :height="14" class="stroke-foreground" data-testid="lock-mark" />
+      <g v-if="markerAt" data-testid="finding-marker">
+        <circle :cx="markerAt.x" :cy="markerAt.y" r="16" class="fill-none stroke-destructive" stroke-width="2.5" />
+        <circle :cx="markerAt.x" :cy="markerAt.y" r="3" class="fill-destructive" />
+      </g>
       <g v-if="handles">
         <line :x1="handles.stem[0]" :y1="handles.stem[1]" :x2="handles.rotate[0]" :y2="handles.rotate[1]" class="stroke-primary" />
         <circle :cx="handles.rotate[0]" :cy="handles.rotate[1]" r="6" class="pointer-events-auto cursor-grab fill-background stroke-primary" data-handle="rotate" @pointerdown.stop="interaction.onHandleDown('rotate', $event)" />
@@ -119,7 +123,7 @@
 <script setup lang="ts">
 import { Lock, Maximize2, Redo2, Undo2, ZoomIn, ZoomOut } from "@lucide/vue";
 import { buildScene, contourToPath } from "~/lib/render/scene";
-import { toScreen } from "~/lib/render/viewport";
+import { centerOn, toScreen } from "~/lib/render/viewport";
 import { handlePoint, localBox, toPlane, type Handle } from "~/lib/studio/transform";
 import { unionBounds } from "~/lib/geometry/placement";
 
@@ -191,6 +195,15 @@ const extent = computed(() => {
   const box = unionBounds(scene.value.items.map((item) => item.bounds));
   return box ? { x: box.minX, y: box.minY, width: box.width, height: box.height } : null;
 });
+
+/** The place of the finding that was clicked, in pixels; it stays on its place when the view moves. */
+const markerAt = computed(() => (studio.marker ? toScreen(viewport.view.value, studio.marker.x, studio.marker.y) : null));
+watch(
+  () => studio.marker,
+  (marker) => {
+    if (marker) viewport.view.value = centerOn(viewport.view.value, marker.x, marker.y, viewport.size.value.width, viewport.size.value.height, 2);
+  },
+);
 
 const zoomPercent = computed(() => Math.round(viewport.view.value.scale * 100));
 

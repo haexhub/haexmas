@@ -43,8 +43,7 @@
     "stepSmall": "Small step (mm)",
     "stepLarge": "Large step (mm)",
     "properties": "Properties",
-    "checks": "Checks",
-    "checksSoon": "The checks arrive with a later task."
+    "checks": "Checks"
   },
   "parts": {
     "layers": "Layers",
@@ -235,5 +234,36 @@
     "promote": "Take into the catalog",
     "members": "Parts",
     "memberAt": "{x} / {y} mm"
+  },
+  "checks": {
+    "run": "Check",
+    "running": "Checking …",
+    "none": "No findings. The design can be made.",
+    "found": "{errors} errors, {hints} hints",
+    "showHints": "Show hints",
+    "auto": "The check runs again after every change.",
+    "failed": "The check failed: {reason}",
+    "error": "Error",
+    "hint": "Hint",
+    "at": "at {x} / {y} mm",
+    "show": "Show",
+    "kinds": {
+      "outside_bounds": "{name} reaches up to {over} mm outside the build space ({width} × {height} mm).",
+      "sheet_format": "{name} is {width} × {height} mm and does not fit on a sheet of {material} ({sheetWidth} × {sheetHeight} mm), not even turned.",
+      "size_not_offered": "{name} is {width} × {height} mm, a size its variant does not offer.",
+      "loose_island": "{name} has a loose island: a piece in a hole that is joined to nothing and falls out when cut.",
+      "thin_web": "{name} has a web of only about {width} mm. At least {minimum} mm are needed ({material}).",
+      "invalid_contour": "The contour of {name} is not valid: {reason}.",
+      "missing_variant_or_layer_layer": "{name} is on no layer, so it has no depth.",
+      "missing_variant_or_layer_variant": "The variant of {name} is no longer in the catalog. The part keeps its copy, but it cannot be refreshed.",
+      "overlap_same_depth": "{name} and {other} lie over each other in the same depth on {area} mm²."
+    },
+    "reasons": {
+      "too_few_points": "too few points",
+      "no_area": "no area",
+      "self_intersection": "it crosses itself",
+      "rings_intersect": "rings cross each other",
+      "not_finite": "a point is not a number"
+    }
   }
 }

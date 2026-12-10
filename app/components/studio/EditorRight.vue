@@ -6,7 +6,7 @@
       <ShadcnTabsTrigger value="history">{{ $t("history.title") }}</ShadcnTabsTrigger>
     </ShadcnTabsList>
     <ShadcnTabsContent value="properties" class="min-h-0 flex-1"><PropertyPanel :project-id="projectId" /></ShadcnTabsContent>
-    <ShadcnTabsContent value="checks" class="min-h-0 flex-1"><p class="p-4 text-sm text-muted-foreground">{{ $t("editor.checksSoon") }}</p></ShadcnTabsContent>
+    <ShadcnTabsContent value="checks" class="min-h-0 flex-1"><CheckList :project-id="projectId" /></ShadcnTabsContent>
     <ShadcnTabsContent value="history" class="min-h-0 flex-1"><HistoryPanel :project-id="projectId" /></ShadcnTabsContent>
   </ShadcnTabs>
   <ReplacePartDialog :open="actions.replaceTarget.value !== null" @close="actions.replaceTarget.value = null" @pick="(itemId: string, variantId: string) => actions.replaceTarget.value && actions.replaceWith(actions.replaceTarget.value, itemId, variantId)" />

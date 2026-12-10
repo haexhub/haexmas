@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SCALE, MIN_SCALE, fitBox, panBy, pinch, toPlane, toScreen, viewMatrix, wheelFactor, zoomAt, type Viewport } from "./viewport";
+import { MAX_SCALE, MIN_SCALE, centerOn, fitBox, panBy, pinch, toPlane, toScreen, viewMatrix, wheelFactor, zoomAt, type Viewport } from "./viewport";
 
 const view: Viewport = { scale: 2, tx: 100, ty: 400 };
 
@@ -66,5 +66,13 @@ describe("viewport", () => {
 
   it("measures two touch points", () => {
     expect(pinch({ x: 0, y: 0 }, { x: 30, y: 40 })).toEqual({ distance: 50, cx: 15, cy: 20 });
+  });
+
+  it("centres a point and zooms in only as far as the minimum scale asks", () => {
+    const v = { scale: 1, tx: 0, ty: 0 };
+    const c = centerOn(v, 50, 20, 400, 300, 4);
+    expect(c.scale).toBe(4);
+    expect(toScreen(c, 50, 20)).toEqual({ x: 200, y: 150 });
+    expect(centerOn({ scale: 8, tx: 0, ty: 0 }, 50, 20, 400, 300, 4).scale).toBe(8);
   });
 });

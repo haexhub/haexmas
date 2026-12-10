@@ -43,8 +43,7 @@
     "stepSmall": "Kleiner Schritt (mm)",
     "stepLarge": "Großer Schritt (mm)",
     "properties": "Eigenschaften",
-    "checks": "Prüfungen",
-    "checksSoon": "Die Prüfungen kommen mit einer späteren Aufgabe."
+    "checks": "Prüfungen"
   },
   "parts": {
     "layers": "Ebenen",
@@ -235,5 +234,36 @@
     "promote": "In den Katalog übernehmen",
     "members": "Teile",
     "memberAt": "{x} / {y} mm"
+  },
+  "checks": {
+    "run": "Prüfen",
+    "running": "Prüft …",
+    "none": "Keine Befunde. Der Entwurf lässt sich fertigen.",
+    "found": "{errors} Fehler, {hints} Hinweise",
+    "showHints": "Hinweise zeigen",
+    "auto": "Die Prüfung läuft nach jeder Änderung neu.",
+    "failed": "Die Prüfung ist fehlgeschlagen: {reason}",
+    "error": "Fehler",
+    "hint": "Hinweis",
+    "at": "bei {x} / {y} mm",
+    "show": "Zeigen",
+    "kinds": {
+      "outside_bounds": "{name} ragt bis zu {over} mm über den Bauraum ({width} × {height} mm) hinaus.",
+      "sheet_format": "{name} ist {width} × {height} mm und passt nicht auf eine Platte {material} ({sheetWidth} × {sheetHeight} mm), auch gedreht nicht.",
+      "size_not_offered": "{name} hat mit {width} × {height} mm eine Größe, die die Ausführung nicht anbietet.",
+      "loose_island": "{name} hat eine lose Insel: ein Stück in einem Loch, das an nichts hängt und beim Schneiden herausfällt.",
+      "thin_web": "{name} hat einen Steg von nur etwa {width} mm. Nötig sind mindestens {minimum} mm ({material}).",
+      "invalid_contour": "Die Kontur von {name} ist ungültig: {reason}.",
+      "missing_variant_or_layer_layer": "{name} liegt auf keiner Ebene und hat deshalb keine Tiefe.",
+      "missing_variant_or_layer_variant": "Die Ausführung von {name} gibt es im Katalog nicht mehr. Das Teil behält seine Kopie, lässt sich aber nicht mehr auffrischen.",
+      "overlap_same_depth": "{name} und {other} liegen in gleicher Tiefe auf {area} mm² übereinander."
+    },
+    "reasons": {
+      "too_few_points": "zu wenige Punkte",
+      "no_area": "keine Fläche",
+      "self_intersection": "kreuzt sich selbst",
+      "rings_intersect": "Ringe kreuzen sich",
+      "not_finite": "ein Punkt ist keine Zahl"
+    }
   }
 }
