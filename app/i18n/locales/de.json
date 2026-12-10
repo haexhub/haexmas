@@ -15,7 +15,12 @@
     "parts": "{n} Teile",
     "layers": "{n} Ebenen",
     "untitled": "Neues Projekt",
-    "catalog": "Katalog"
+    "catalog": "Katalog",
+    "materials": "{n} Materialien",
+    "changed": "geändert {date}",
+    "delete": "Projekt löschen",
+    "deleteTitle": "„{name}“ löschen?",
+    "deleteText": "Ebenen, Teile und der Verlauf des Projekts gehen verloren. Im Katalog lässt sich das Löschen noch rückgängig machen, der Verlauf bleibt aber weg."
   },
   "editor": {
     "back": "Zur Projektliste",

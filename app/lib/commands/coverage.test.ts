@@ -15,8 +15,6 @@ const OPEN_GAPS: Record<string, string> = {
   "tag.rename_all": "T084",
   "project.rename": "T085",
   "project.set_bounds": "T085",
-  "project.delete": "T075",
-  "project.open": "T075",
   "template.instantiate": "T086",
   "template.set_params": "T086",
   "template.detach": "T086",

@@ -22,9 +22,26 @@
       <li v-for="project in studio.projects" :key="project.id" class="flex items-center gap-3 rounded-lg border bg-card p-3">
         <div class="min-w-0 flex-1">
           <div class="truncate text-sm font-medium">{{ project.name }}</div>
-          <div class="text-xs text-muted-foreground">{{ $t("projects.parts", { n: project.parts }) }} · {{ $t("projects.layers", { n: project.layers }) }}</div>
+          <div class="text-xs text-muted-foreground">
+            {{ $t("projects.parts", { n: project.parts }) }} · {{ $t("projects.layers", { n: project.layers }) }} · {{ $t("projects.materials", { n: project.materials }) }}<template v-if="project.updatedAt"> · {{ $t("projects.changed", { date: dateText(project.updatedAt) }) }}</template>
+          </div>
         </div>
         <ShadcnButton variant="secondary" size="sm" @click="navigateTo(`/editor/${project.id}`)">{{ $t("projects.open") }}</ShadcnButton>
+        <ShadcnAlertDialog>
+          <ShadcnAlertDialogTrigger as-child>
+            <UiButtonDelete :label="$t('projects.delete')" :data-delete-project="project.id" />
+          </ShadcnAlertDialogTrigger>
+          <ShadcnAlertDialogContent>
+            <ShadcnAlertDialogHeader>
+              <ShadcnAlertDialogTitle>{{ $t("projects.deleteTitle", { name: project.name }) }}</ShadcnAlertDialogTitle>
+              <ShadcnAlertDialogDescription>{{ $t("projects.deleteText") }}</ShadcnAlertDialogDescription>
+            </ShadcnAlertDialogHeader>
+            <ShadcnAlertDialogFooter>
+              <ShadcnAlertDialogCancel>{{ $t("common.cancel") }}</ShadcnAlertDialogCancel>
+              <ShadcnAlertDialogAction @click="remove(project.id)">{{ $t("projects.delete") }}</ShadcnAlertDialogAction>
+            </ShadcnAlertDialogFooter>
+          </ShadcnAlertDialogContent>
+        </ShadcnAlertDialog>
       </li>
     </ul>
   </div>
@@ -32,8 +49,16 @@
 
 <script setup lang="ts">
 const studio = useStudioStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const name = ref("");
+
+const dateText = (iso: string): string => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+
+/** Asked once, here: a project takes its history with it (DESIGN.md, destructive action). */
+async function remove(id: string): Promise<void> {
+  await studio.run([{ command: "project.delete", args: { project: id } }], id).catch(() => undefined);
+  await studio.refreshProjects();
+}
 
 async function create(): Promise<void> {
   const out = await studio.run([{ command: "project.create", args: { name: name.value.trim() || t("projects.untitled") } }]);
