@@ -21,7 +21,8 @@
     "delete": "Delete project",
     "deleteTitle": "Delete “{name}”?",
     "deleteText": "The layers, parts and history of the project are lost. The deletion can still be undone in the catalog, but the history stays gone.",
-    "examples": "Examples to look at"
+    "examples": "Examples to look at",
+    "yours": "Your projects"
   },
   "editor": {
     "back": "Back to projects",

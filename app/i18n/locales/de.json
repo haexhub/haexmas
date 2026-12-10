@@ -21,7 +21,8 @@
     "delete": "Projekt löschen",
     "deleteTitle": "„{name}“ löschen?",
     "deleteText": "Ebenen, Teile und der Verlauf des Projekts gehen verloren. Im Katalog lässt sich das Löschen noch rückgängig machen, der Verlauf bleibt aber weg.",
-    "examples": "Beispiele zum Ansehen"
+    "examples": "Beispiele zum Ansehen",
+    "yours": "Deine Projekte"
   },
   "editor": {
     "back": "Zur Projektliste",
