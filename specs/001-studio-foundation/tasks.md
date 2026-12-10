@@ -176,7 +176,7 @@ description: "Aufgabenliste für haex-mas, Fundament"
 - [X] T066 [P] [US5] Prüfung `thin_web` in `app/lib/checks/thinWeb.ts` (Versatz nach innen um die halbe Mindeststegbreite, dann nach außen; was fehlt, ist zu dünn; Breite durch schrittweises Erodieren auf 0,1 mm genau; Mindeststegbreite: die des Materials, sonst die des Projekts, Standard 1,5 mm); Test daneben
 - [X] T067 [P] [US5] Prüfungen `overlap_same_depth` (Hinweis, Schnitt mit Fläche über einer Schwelle, bloßes Berühren meldet nichts), `missing_variant_or_layer` und `size_not_offered` in `app/lib/checks/overlap.ts`, `missing.ts`, `sizeOffered.ts`; Tests daneben
 - [X] T068 [US5] `app/lib/checks/run.ts` (alle Prüfungen, Befund mit Art, Schweregrad `error` oder `hint`, Kennung, Stelle in mm, Erklärung, Auswahl über `kinds`), Anbindung an `app/tools/runChecks.ts` (Vermerk aus T045 entfernen) und `app/lib/checks/run.test.ts` (alle eingebauten Fehler werden gefunden, `clean.json` liefert keinen Befund, behobene Fehler verschwinden bei neuer Prüfung)
-- [ ] T069 [US5] `app/components/studio/CheckList.vue` (Befunde mit `error` und `tertiary`, Klick wählt das Teil und springt in der Ansicht zur Stelle, Markierung der Stelle); Texte in `de.json` und `en.json`
+- [X] T069 [US5] `app/components/studio/CheckList.vue` (Befunde mit `error` und `tertiary`, Klick wählt das Teil und springt in der Ansicht zur Stelle, Markierung der Stelle); Texte in `de.json` und `en.json` *(Texte und Rechnung getestet; Liste, Klick und Markierung nicht im Browser geprüft)*
 
 ---
 

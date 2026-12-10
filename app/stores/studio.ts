@@ -33,6 +33,9 @@ export const useStudioStore = defineStore("studio", () => {
   const activeLayer = ref<string | null>(null);
   /** The object the user went into with a double click: its parts are selected one by one until Esc or a click elsewhere. */
   const entered = ref<string | null>(null);
+  /** The place of a finding the user clicked: the view goes there and marks it (FR-064). `n` makes the same place show again. */
+  const marker = ref<{ x: number; y: number; n: number } | null>(null);
+  const showAt = (x: number, y: number): void => void (marker.value = { x, y, n: (marker.value?.n ?? 0) + 1 });
   const history = ref({ canUndo: false, canRedo: false });
 
   let services: Services | null = null;
@@ -124,6 +127,7 @@ export const useStudioStore = defineStore("studio", () => {
       selection.value = [];
       activeLayer.value = null;
       entered.value = null;
+      marker.value = null;
       await refreshHistory();
     }
     return found;
@@ -148,6 +152,8 @@ export const useStudioStore = defineStore("studio", () => {
     selection,
     activeLayer,
     entered,
+    marker,
+    showAt,
     history,
     initialize,
     refreshProjects,

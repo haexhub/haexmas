@@ -49,6 +49,15 @@ export function fitBox(box: Box, width: number, height: number, margin = 32): Vi
   return { scale, tx: width / 2 - centerX * scale, ty: height / 2 + centerY * scale };
 }
 
+/**
+ * Shows the plane point (x, y) in the middle of a screen of `width` x `height` pixels. The scale stays, unless
+ * it is below `minScale` pixels per mm: then the view zooms in to it, so that a small place can be seen.
+ */
+export function centerOn(v: Viewport, x: number, y: number, width: number, height: number, minScale = 0): Viewport {
+  const scale = clamp(Math.max(v.scale, minScale), MIN_SCALE, MAX_SCALE);
+  return { scale, tx: width / 2 - x * scale, ty: height / 2 + y * scale };
+}
+
 /** Factor for one step of the mouse wheel; smooth for trackpads that send small deltas. */
 export const wheelFactor = (deltaY: number): number => Math.exp(-clamp(deltaY, -200, 200) * 0.0015);
 
