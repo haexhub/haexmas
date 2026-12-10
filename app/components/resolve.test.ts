@@ -11,7 +11,7 @@ const pascal = (dir: string) => dir.replace(/(^|-)(\w)/g, (_, __, c: string) => 
 function offered(): Set<string> {
   const names = new Set<string>();
   for (const dir of readdirSync(SHADCN, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-    let source = "";
+    let source: string;
     try {
       source = readFileSync(join(SHADCN, dir.name, "index.ts"), "utf8");
     } catch {
