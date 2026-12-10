@@ -53,3 +53,12 @@ Für `pnpm ext:dev` braucht es einen laufenden haex-vault mit Werkzeugen von Erw
 Die Arbeit folgt Spec Kit (`specs/`). Tests liegen neben dem Code in eigenen Dateien. Commits folgen Conventional Commits.
 
 Neue Bedienung braucht erst den Befehl, dann die Oberfläche: Der Befehl kommt in `app/lib/commands/handlers/` und in `contracts/commands.md`, die Oberfläche trägt ihre Aktion in `app/lib/commands/uiActions.ts` ein, sonst schlägt der Abdeckungstest fehl. Ein neuer Baustein der Oberfläche bekommt eine Zeile in `DESIGN.md`.
+
+### Prüfung bei jedem Pull Request
+
+`.github/workflows/ci.yml` läuft bei jedem Pull Request und bei jedem Push auf `main`:
+
+- **Check:** `pnpm lint`, `pnpm typecheck`, `pnpm check:design`, `pnpm test:coverage` und `pnpm build`. Die Testabdeckung der Logik (`app/lib`, `app/tools`, `app/stores`) darf die Untergrenze in `vitest.config.ts` nicht unterschreiten; Vue-Komponenten zählen nicht mit, sie prüfen die Szenarien in `quickstart.md`.
+- **Commits:** Jeder Commit des Pull Requests muss Conventional Commits folgen (`feat(katalog): …`, `fix: …`, `docs: …`), weil daraus Version und Änderungsliste des Releases entstehen. Lokal prüfst du eine Nachricht mit `echo "feat: …" | pnpm commitlint`. Die Regeln stehen in `commitlint.config.mjs`.
+
+Lokal entspricht `pnpm check` dem ersten Teil.
