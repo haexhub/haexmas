@@ -61,7 +61,9 @@
     "onLayer": "Layer",
     "catalogNewer": "Catalog is newer",
     "fromTemplate": "From template",
-    "totalDepth": "Total depth {n} mm"
+    "totalDepth": "Total depth {n} mm",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "catalog": {
     "title": "Catalog",
@@ -92,7 +94,8 @@
     "delete": "Delete",
     "deleteTitle": "Delete “{name}” from the catalog?",
     "deleteText": "Variants and tags go with it. Parts in projects keep their copy. You can undo this.",
-    "pickOne": "Pick a part on the left to edit it, or create a new one."
+    "pickOne": "Pick a part on the left to edit it, or create a new one.",
+    "tooFewLayers": "“{name}” needs more layers than the project has. Create layers first."
   },
   "colors": {
     "new": "New color",
@@ -217,5 +220,20 @@
     "lastLayer": "There is no other layer: the parts are deleted with it.",
     "delete": "Delete layer",
     "dragHint": "Drag layers to order them; drag parts onto a layer to move them."
+  },
+  "objects": {
+    "newName": "Object {n}",
+    "needTwo": "Select at least two loose parts to group.",
+    "group": "Group",
+    "ungroup": "Ungroup",
+    "object": "Object",
+    "parts": "{n} parts",
+    "enter": "Go in (double click)",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "scale": "Scale",
+    "promote": "Take into the catalog",
+    "members": "Parts",
+    "memberAt": "{x} / {y} mm"
   }
 }

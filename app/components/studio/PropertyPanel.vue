@@ -1,9 +1,11 @@
 <template>
   <div class="flex h-full min-h-0 flex-col" data-testid="property-panel">
-    <p v-if="parts.length === 0" class="p-4 text-sm text-muted-foreground">{{ $t("property.nothing") }}</p>
+    <p v-if="studio.selection.length === 0" class="p-4 text-sm text-muted-foreground">{{ $t("property.nothing") }}</p>
 
-    <div v-else-if="parts.length > 1" class="flex flex-col gap-3 p-3">
-      <p class="text-sm font-medium">{{ $t("property.many", { n: parts.length }) }}</p>
+    <ObjectPanel v-else-if="soleObject" :object="soleObject" :project-id="projectId" />
+
+    <div v-else-if="studio.selection.length > 1" class="flex flex-col gap-3 p-3">
+      <p class="text-sm font-medium">{{ $t("property.many", { n: studio.selection.length }) }}</p>
       <div class="flex gap-2">
         <ShadcnButton variant="secondary" size="sm" @click="actions.duplicate(ids)">{{ $t("property.duplicate") }}</ShadcnButton>
         <ShadcnButton variant="secondary" size="sm" @click="actions.remove(ids)">{{ $t("property.delete") }}</ShadcnButton>
@@ -84,8 +86,10 @@ const actions = usePartActions(toRef(props, "projectId"));
 const parts = computed(() =>
   Object.values(studio.doc.parts).filter((p) => p.projectId === props.projectId && studio.selection.some((id) => id === p.id || id === p.objectId)),
 );
+/** One object alone in the selection: its own properties instead of those of its parts. */
+const soleObject = computed(() => (studio.selection.length === 1 ? studio.doc.objects[studio.selection[0]!] : undefined));
 const part = computed(() => (parts.value.length === 1 ? parts.value[0] : undefined));
-const ids = computed(() => parts.value.map((p) => p.id));
+const ids = computed(() => studio.selection);
 
 const base = computed(() => (part.value ? contourBounds(part.value.fassung.contour) : null));
 const round2 = (n: number) => Math.round(n * 100) / 100;

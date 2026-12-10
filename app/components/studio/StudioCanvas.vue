@@ -39,6 +39,7 @@
             vector-effect="non-scaling-stroke"
             :data-part="item.id"
             @pointerdown.stop="interaction.onPartDown(item.id, $event)"
+            @dblclick.stop="interaction.onPartDouble(item.id)"
           />
         </g>
         <path

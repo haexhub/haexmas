@@ -21,7 +21,7 @@ export function usePlaceFromCatalog() {
       return;
     }
     if (plan.kind === "refused") {
-      toast.error(plan.reason === "no_layer" ? t("catalog.noLayer") : t("catalog.noVariant", { name }));
+      toast.error(plan.reason === "no_layer" ? t("catalog.noLayer") : plan.reason === "too_few_layers" ? t("catalog.tooFewLayers", { name }) : t("catalog.noVariant", { name }));
       return;
     }
     pending.value = null;

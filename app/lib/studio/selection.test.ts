@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clickSelect, rectSelect, selectableId, type Pickable } from "./selection";
+import { clickSelect, rectSelect, selectableId, targetsOf, type Pickable } from "./selection";
 
 const box = (minX: number, minY: number, maxX: number, maxY: number) => ({ minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY });
 const items: Pickable[] = [
@@ -36,5 +36,22 @@ describe("rectSelect", () => {
   it("maps a part of an object to the object", () => {
     expect(selectableId(items[1]!)).toBe("o1");
     expect(selectableId(items[0]!)).toBe("a");
+  });
+});
+
+describe("targetsOf", () => {
+  const doc = {
+    parts: { a: { id: "a", objectId: null, x: 1, y: 2 }, b: { id: "b", objectId: "o1", x: 3, y: 4 }, c: { id: "c", objectId: "o1", x: 5, y: 6 } },
+    objects: { o1: { id: "o1", x: 10, y: 20 } },
+  } as unknown as Parameters<typeof targetsOf>[0];
+
+  it("counts an object once and leaves out its parts", () => {
+    expect(targetsOf(doc, ["o1", "b", "a"])).toEqual([
+      { kind: "object", id: "o1", x: 10, y: 20 },
+      { kind: "part", id: "a", x: 1, y: 2 },
+    ]);
+  });
+  it("keeps a part of an object when only the part is selected, and drops ids that do not exist", () => {
+    expect(targetsOf(doc, ["b", "gone"])).toEqual([{ kind: "part", id: "b", x: 3, y: 4 }]);
   });
 });

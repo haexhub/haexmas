@@ -26,15 +26,7 @@ const OPEN_GAPS: Record<string, string> = {
   "template.set_params": "T086",
   "template.detach": "T086",
   "template.remove": "T086",
-  "object.group": "T062",
-  "object.ungroup": "T062",
-  "object.update": "T062",
-  "object.duplicate": "T062",
-  "object.delete": "T062",
-  "object.place": "T062",
-  "object.lock": "T062",
-  "catalog.create_object": "T062",
-  "catalog.update_object": "T062",
+  "catalog.create_object": "T087",
 };
 
 const names = new Set(allCommands.map((c) => c.name));

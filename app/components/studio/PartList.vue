@@ -42,49 +42,14 @@
       </section>
 
       <section>
-        <h2 class="px-2 pb-1 text-xs font-semibold text-muted-foreground">{{ $t("parts.parts") }}</h2>
+        <div class="flex items-center">
+          <h2 class="flex-1 px-2 pb-1 text-xs font-semibold text-muted-foreground">{{ $t("parts.parts") }}</h2>
+          <ShadcnButton variant="ghost" size="sm" :disabled="looseSelected.length < 2" data-testid="group-button" @click="actions.group(looseSelected)">{{ $t("objects.group") }}</ShadcnButton>
+        </div>
         <p v-if="view.parts.length === 0" class="px-2 text-sm text-muted-foreground">{{ $t("parts.noParts") }}</p>
         <ul v-else class="flex flex-col">
-          <ShadcnContextMenu v-for="part in view.parts" :key="part.id">
-           <ShadcnContextMenuTrigger as-child>
-          <li
-            class="flex items-center gap-2 rounded-md px-2 py-1"
-            :class="studio.selection.includes(part.id) ? 'bg-hover text-hover-foreground' : 'hover:bg-hover/60'"
-            draggable="true"
-            :data-part-row="part.id"
-            @click="studio.select(clickSelect(studio.selection, part.id, $event.shiftKey))"
-            @contextmenu="studio.selection.includes(part.id) || studio.select([part.id])"
-            @dragstart="onDragStart($event, 'part', part.id)"
-          >
-            <UiButtonIcon
-              :label="part.visible ? $t('parts.hide') : $t('parts.show')"
-              :icon="part.visible ? Eye : EyeOff"
-              size="icon-sm"
-              @click.stop="togglePart(part.id, !part.visible)"
-            />
-            <div class="min-w-0 flex-1">
-              <div class="truncate text-sm" :class="!part.visible && 'text-muted-foreground'">{{ part.name }}</div>
-              <div class="truncate text-xs text-muted-foreground">
-                {{ layerName(part.layerId) }}<span v-if="part.template"> · {{ $t("parts.fromTemplate") }}</span><span v-if="part.katalogNeuer"> · {{ $t("parts.catalogNewer") }}</span>
-              </div>
-            </div>
-            <UiButtonIcon
-              :label="part.locked ? $t('parts.unlock') : $t('parts.lock')"
-              :icon="part.locked ? Lock : LockOpen"
-              size="icon-sm"
-              :class="!part.locked && 'opacity-40'"
-              @click.stop="toggleLock(part.id, !part.locked)"
-            />
-          </li>
-           </ShadcnContextMenuTrigger>
-           <ShadcnContextMenuContent>
-             <ShadcnContextMenuItem @select="actions.duplicate(targetsOf(part.id))">{{ $t("property.duplicate") }}</ShadcnContextMenuItem>
-             <ShadcnContextMenuItem @select="actions.requestReplace(part.id)">{{ $t("property.replace") }}</ShadcnContextMenuItem>
-             <ShadcnContextMenuItem @select="actions.promote(part.id)">{{ $t("property.promote") }}</ShadcnContextMenuItem>
-             <ShadcnContextMenuItem @select="toggleLock(part.id, !part.locked)">{{ part.locked ? $t("parts.unlock") : $t("parts.lock") }}</ShadcnContextMenuItem>
-             <ShadcnContextMenuItem @select="actions.remove(targetsOf(part.id))">{{ $t("property.delete") }}</ShadcnContextMenuItem>
-           </ShadcnContextMenuContent>
-          </ShadcnContextMenu>
+          <ObjectRow v-for="object in view.objects" :key="object.id" :object="object" :parts="view.parts" :layer-name="layerName" :project-id="projectId" />
+          <PartRow v-for="part in loose" :key="part.id" :part="part" :layer-name="layerName(part.layerId)" :project-id="projectId" />
         </ul>
       </section>
     </div>
@@ -92,10 +57,9 @@
 </template>
 
 <script setup lang="ts">
-import { Eye, EyeOff, Lock, LockOpen } from "@lucide/vue";
+import { Eye, EyeOff } from "@lucide/vue";
 import { readProject } from "~/lib/document/projectView";
 import { reorderIds } from "~/lib/studio/reorder";
-import { clickSelect } from "~/lib/studio/selection";
 
 const props = defineProps<{ projectId: string }>();
 const studio = useStudioStore();
@@ -104,26 +68,22 @@ const actions = usePartActions(toRef(props, "projectId"));
 const dropLayer = ref<string | null>(null);
 
 const view = computed(() => (studio.doc.projects[props.projectId] ? readProject(studio.doc, props.projectId) : emptyView));
-const emptyView = { layers: [], parts: [], totalDepth: 0 } as unknown as ReturnType<typeof readProject>;
+const emptyView = { layers: [], parts: [], objects: [], totalDepth: 0 } as unknown as ReturnType<typeof readProject>;
+
+const loose = computed(() => view.value.parts.filter((p) => p.objectId === null));
+const looseSelected = computed(() => studio.selection.filter((id) => studio.doc.parts[id] && !studio.doc.parts[id]!.objectId));
 
 const round = (n: number): number => Math.round(n * 100) / 100;
 const layerName = (id: string | null): string => view.value.layers.find((l) => l.id === id)?.name ?? "";
 
 const run = (commands: Parameters<typeof studio.run>[0]) => studio.run(commands, props.projectId).catch(() => undefined);
 const toggleLayer = (id: string, visible: boolean) => run([{ command: "layer.update", args: { id, visible } }]);
-const togglePart = (id: string, visible: boolean) => run([{ command: "part.update", args: { id, visible } }]);
-// Only the user locks (FR-039); this is the one place that does.
-const toggleLock = (id: string, locked: boolean) => run([{ command: "part.lock", args: { ids: [id], locked } }]);
-
 const layerRows = computed(() => Object.fromEntries(Object.values(studio.doc.layers).filter((l) => l.projectId === props.projectId).map((l) => [l.id, l])));
-/** What a menu action on a row works on: the whole selection when the row belongs to it, else just the row. */
-const targetsOf = (id: string): string[] => (studio.selection.includes(id) ? studio.selection.filter((s) => studio.doc.parts[s]) : [id]);
-
 const addLayer = () =>
   run([{ command: "layer.create", args: { project: props.projectId, name: t("layers.newName", { n: view.value.layers.length + 1 }) } }]);
 
 const ROW = "application/x-haexmas-row";
-function onDragStart(event: DragEvent, kind: "part" | "layer", id: string): void {
+function onDragStart(event: DragEvent, kind: "layer", id: string): void {
   event.dataTransfer?.setData(ROW, `${kind}:${id}`);
   if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
 }
