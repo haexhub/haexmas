@@ -12,8 +12,6 @@ const covered = new Set(UI_ACTIONS.map((a) => a.command));
  * The test fails when a command is both here and covered, so the list can only shrink.
  */
 const OPEN_GAPS: Record<string, string> = {
-  "project.rename": "T085",
-  "project.set_bounds": "T085",
   "template.instantiate": "T086",
   "template.set_params": "T086",
   "template.detach": "T086",

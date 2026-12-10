@@ -31,6 +31,8 @@ export const UI_ACTIONS: UiAction[] = [
   { action: "Add a source with a price to a variant", command: "source.add", files: ["app/components/studio/VariantRow.vue"] },
   { action: "Change a source", command: "source.update", files: ["app/components/studio/VariantRow.vue"] },
   { action: "Delete a source", command: "source.delete", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Rename a project", command: "project.rename", files: ["app/components/studio/ProjectSettings.vue"] },
+  { action: "Set width and height of the build space", command: "project.set_bounds", files: ["app/components/studio/ProjectSettings.vue"] },
   { action: "Rename a tag on every catalog item", command: "tag.rename_all", files: ["app/components/studio/TagManager.vue"] },
   { action: "Tag a catalog part", command: "tag.add", files: ["app/components/studio/CatalogItemDetails.vue"] },
   { action: "Take a tag off a catalog part", command: "tag.remove", files: ["app/components/studio/CatalogItemDetails.vue"] },

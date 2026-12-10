@@ -303,5 +303,12 @@
     "none": "No tags yet.",
     "name": "Tag",
     "count": "{n} items"
+  },
+  "project": {
+    "settings": "Project settings",
+    "width": "Build space width (mm)",
+    "height": "Build space height (mm)",
+    "noBounds": "This project has no build space yet.",
+    "addBounds": "Add build space ({w} × {h} mm)"
   }
 }

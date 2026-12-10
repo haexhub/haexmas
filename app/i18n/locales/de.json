@@ -303,5 +303,12 @@
     "none": "Noch kein Tag.",
     "name": "Tag",
     "count": "{n} Einträge"
+  },
+  "project": {
+    "settings": "Projekteinstellungen",
+    "width": "Bauraum Breite (mm)",
+    "height": "Bauraum Höhe (mm)",
+    "noBounds": "Dieses Projekt hat noch keinen Bauraum.",
+    "addBounds": "Bauraum anlegen ({w} × {h} mm)"
   }
 }
