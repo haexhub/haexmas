@@ -12,7 +12,7 @@
 
 **Extends**: `@haex-space/ui` (haex-ui), its `DESIGN.md` in the package root. Hier steht nur, was haex-mas ergänzt oder anders macht. Regeln von haex-ui werden nicht wiederholt.
 
-Stand: Die Bausteine für Katalog und Editor-Ansicht (US1, US2) sind umgesetzt, aber noch nicht im Browser geprüft. Was noch "(geplant)" heißt, folgt mit späteren Aufgaben.
+Stand: Alle Bausteine dieser Tabellen sind umgesetzt, aber noch nicht im Browser geprüft (das macht die Person im Vault, Quickstart-Szenario 1 bis 6). Alle Pfade stehen mit `app/lib/commands/docs.test.ts` und der Prüfung in `design-paths.test.ts` unter Beobachtung.
 
 ## 1. Character
 
@@ -40,22 +40,38 @@ Wie haex-ui. Maßangaben in Millimetern stehen in Eigenschaftsfeldern und der St
 
 ## 4. Components
 
-**Shared components live in**: das Paket `@haex-space/ui` (Shadcn*/Ui*). haex-mas ergänzt nur Bausteine, die es dort nicht gibt, unter `app/components/studio/` (geplant).
+**Shared components live in**: das Paket `@haex-space/ui` (Shadcn*/Ui*). haex-mas ergänzt nur Bausteine, die es dort nicht gibt, unter `app/components/studio/`.
 
 | Component | Use it for | Variants | States and behaviour | Path |
 | --------- | ---------- | -------- | -------------------- | ---- |
 | Ansicht (Canvas) | Entwurf zeigen und von Hand bearbeiten | 2D-Frontansicht; 3D folgt mit einer späteren Spec | Auswahl, Ziehpunkte, Einrasten, Zoom mit Mausrad, Verschieben mit Leertaste plus Ziehen | `app/components/studio/StudioCanvas.vue` |
-| Werkzeugleiste | Werkzeuge wählen | Auswahl, Verschieben, Skalieren, Drehen | Aktives Werkzeug in `primary`-Fläche, Tastenkürzel im Tooltip | `app/components/studio/StudioToolbar.vue` (geplant) |
+| Werkzeugleiste | Werkzeuge wählen | Auswahl, Verschieben, Skalieren, Drehen | Aktives Werkzeug in `primary`-Fläche, Tastenkürzel im Tooltip | `app/components/studio/StudioToolbar.vue` |
 | Teileliste | Ebenen, Teile, Objekte als Baum | Eintrag mit Sichtbarkeit und Sperre | Auswahl in Liste und Ansicht sind dieselbe Auswahl; Sperre zeigt ein Schlosssymbol und ist nur vom Nutzer änderbar | `app/components/studio/PartList.vue` |
 | Katalogbereich | Teile und Objekte aus dem Katalog suchen und ins Werk ziehen | Kachel mit Vorschaubild, Name, Tags, Maßen; Filter nach Tags, Material, Farbe, Herkunft; `compact` als linker Bereich im Editor, `page` als volle Katalogseite | Ziehen ins Werk fragt bei mehreren Ausführungen nach der Ausführung; Löschen aus dem Werk lässt den Katalog unberührt | `app/components/studio/CatalogPanel.vue` |
 | Tag-Feld | Tags an Katalogteilen vergeben und filtern | Eingabe mit Vorschlägen, Tags als Chips | Vorschläge aus vorhandenen Tags, Groß- und Kleinschreibung egal, Enter oder Komma setzt das Tag | `app/components/studio/TagInput.vue` |
 | Ausführungen | Ausführungen eines Katalogteils bearbeiten | Zeile je Ausführung: Material, Farbe, Größe, Preis, Bezugsquelle | Farbfeld zeigt Farbwert aus den Daten; Preis und Bezugsquelle dürfen leer sein | `app/components/studio/VariantEditor.vue` |
 | Farbfeld | Frei definierbare Farbe wählen oder anlegen | Auswahl, Neu anlegen (Name, Farbwert, Durchsichtigkeit) | Ausnahme für Farbwerte aus den Daten (Abschnitt 8) | `app/components/studio/ColorSwatch.vue` |
 | Grundformen | Neues Katalogteil von Hand aus Rechteck, Ellipse oder Polygon aus angeklickten Punkten konstruieren | Rechteck, Ellipse, Polygon | Punkte setzen per Klick, "Letzten entfernen" nimmt einen zurück, die Fläche schließt sich selbst; ersetzt nicht den späteren Vektor-Editor | `app/components/studio/ShapeBuilder.vue` |
-| Materialverwaltung | Materialien mit Art, Farbe, Plattenformat, Mindeststegbreite und Standarddicke pflegen | Liste, Bearbeiten im Dialog | Löschen eines genutzten Materials wird abgewiesen und nennt die Ausführungen | `app/components/studio/MaterialManager.vue` (geplant) |
-| Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` (geplant) |
+| Materialverwaltung | Materialien mit Art, Farbe, Plattenformat, Mindeststegbreite und Standarddicke pflegen | Liste, Bearbeiten im Dialog | Löschen eines genutzten Materials wird abgewiesen und nennt die Ausführungen | `app/components/studio/MaterialManager.vue` |
+| Eigenschaften | Zahlen und Auswahlen für das gewählte Teil | Position, Größe, Drehung, Material, Ebene, Tiefenversatz | Eingabe wirkt als ein Befehl; Esc verwirft | `app/components/studio/PropertyPanel.vue` |
+| Teilezeile, Objektzeile | Ein Teil oder ein Objekt (mit seinen Teilen aufklappbar) in der Liste | Teil, Objekt; Rechtsklick öffnet das Kontextmenü mit denselben Aktionen wie die Schaltflächen | Auswahl wie in der Ansicht; Doppelklick auf ein Objekt tritt in es ein; Sperre als Schlosssymbol | `app/components/studio/PartRow.vue`, `app/components/studio/ObjectRow.vue` |
+| Objekteigenschaften | Ein ganzes Objekt: Name, Position, Drehung, Spiegelung, Sichtbarkeit | wie Eigenschaften | Eingabe wirkt als ein Befehl; Teile des Objekts bleiben in ihrer Anordnung | `app/components/studio/ObjectPanel.vue` |
+| Zahlfeld | Eine Zahl eingeben (mm, Grad) mit Untergrenze und Obergrenze | Mit Untergrenze (auch ausschließlich), mit Obergrenze | Wirkt bei Enter oder Verlassen als ein Befehl, Esc verwirft, falsche Eingabe wird am Feld gemeldet | `app/components/studio/NumberInput.vue` |
+| Ebenen bearbeiten | Name, Dicke, Abstand, Sichtbarkeit und Löschen einer Ebene | Popover an der Ebenenzeile | Beim Löschen einer Ebene mit Teilen fragt es, wohin sie kommen | `app/components/studio/LayerEditor.vue` |
+| Neue Ausführung | Aus dem Eigenschaftsbereich eine Ausführung (Material, Farbe) für das Katalogteil eines Teils anlegen und das Teil darauf umstellen | Dialog | Zwei Schritte, Katalog und Projekt, je mit eigenem Verlaufsschritt | `app/components/studio/NewVariantDialog.vue` |
+| Teil ersetzen | Die Form eines Teils durch ein anderes Katalogteil ersetzen, Platzierung bleibt | Dialog mit Katalogauswahl | Weist auf ein nicht mehr passendes Plattenformat hin | `app/components/studio/ReplacePartDialog.vue` |
+| Materialzeile, Farbverwaltung | Ein Material, die Farben des Katalogs pflegen | Zeile im Dialog Materialverwaltung | Löschen eines genutzten Materials oder einer genutzten Farbe wird abgewiesen | `app/components/studio/MaterialRow.vue`, `app/components/studio/ColorManager.vue` |
+| Tags verwalten | Ein Tag in allen Katalogteilen umbenennen | Dialog mit Liste der Tags und Anzahl | Ein vorhandener Name führt beide zusammen | `app/components/studio/TagManager.vue` |
+| Objekt zusammenstellen | Ein Katalogobjekt aus mehreren Katalogteilen anlegen | Dialog mit Zeile je Teil: Katalogteil, Ausführung, rechts, hoch, Ebenenversatz | Braucht Namen und mindestens zwei Teile; Fehler des Befehls erscheinen als Hinweis, der Dialog bleibt offen | `app/components/studio/ObjectComposer.vue` |
+| Projekteinstellungen | Name und Bauraum des Projekts ändern | Popover im Kopf des Editors | Hat ein Projekt noch keinen Bauraum, legt eine Schaltfläche einen an | `app/components/studio/ProjectSettings.vue` |
+| Vorlage einsetzen | Eine Vorlage mit ihren Parametern, Ebenen und einem Material in ein Projekt einsetzen | Dialog; das Formular entsteht aus der Beschreibung der Vorlage | Zahlen mit Bereich, Listen als Auswahl; Fehler als Hinweis, der Dialog bleibt offen | `app/components/studio/TemplateDialog.vue`, `app/components/studio/TemplateParamsForm.vue` |
+| Vorlage im Eigenschaftsbereich | Parameter einer eingesetzten Vorlage ändern (verknüpfte Teile folgen), Teile lösen, Vorlage entfernen | Bereich im Eigenschaftsbereich eines verknüpften Teils | Entfernen fragt nach, weil die Teile mitgehen; Rückgängig bringt sie zurück | `app/components/studio/TemplatePanel.vue` |
+| Seitenbereiche des Editors | Die Bereiche links (Teile, Katalog) und rechts (Eigenschaften, Prüfungen, Verlauf) | Tabs | Merken die gewählte Tafel | `app/components/studio/EditorSide.vue`, `app/components/studio/EditorRight.vue` |
+| Katalogdetails | Ein Katalogteil oder -objekt ansehen und pflegen: Name, Tags, Ausführungen, bei Objekten die Teile, Löschen | Teil, Objekt | Namensänderung beim Verlassen des Feldes; Löschen lässt die Projekte unberührt | `app/components/studio/CatalogItemDetails.vue` |
+| Ausführungszeile | Eine Ausführung mit Material, Farbe, Größenangabe und Bezugsquellen bearbeiten | Zeile im Bereich Ausführungen | Eine Bezugsquelle mit Preis ist optional | `app/components/studio/VariantRow.vue` |
+| Ausführung wählen | Beim Ziehen eines Katalogteils mit mehreren Ausführungen die Ausführung nennen | Dialog mit einer Schaltfläche je Ausführung | Abbrechen setzt nichts | `app/components/studio/VariantPicker.vue` |
 | Prüfliste | Ergebnis der Prüfungen | Hinweis (`tertiary`), Fehler (`error`) | Klick wählt das betroffene Teil und zeigt es in der Ansicht | `app/components/studio/CheckList.vue` |
-| Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` (geplant) |
+| Verlauf | Schritte mit Urheber | Eintrag mit Name (Hand, Agent, Vorlage) | Klick auf einen Schritt springt dahin; jeder Schritt ist rückgängig und wiederholbar | `app/components/studio/HistoryPanel.vue` |
 
 Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `<button>`, `<input>`, `<select>`, `<textarea>`, weil die Shadcn*/Ui*-Komponenten existieren.
 
@@ -65,8 +81,8 @@ Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `
 
 | Layout | Use it for | Regions | Path |
 | ------ | ---------- | ------- | ---- |
-| Katalog | Katalogteile suchen, anlegen, Ausführungen und Tags pflegen | Links: Suche und Filter. Mitte: Trefferliste. Rechts: Details mit Ausführungen | `app/layouts/catalog.vue` (geplant) |
-| Editor | Das Editorfenster eines Projekts | Links: Ebenen, Teile, Katalog. Mitte: Werkzeugleiste und Ansicht. Rechts: Eigenschaften, Prüfungen, Verlauf. | `app/layouts/editor.vue` (geplant) |
+| Katalog | Katalogteile suchen, anlegen, Ausführungen und Tags pflegen | Links: Suche und Filter. Mitte: Trefferliste. Rechts: Details mit Ausführungen | `app/layouts/catalog.vue` |
+| Editor | Das Editorfenster eines Projekts | Links: Ebenen, Teile, Katalog. Mitte: Werkzeugleiste und Ansicht. Rechts: Eigenschaften, Prüfungen, Verlauf. | `app/layouts/editor.vue` |
 
 - Drei Bereiche. Links und rechts sind einklappbar und merken sich ihre Breite, die Ansicht bekommt den Rest.
 - Unterhalb des Breakpoints `md` wird aus den Seitenbereichen je ein Schubfach (Drawer), die Ansicht bleibt vollflächig. Das ist die kompakte Darstellung von haex-ui.
@@ -98,13 +114,13 @@ Eine Seite benutzt dieses Layout und definiert keine eigene äußere Struktur. P
 
 | Place | What it may do differently | Why |
 | ----- | -------------------------- | --- |
-| Alle Stellen, die eine Farbe aus den Daten zeigen: Ansicht (`app/components/studio/StudioCanvas.vue`), Farbfeld (`ColorSwatch.vue`), Kacheln im Katalog (alle geplant) | Farbwerte, die zur Laufzeit aus den Daten kommen (frei definierbare Farben von Materialien und Ausführungen, mit Durchsichtigkeit), als Inline-Stil oder Canvas-Wert ohne Token | Farben sind Daten des Nutzers: Jedes Teil gibt es in mehreren, frei definierbaren Farben, und sie lassen sich nicht auf Tokens abbilden. haex-draw ist das Vorbild, wie solche Ausnahmen in `design-check.config.json` stehen (Pfad, Regeln, Grund). Die Ausnahme gilt nur für Werte aus den Daten, nie für Farben, die jemand in den Code schreibt. |
-| `app/layouts/editor.vue`, `app/layouts/catalog.vue` (geplant) | Höchstbreite des Inhalts von haex-ui (Abschnitt 5 dort) | Arbeitsflächen: Ansicht und Seitenbereiche brauchen das ganze Fenster, wie bei einem Zeichenwerkzeug. Projektliste und Einstellungen behalten die Höchstbreite. |
+| Alle Stellen, die eine Farbe aus den Daten zeigen: Ansicht (`app/components/studio/StudioCanvas.vue`), Farbfeld (`ColorSwatch.vue`), Kacheln im Katalog | Farbwerte, die zur Laufzeit aus den Daten kommen (frei definierbare Farben von Materialien und Ausführungen, mit Durchsichtigkeit), als Inline-Stil oder Canvas-Wert ohne Token | Farben sind Daten des Nutzers: Jedes Teil gibt es in mehreren, frei definierbaren Farben, und sie lassen sich nicht auf Tokens abbilden. haex-draw ist das Vorbild, wie solche Ausnahmen in `design-check.config.json` stehen (Pfad, Regeln, Grund). Die Ausnahme gilt nur für Werte aus den Daten, nie für Farben, die jemand in den Code schreibt. |
+| `app/layouts/editor.vue`, `app/layouts/catalog.vue` | Höchstbreite des Inhalts von haex-ui (Abschnitt 5 dort) | Arbeitsflächen: Ansicht und Seitenbereiche brauchen das ganze Fenster, wie bei einem Zeichenwerkzeug. Projektliste und Einstellungen behalten die Höchstbreite. |
 | `app/lib/catalog/defaults.ts` und Testdateien (`app/**/*.test.ts`) | Farbwerte als Daten im Code | Mitgelieferte Farben sind Zeilen im Katalog, die der Nutzer ändern oder löschen kann, und Tests brauchen Beispielwerte. Beides gestaltet keine Oberfläche. |
 
 ## 9. Checks
 
-`pnpm check:design` aus haex-ui, mit einer eigenen `design-check.config.json`. Sie deckt Farbliterale, Palettenklassen und Rohelemente ab. Die Ausnahme für die Ansicht wird dort mit Pfad, Regeln und Grund eingetragen, sobald sie bestätigt ist. Noch nicht eingerichtet, weil es noch keinen Code gibt.
+`pnpm check:design` aus haex-ui, mit einer eigenen `design-check.config.json`. Sie deckt Farbliterale, Palettenklassen und Rohelemente ab und trägt die Ausnahmen aus Abschnitt 8 mit Pfad und Grund ein (`app/lib/catalog/defaults.ts`, Testdateien). Die Farben der Ansicht kommen aus den Daten und brauchen keinen Eintrag, weil im Code kein Farbliteral steht. `pnpm check` führt sie mit Typen, Lint und allen Tests aus.
 
 ## Offen
 
