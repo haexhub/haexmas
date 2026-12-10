@@ -3,6 +3,7 @@
     <header class="flex h-11 shrink-0 items-center gap-2 border-b px-2">
       <UiButtonBack :label="$t('editor.back')" @click="navigateTo('/')" />
       <h1 class="min-w-0 flex-1 truncate text-sm font-medium">{{ project?.name }}</h1>
+      <ProjectSettings v-if="project" :project="project" />
       <template v-if="!wide">
         <ShadcnButton variant="ghost" size="sm" @click="leftOpen = true">{{ $t("editor.left") }}</ShadcnButton>
         <ShadcnButton variant="ghost" size="sm" @click="rightOpen = true">{{ $t("editor.right") }}</ShadcnButton>
