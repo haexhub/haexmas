@@ -1,6 +1,6 @@
 # Abnahme Spec 001 (T082): Zwischenstand
 
-Stand: 2026-12-10. Geprüft im laufenden haex-vault (Entwicklungsversion von haex-mas, Port 4013) durch Claude über MCP (HTTP-Weg, Registrierung im Profil "Abnahme haex-mas"). Alles, was Maus, Tastatur, ein zweites Gerät oder Menschen braucht, ist nicht geprüft und unten aufgelistet. T082 bleibt damit **offen**.
+Stand: 2026-12-10. Geprüft im laufenden haex-vault (Entwicklungsversion von haex-mas, Port 4013) über MCP (HTTP-Weg, Registrierung im Profil "Abnahme haex-mas"). Alles, was Maus, Tastatur, ein zweites Gerät oder Menschen braucht, ist nicht geprüft und unten aufgelistet. T082 bleibt damit **offen**.
 
 Testdaten tragen "Abnahme" im Namen oder den Tag `abnahme`. Beispielprojekt und Katalog-Beispiele wurden nicht verändert.
 
