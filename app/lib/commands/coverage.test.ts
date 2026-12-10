@@ -8,12 +8,10 @@ const root = resolve(__dirname, "../../..");
 const covered = new Set(UI_ACTIONS.map((a) => a.command));
 
 /**
- * Commands an agent can run that the interface cannot yet, each with the task that closes the gap (SC-003).
+ * Commands an agent can run that the interface cannot yet, each with the task that closes the gap (SC-003). Empty since T087.
  * The test fails when a command is both here and covered, so the list can only shrink.
  */
-const OPEN_GAPS: Record<string, string> = {
-  "catalog.create_object": "T087",
-};
+const OPEN_GAPS: Record<string, string> = {};
 
 const names = new Set(allCommands.map((c) => c.name));
 
