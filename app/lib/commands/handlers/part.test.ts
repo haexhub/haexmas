@@ -70,6 +70,12 @@ describe("part.place", () => {
     expect(place({}, d).doc.parts.id1).toMatchObject({ scaleX: 5, scaleY: 8 });
   });
 
+  it("accepts a size the fixed-size variant does not offer; run_checks reports it (FR-026)", () => {
+    const d = doc();
+    d.catalogVariants.v1 = variant({ sizeMode: "fixed", sizes: [[50, 80], [100, 160]] });
+    expect(place({ size: { width: 80, height: 128 } }, d).doc.parts.id1).toMatchObject({ scaleX: 8, scaleY: 12.8 });
+  });
+
   it("takes rotation and name", () => {
     expect(place({ rotation: 30, name: " Baum links " }).doc.parts.id1).toMatchObject({ rotation: 30, name: "Baum links" });
   });

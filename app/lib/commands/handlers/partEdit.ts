@@ -52,7 +52,7 @@ const inputSchema: Schema = {
     scale: { type: "number", description: "Uniform scale factor, greater than 0." },
     size: {
       type: "object",
-      description: "Size in mm instead of scale. For fixed sizes, one of the offered sizes.",
+      description: "Size in mm instead of scale. It should be one of the sizes the variant offers; another size is accepted and run_checks reports it as size_not_offered.",
       required: ["width", "height"],
       properties: {
         width: { type: "number", description: "Width in mm, greater than 0." },
