@@ -43,4 +43,4 @@ export const UI_ACTIONS: UiAction[] = [
 ];
 
 /** Commands only the user can run, because the contract says so (contracts/commands.md): the one allowed gap in the other direction. */
-export const USER_ONLY_COMMANDS = ["part.lock"];
+export const USER_ONLY_COMMANDS = ["part.lock", "object.lock"];

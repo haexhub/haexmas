@@ -101,7 +101,7 @@ describe("delete_items", () => {
     expect((await del([{ kind: "part" }])).error.path).toBe("items[0].id");
     expect((await del([])).error.path).toBe("items");
     expect((await del([{ kind: "part", id: part }], { deleteParts: true })).error.path).toBe("options.deleteParts");
-    expect((await del([{ kind: "object", id: "o" }])).error.message).toContain("not available");
+    expect((await del([{ kind: "object", id: "o" }])).error.message).toContain("There is no object");
     const other = await t.apply([{ command: "project.create", args: { name: "Zwei" } }]);
     const second = other.results[0].ids[0];
     expect((await del([{ kind: "project", id: project }, { kind: "project", id: second }])).error.path).toBe("items");

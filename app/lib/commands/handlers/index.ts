@@ -1,6 +1,7 @@
 import type { CommandDef } from "../registry";
 import { CommandRegistry } from "../registry";
 import { catalogCommands } from "./catalog";
+import { catalogObjectCommands } from "./catalogObject";
 import { colorCommands } from "./color";
 import { historyCommands } from "./history";
 import { layerCommands } from "./layer";
@@ -10,6 +11,7 @@ import { tagCommands } from "./tag";
 import { variantCommands } from "./variant";
 import { partCommands } from "./part";
 import { partEditCommands } from "./partEdit";
+import { objectCommands } from "./object";
 import { projectCommands } from "./project";
 import { readCommands } from "./read";
 import { templateCommands } from "./template";
@@ -21,6 +23,8 @@ export const allCommands: CommandDef[] = [
   ...catalogCommands,
   ...partCommands,
   ...partEditCommands,
+  ...objectCommands,
+  ...catalogObjectCommands,
   ...colorCommands,
   ...materialCommands,
   ...variantCommands,
