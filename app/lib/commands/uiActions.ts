@@ -37,6 +37,7 @@ export const UI_ACTIONS: UiAction[] = [
   { action: "Change the parameters of a template; its parts follow", command: "template.set_params", files: ["app/components/studio/TemplatePanel.vue"] },
   { action: "Detach one part or all parts from their template", command: "template.detach", files: ["app/components/studio/TemplatePanel.vue"] },
   { action: "Remove a template with its parts", command: "template.remove", files: ["app/components/studio/TemplatePanel.vue"] },
+  { action: "Compose a catalog object from several catalog parts with their offsets and layer offsets", command: "catalog.create_object", files: ["app/components/studio/ObjectComposer.vue"] },
   { action: "Rename a tag on every catalog item", command: "tag.rename_all", files: ["app/components/studio/TagManager.vue"] },
   { action: "Tag a catalog part", command: "tag.add", files: ["app/components/studio/CatalogItemDetails.vue"] },
   { action: "Take a tag off a catalog part", command: "tag.remove", files: ["app/components/studio/CatalogItemDetails.vue"] },

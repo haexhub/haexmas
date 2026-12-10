@@ -328,5 +328,20 @@
     "remove": "Remove template",
     "removeTitle": "Remove the template with its parts?",
     "removeText": "The {n} parts of this template are deleted from the project. The catalog parts stay. Undo brings them back."
+  },
+  "composer": {
+    "open": "Compose object",
+    "title": "Compose a catalog object",
+    "hint": "An object is several catalog parts in a fixed arrangement. It can then be placed in projects like a part.",
+    "members": "Parts of the object",
+    "add": "Add part",
+    "noParts": "The catalog has no part with a variant yet.",
+    "part": "Catalog part",
+    "remove": "Remove part",
+    "dx": "Right (mm)",
+    "dy": "Up (mm)",
+    "layerOffset": "Layer offset",
+    "positionHint": "Right and Up measure from the foot of the part (middle of the bottom edge) to the foot of the object. Layer offset 1 puts the part one layer in front of the one the object stands on.",
+    "create": "Create object"
   }
 }

@@ -328,5 +328,20 @@
     "remove": "Vorlage entfernen",
     "removeTitle": "Vorlage mit ihren Teilen entfernen?",
     "removeText": "Die {n} Teile dieser Vorlage werden aus dem Projekt gelöscht. Die Katalogteile bleiben. Rückgängig machen geht."
+  },
+  "composer": {
+    "open": "Objekt zusammenstellen",
+    "title": "Katalogobjekt zusammenstellen",
+    "hint": "Ein Objekt besteht aus mehreren Katalogteilen in fester Anordnung. Es lässt sich dann wie ein Teil in Projekte setzen.",
+    "members": "Teile des Objekts",
+    "add": "Teil hinzufügen",
+    "noParts": "Der Katalog hat noch kein Teil mit Ausführung.",
+    "part": "Katalogteil",
+    "remove": "Teil entfernen",
+    "dx": "Rechts (mm)",
+    "dy": "Hoch (mm)",
+    "layerOffset": "Ebenenversatz",
+    "positionHint": "Rechts und Hoch messen vom Fußpunkt des Teils (Mitte der Unterkante) zum Fußpunkt des Objekts. Ebenenversatz 1 setzt das Teil eine Ebene vor die, auf der das Objekt steht.",
+    "create": "Objekt anlegen"
   }
 }
