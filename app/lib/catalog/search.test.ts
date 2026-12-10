@@ -55,6 +55,7 @@ describe("searchCatalog", () => {
   it("filters by kind, origin and width", () => {
     expect(names(doc(), { kind: "object" })).toEqual(["Laterne"]);
     expect(names(doc(), { kind: "part" })).toEqual(["Fachwerkhaus", "Tanne"]);
+    expect(names(doc(), { kind: "plate" })).toEqual(["Fachwerkhaus", "Tanne"]);
     expect(names(doc(), { origin: "agent" })).toEqual(["Fachwerkhaus"]);
     expect(names(doc(), { size: { minWidth: 100 } })).toEqual(["Fachwerkhaus"]);
     expect(names(doc(), { size: { maxWidth: 60 } })).toEqual(["Laterne", "Tanne"]);

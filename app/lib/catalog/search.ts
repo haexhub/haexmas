@@ -181,7 +181,7 @@ function matches(doc: Doc, item: CatalogItem, index: Index, q: SearchQuery): boo
     }
   }
   if (q.tags && !q.tags.every((tag) => tagKeys.includes(tagKey(tag)))) return false;
-  if (q.kind && q.kind !== item.itemKind && q.kind !== item.partKind) return false;
+  if (q.kind && q.kind !== item.itemKind && !(item.itemKind === "part" && q.kind === item.partKind)) return false;
   if (q.origin && q.origin !== item.originKind) return false;
   if (q.size?.minWidth !== undefined && item.width < q.size.minWidth) return false;
   if (q.size?.maxWidth !== undefined && item.width > q.size.maxWidth) return false;
