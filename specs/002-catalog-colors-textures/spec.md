@@ -8,9 +8,19 @@
 
 **Input**: User description: "Farben und Texturen im Katalog. (1) Beim Anlegen/Bearbeiten eines Katalogteils lässt sich je Ausführung festlegen, in welchen Farben es hergestellt bzw. bezogen werden kann: eine Ausführung hat ein Material und mehrere mögliche Farben. Größen und Bezugsquellen gelten für alle Farben der Ausführung. Beim Platzieren eines Teils wird die Farbe gewählt. Bestehende Ausführungen mit einer Farbe bleiben unverändert gültig. (2) Farben können eine Textur tragen, z. B. Holzmaserung, aus einer festen Auswahl mitgelieferter Muster; die Farbe bleibt Grundton. Die Textur erscheint in der Ansicht, in Katalogkacheln, in den Projektvorschauen und in der Vorschau für Agenten. Kein Bildupload. Alles, was die Oberfläche kann, geht auch über Agent-Befehle."
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Welche Farbe bekommt ein Teil eines Katalogobjekts, wenn dessen Ausführung mehrere Farben hat? → A: Das Objekt speichert je Teil Ausführung **und** Farbe, festgelegt beim Zusammenstellen. Das Einsetzen fragt nicht nach, und die Teile bekommen genau diese Farben.
+- Q: Soll ein einzelnes Teil in dieser Spec auch mehrere Farben tragen können (bemalte Figur), oder bleibt jedes Teil einfarbig? → A: Jedes Teil bleibt einfarbig (mit optionaler Textur). "Bunt" entsteht durch mehrere Teile in einem Katalogobjekt, jedes mit eigener Farbe. Die Bemalung eines einzelnen Teils kommt in einer eigenen, späteren Spec.
+- Q: Soll der Nutzer an einer Farbe Größe oder Stärke der Textur einstellen können? → A: Nein. Jedes mitgelieferte Muster hat eine feste Größe (in Millimetern) und Stärke. An der Farbe wählt man nur das Muster.
+
 ## Worum es geht
 
 Heute hat jede Ausführung eines Katalogteils genau eine Farbe. Wer ein Teil in Natur, Weiß und Schwarz beziehen kann, legt dafür drei Ausführungen an und pflegt dreimal dieselben Größen und Bezugsquellen. Außerdem sind Farben glatte Flächen: Ein Teil aus Birkensperrholz sieht in der Ansicht aus wie ein ausgefülltes Rechteck in Beige, nicht wie Holz.
+
+Bunte Dinge, etwa eine Laterne mit rotem Dach und weißem Körper, entstehen als Katalogobjekt aus mehreren Teilen, jedes in seiner Farbe (siehe FR-022). Ein einzelnes, bemaltes Teil mit mehreren Farbflächen gehört **nicht** zu dieser Spec.
 
 Diese Spec ändert beides, bleibt aber im Rahmen von Spec 001: **Farben** und **Ausführungen** gibt es schon, hier wird ihr Zusammenspiel breiter und die Darstellung der Farbe reicher.
 
@@ -51,6 +61,8 @@ Der Nutzer zieht ein Teil aus dem Katalog ins Werk. Hat die gewählte Ausführun
 4. **Given** ein Agent, der ein Teil platziert, **When** er keine Farbe nennt, **Then** bekommt das Teil die erste Farbe der Ausführung. **When** er eine Farbe nennt, die die Ausführung nicht hat, **Then** wird der Befehl abgewiesen, ändert nichts und nennt die gültigen Farben.
 5. **Given** ein platziertes Teil, **When** der Nutzer die Ausführung wechselt, **Then** kann er dabei die Farbe der neuen Ausführung wählen. Hat er keine gewählt, bleibt die Farbe erhalten, wenn die neue Ausführung sie hat, sonst wird die erste Farbe der neuen Ausführung genommen.
 6. **Given** ein platziertes Teil, **When** der Katalog später aus einer Ausführung die Farbe des Teils entfernt, **Then** behält das Teil seine Farbe (es ist eine Kopie, wie in Spec 001), und die Prüfung weist darauf hin, dass die Farbe nicht mehr angeboten wird.
+7. **Given** ein Katalogobjekt, dessen Teile je eine Ausführung und Farbe festhalten, **When** der Nutzer es ins Werk zieht, **Then** wird es ohne Rückfrage eingesetzt, und jedes Teil trägt die Farbe, die das Objekt für es festhält. Die Farbe eines eingesetzten Teils lässt sich danach wie bei jedem Teil umstellen.
+8. **Given** das Zusammenstellen eines Katalogobjekts, **When** der Nutzer (oder ein Agent) ein Teil hinzufügt, dessen Ausführung mehrere Farben hat, **Then** legt er Ausführung und Farbe fest. Eine Farbe, die die Ausführung nicht hat, wird abgewiesen und die gültigen werden genannt.
 
 ---
 
@@ -93,6 +105,7 @@ Der mitgelieferte Katalog (Materialien und Farben für einen neuen Vault) bringt
 
 - **Dieselbe Farbe doppelt in einer Ausführung**: Eine Farbe steht höchstens einmal in einer Ausführung. Ein zweites Hinzufügen ändert nichts und meldet es nicht als Fehler.
 - **Letzte Farbe entfernen**: Eine Ausführung darf auch keine Farbe haben (dann gilt die Farbe des Materials, wie bisher). Das Entfernen der letzten Farbe ist erlaubt und wird in der Zeile erklärt.
+- **Farbe aus einer Ausführung entfernen, die ein Katalogobjekt nutzt**: Der Befehl wird abgewiesen und nennt die Objekte, wie beim Löschen eines benutzten Materials. Der Nutzer stellt das Teil im Objekt erst auf eine andere Farbe um.
 - **Farbe löschen, die eine Ausführung nutzt**: Wie bisher wird das abgewiesen und nennt die Ausführungen, jetzt auch die, die sie in ihrer Liste führen.
 - **Textur ändern, die Teile in Projekten tragen**: Die Teile in Projekten sind Kopien (Fassung). Eine neue Textur an der Farbe erreicht sie, wie eine neue Farbe, über das bekannte "Katalog ist neuer" und die Aktualisierung des Teils. Es ändert sich nichts unbemerkt in einem Projekt, das jemand schon freigegeben hat.
 - **Farbe von Projektteilen, die ihre Fassung nicht mehr im Katalog finden**: Sie behalten Farbe und Textur, die in der Fassung stehen. Eine Textur, die diese Version der Erweiterung nicht kennt (etwa von einem Gerät mit neuerer Version), wird als glatte Farbe gezeigt, ohne Fehler, und der Name bleibt erhalten.
@@ -114,12 +127,16 @@ Der mitgelieferte Katalog (Materialien und Farben für einen neuen Vault) bringt
 - **FR-006**: Ein platziertes Teil MUSS auf eine andere Farbe seiner Ausführung umstellbar sein, als ein Schritt im Verlauf, ohne Position, Größe, Ebene oder Maße zu ändern. Beim Wechsel der Ausführung MUSS die Farbe wählbar sein, mit der Regel aus Story 2, Szenario 5, wenn keine gewählt ist.
 - **FR-007**: Eine Ausführung, die vor dieser Spec bestand, MUSS ohne Änderung ihres Aussehens und ohne Eingriff des Nutzers weiter gelten, und alle Projekte, die sie nutzen, MÜSSEN unverändert aussehen und sich öffnen lassen.
 - **FR-008**: Das Entfernen einer Farbe aus einer Ausführung MUSS Projekte unberührt lassen (Fassung). Die Prüfung MUSS ein Teil mit einer Farbe, die seine Ausführung nicht mehr anbietet, als Hinweis (nicht als Fehler) melden.
-- **FR-009**: Eine Farbe, die in einer Ausführung geführt wird, MUSS sich nicht löschen lassen. Der Befehl MUSS die Ausführungen nennen.
+- **FR-009**: Eine Farbe, die in einer Ausführung geführt wird, MUSS sich nicht löschen lassen. Der Befehl MUSS die Ausführungen nennen. Ebenso MUSS das Entfernen einer Farbe aus einer Ausführung abgewiesen werden, solange ein Katalogobjekt sie für eines seiner Teile festhält, und der Befehl MUSS die Objekte nennen.
+
+**Katalogobjekte**
+
+- **FR-022**: Ein Katalogobjekt MUSS je Teil neben der Ausführung auch die Farbe festhalten, festgelegt beim Zusammenstellen (von Hand und per Befehl). Das Einsetzen des Objekts MUSS ohne Rückfrage nach der Farbe geschehen und jedem Teil genau diese Farbe geben. Ein Objekt, das vor dieser Spec bestand, MUSS sich nach dem Update unverändert einsetzen lassen: Seine Teile behalten die eine Farbe ihrer Ausführung (oder die ihres Materials, wenn sie keine hat).
 
 **Texturen**
 
 - **FR-010**: Eine Farbe MUSS optional eine **Textur** tragen können. Die Farbe bleibt der Grundton. Die Textur ist ein Muster, das die Farbe nicht ersetzt.
-- **FR-011**: Die Texturen MÜSSEN aus einer festen, mitgelieferten Auswahl kommen. Sie MUSS mindestens enthalten: Holzmaserung hell, Holzmaserung dunkel, Furnier und Maserung quer. Eigene Bilder als Textur sind nicht Teil dieser Spec. Die Auswahl MUSS sich in einer späteren Version erweitern lassen, ohne dass vorhandene Projekte sich ändern.
+- **FR-011**: Die Texturen MÜSSEN aus einer festen, mitgelieferten Auswahl kommen. Sie MUSS mindestens enthalten: Holzmaserung hell, Holzmaserung dunkel, Furnier und Maserung quer. Jedes Muster MUSS eine feste Größe in Millimetern und eine feste Stärke haben, die der Nutzer an der Farbe nicht einstellt: Er wählt nur das Muster (die Varianten hell, dunkel und quer sind eigene Muster). Eigene Bilder als Textur sind nicht Teil dieser Spec. Die Auswahl MUSS sich in einer späteren Version erweitern lassen, ohne dass vorhandene Projekte sich ändern.
 - **FR-012**: Die Textur MUSS überall erscheinen, wo ein Teil mit seiner Farbe gezeigt wird: in der Ansicht des Editors, in den Kacheln des Katalogs, in den Vorschauen der Projekte auf der Startseite und in der Vorschau, die ein Agent von einem Projekt abruft.
 - **FR-013**: Die Textur MUSS die Durchsichtigkeit der Farbe respektieren. Sie MUSS eine feste Größe und Richtung in Millimetern in der Ebene des Entwurfs haben und sich beim Verschieben, Skalieren, Drehen und Spiegeln eines Teils nicht verändern (siehe Annahmen).
 - **FR-014**: Die Textur DARF weder die Kontur noch die Prüfungen, die Maße, die Stückliste oder den Export beeinflussen. Sie ist Darstellung. Die Stückliste MUSS die Textur dort nennen, wo sie die Farbe nennt.
@@ -139,6 +156,7 @@ Der mitgelieferte Katalog (Materialien und Farben für einen neuen Vault) bringt
 - **Farbe** (besteht aus Spec 001): Name, Farbwert, Durchsichtigkeit. Neu: eine optionale **Textur**.
 - **Textur**: ein mitgeliefertes Muster mit einem festen Namen (zum Beispiel "Holzmaserung hell"), das auf den Grundton einer Farbe gelegt wird. Gehört zu keinem einzelnen Teil und keinem Material, nur zu einer Farbe.
 - **Ausführung** (besteht aus Spec 001): Material, Größenangabe, Bezugsquellen. Neu: **null bis viele Farben** statt genau einer.
+- **Katalogobjekt** (besteht aus Spec 001): fasst mehrere Katalogteile mit ihrer Anordnung zusammen. Neu: Es hält je Teil neben der Ausführung auch **die Farbe** fest.
 - **Teil in einem Projekt** (besteht aus Spec 001): trägt weiter eine Kopie von Material, Farbe und Größe (Fassung). Die Kopie der Farbe enthält jetzt auch die Textur. Welche der Farben seiner Ausführung es trägt, ist eine Wahl des Nutzers oder Agenten.
 
 ## Success Criteria *(mandatory)*
@@ -159,7 +177,9 @@ Der mitgelieferte Katalog (Materialien und Farben für einen neuen Vault) bringt
 - Texturen sind mitgelieferte Muster, kein Bildupload. Sie sind Vektormuster ohne Bilddaten im Vault. (Entschieden mit dem Nutzer.) Eigene Bilder können eine spätere Spec ergänzen.
 - Die Textur hängt an der **Farbe**, nicht am Material und nicht am Teil. "Holzmaserung" ist also eine Eigenschaft der Farbe "Natur", und wer dasselbe Material ohne Maserung will, legt eine Farbe ohne Textur an.
 - Das Muster ist ein Bild, keine Fertigungsangabe: Die Maserrichtung eines echten Sperrholzes steht in dieser Spec nicht fest und beeinflusst keine Prüfung. Das Muster liegt fest in der Ebene des Entwurfs und dreht sich nicht mit dem Teil. Wer es quer braucht, wählt "Maserung quer". Eine spätere Spec kann die Maserrichtung als Fertigungsregel nachreichen.
+- Größe und Stärke eines Musters sind nicht einstellbar (entschieden in der Klärung). Wer eine gröbere oder feinere Maserung will, bekommt dafür in einer späteren Version ein weiteres Muster oder einstellbare Werte, ohne dass sich vorhandene Projekte ändern.
 - Die Auswahl der mitgelieferten Texturen ist klein (etwa vier bis acht) und wird in der Erweiterung mitgeliefert, nicht vom Nutzer erweitert.
 - Die erste Farbe einer Ausführung ist ihre Standardfarbe (für Kacheln, für Platzieren ohne Angabe durch einen Agenten, für die Vorschau im Katalog).
+- **Nicht Teil dieser Spec**: Ein einzelnes Teil trägt genau eine Farbe (mit optionaler Textur), keine Farbflächen oder Bemalung innerhalb seiner Kontur. Eine spätere Spec kann ein Aussehen mit mehreren Farben an Katalogteilen nachreichen (zum Beispiel aus einem farbigen SVG). Diese Spec verbaut das nicht: Sie behandelt Farbe und Textur einer Ausführung als deren Aussehen, das sich später erweitern lässt, ohne dass vorhandene Projekte sich ändern.
 - Die 3D-Ansicht (spätere Spec) übernimmt Farbe und Textur aus der Fassung. Diese Spec ändert sie nicht.
 - Der Katalog darf wachsen: Die mitgelieferten Farben und Materialien aus Spec 001 bleiben, nur die Holzfarben bekommen bei einem leeren Vault eine Textur.
