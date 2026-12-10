@@ -44,6 +44,7 @@
       <section>
         <div class="flex items-center">
           <h2 class="flex-1 px-2 pb-1 text-xs font-semibold text-muted-foreground">{{ $t("parts.parts") }}</h2>
+          <ShadcnButton variant="ghost" size="sm" data-testid="open-template" @click="templateOpen = true">{{ $t("templates.open") }}</ShadcnButton>
           <ShadcnButton variant="ghost" size="sm" :disabled="looseSelected.length < 2" data-testid="group-button" @click="actions.group(looseSelected)">{{ $t("objects.group") }}</ShadcnButton>
         </div>
         <p v-if="view.parts.length === 0" class="px-2 text-sm text-muted-foreground">{{ $t("parts.noParts") }}</p>
@@ -53,6 +54,7 @@
         </ul>
       </section>
     </div>
+    <TemplateDialog :open="templateOpen" :project-id="projectId" @close="templateOpen = false" />
   </ShadcnScrollArea>
 </template>
 
@@ -67,6 +69,7 @@ const { t } = useI18n();
 const actions = usePartActions(toRef(props, "projectId"));
 const dropLayer = ref<string | null>(null);
 
+const templateOpen = ref(false);
 const view = computed(() => (studio.doc.projects[props.projectId] ? readProject(studio.doc, props.projectId) : emptyView));
 const emptyView = { layers: [], parts: [], objects: [], totalDepth: 0 } as unknown as ReturnType<typeof readProject>;
 

@@ -209,7 +209,8 @@
     "newVariant": "Create variant in the catalog …",
     "newVariantTitle": "New variant in the catalog",
     "newVariantHint": "“{name}” gets one more variant in the catalog, and this part switches to it. Size, placement and thickness stay.",
-    "newVariantCreate": "Create and switch"
+    "newVariantCreate": "Create and switch",
+    "range": "Enter a number from {min} to {max}."
   },
   "history": {
     "title": "History",
@@ -310,5 +311,22 @@
     "height": "Build space height (mm)",
     "noBounds": "This project has no build space yet.",
     "addBounds": "Add build space ({w} × {h} mm)"
+  },
+  "templates": {
+    "open": "Template",
+    "title": "Add a template",
+    "template": "Template",
+    "layers": "Layers",
+    "noLayers": "The project has no layer yet. Create one first.",
+    "layersHint": "Each chosen layer gets one part, from back to front.",
+    "create": "Add",
+    "range": "{min} to {max}",
+    "panel": "Template {name}",
+    "linked": "{n} parts follow this template.",
+    "detachPart": "Detach this part",
+    "detach": "Detach all parts",
+    "remove": "Remove template",
+    "removeTitle": "Remove the template with its parts?",
+    "removeText": "The {n} parts of this template are deleted from the project. The catalog parts stay. Undo brings them back."
   }
 }

@@ -209,7 +209,8 @@
     "newVariant": "Ausführung im Katalog anlegen …",
     "newVariantTitle": "Neue Ausführung im Katalog",
     "newVariantHint": "„{name}“ bekommt eine weitere Ausführung im Katalog, und dieses Teil wechselt zu ihr. Größe, Platzierung und Dicke bleiben.",
-    "newVariantCreate": "Anlegen und wechseln"
+    "newVariantCreate": "Anlegen und wechseln",
+    "range": "Eine Zahl von {min} bis {max} eingeben."
   },
   "history": {
     "title": "Verlauf",
@@ -310,5 +311,22 @@
     "height": "Bauraum Höhe (mm)",
     "noBounds": "Dieses Projekt hat noch keinen Bauraum.",
     "addBounds": "Bauraum anlegen ({w} × {h} mm)"
+  },
+  "templates": {
+    "open": "Vorlage",
+    "title": "Vorlage einsetzen",
+    "template": "Vorlage",
+    "layers": "Ebenen",
+    "noLayers": "Das Projekt hat noch keine Ebene. Lege zuerst eine an.",
+    "layersHint": "Auf jede gewählte Ebene kommt ein Teil, von hinten nach vorn.",
+    "create": "Einsetzen",
+    "range": "{min} bis {max}",
+    "panel": "Vorlage {name}",
+    "linked": "{n} Teile folgen dieser Vorlage.",
+    "detachPart": "Dieses Teil lösen",
+    "detach": "Alle Teile lösen",
+    "remove": "Vorlage entfernen",
+    "removeTitle": "Vorlage mit ihren Teilen entfernen?",
+    "removeText": "Die {n} Teile dieser Vorlage werden aus dem Projekt gelöscht. Die Katalogteile bleiben. Rückgängig machen geht."
   }
 }
