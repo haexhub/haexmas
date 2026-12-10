@@ -12,9 +12,16 @@ const MIN_AREA = 0.02;
 /** Sharp corners come back in full when the contour grows again; 10 keeps tips down to about 11 degrees. */
 const MITER = 10;
 
-/** What a ball of radius `r` cannot reach when it rolls inside the contour: the contour minus its opening. */
+/**
+ * Pieces thinner than twice this (mm) are not a web but the rounding of the geometry library (it works in micrometres and
+ * the polygon of a curve or a star tip never comes back exactly); a long edge would otherwise leave a hair of area.
+ */
+const SLIVER = 0.01;
+
+/** What a ball of radius `r` cannot reach when it rolls inside the contour: the contour minus its opening, without hairs. */
 function lost(contour: Kontur, r: number): Kontur {
-  return difference(contour, offset(offset(contour, -r, "miter", MITER), r, "miter", MITER));
+  const gone = difference(contour, offset(offset(contour, -r, "miter", MITER), r, "miter", MITER));
+  return offset(offset(gone, -SLIVER, "miter", MITER), SLIVER, "miter", MITER);
 }
 
 /** The outer rings of a contour as pieces of their own, with the area they enclose. */

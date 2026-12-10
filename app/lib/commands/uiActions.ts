@@ -53,6 +53,7 @@ export const UI_ACTIONS: UiAction[] = [
   { action: "Create a variant in the catalog from the property panel and switch the part to it", command: "variant.create", files: ["app/components/studio/NewVariantDialog.vue"] },
   { action: "Replace a part with another catalog part", command: "part.replace", files: ["app/composables/usePartActions.ts"] },
   { action: "Create a project", command: "project.create", files: ["app/pages/index.vue"] },
+  { action: "Create an example project from the project list", command: "project.create_example", files: ["app/pages/index.vue"] },
   { action: "Delete a project from the project list (after a question)", command: "project.delete", files: ["app/pages/index.vue"] },
   { action: "Change grid and step sizes of a project", command: "project.set_settings", files: ["app/components/studio/StudioToolbar.vue"] },
 ];

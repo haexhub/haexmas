@@ -1,6 +1,7 @@
 import type { CommandDef } from "../registry";
 import { CommandRegistry } from "../registry";
 import { catalogCommands } from "./catalog";
+import { exampleCommands } from "./example";
 import { catalogObjectCommands } from "./catalogObject";
 import { colorCommands } from "./color";
 import { historyCommands } from "./history";
@@ -31,6 +32,7 @@ export const allCommands: CommandDef[] = [
   ...sourceCommands,
   ...tagCommands,
   ...templateCommands,
+  ...exampleCommands(() => allCommands),
   ...historyCommands,
   ...readCommands(() => allCommands),
 ];
