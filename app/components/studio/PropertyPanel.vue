@@ -53,6 +53,7 @@
         <section class="flex flex-col gap-2">
           <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("property.build") }}</h3>
           <UiSelect :model-value="part.variantId" :options="variantOptions" :label="$t('property.variant')" :disabled="variantOptions.length === 0" @update:model-value="(v) => v && v !== part!.variantId && update({ variant: v })" />
+          <UiSelect :model-value="part.fassung.color.id" :options="colorOptions" :label="$t('property.color')" :disabled="colorOptions.length === 0" data-testid="part-color" @update:model-value="(c) => c && c !== part!.fassung.color.id && update({ color: c })" />
           <ShadcnButton variant="ghost" size="sm" class="self-start" data-testid="new-variant" @click="newVariantOpen = true">{{ $t("property.newVariant") }}</ShadcnButton>
           <UiSelect :model-value="part.layerId ?? ''" :options="layerOptions" :label="$t('property.layer')" @update:model-value="(v) => v && v !== part!.layerId && update({ layer: v })" />
           <div class="grid grid-cols-2 gap-2">
@@ -80,6 +81,8 @@
 </template>
 
 <script setup lang="ts">
+import { variantColors } from "~/lib/catalog/variantColors";
+import { variantLabel } from "~/lib/catalog/variantLabel";
 import { contourBounds } from "~/lib/geometry/contour";
 
 const props = defineProps<{ projectId: string }>();
@@ -129,7 +132,12 @@ const variantOptions = computed(() => {
   return Object.values(studio.doc.catalogVariants)
     .filter((v) => v.itemId === p.catalogItemId)
     .sort((a, b) => a.position - b.position)
-    .map((v) => ({ value: v.id, label: [studio.doc.materials[v.materialId ?? ""]?.name, v.colorId ? studio.doc.colors[v.colorId]?.name : null].filter(Boolean).join(" · ") || v.id }));
+    .map((v) => ({ value: v.id, label: variantLabel(studio.doc, v, (n) => t("variants.colorsCount", { n })) }));
+});
+/** The colors the variant of the part can be had in; empty when the variant is gone from the catalog. */
+const colorOptions = computed(() => {
+  const v = part.value ? studio.doc.catalogVariants[part.value.variantId] : undefined;
+  return v && v.itemId === part.value?.catalogItemId ? variantColors(studio.doc, v).map((c) => ({ value: c.id, label: c.name })) : [];
 });
 const layerOptions = computed(() =>
   Object.values(studio.doc.layers)

@@ -4,6 +4,7 @@ import { placeContour } from "~/lib/geometry/placement";
 import type { Doc } from "~/lib/document/types";
 import { invalid } from "~/lib/commands/errors";
 import { checkOutsideBounds } from "./bounds";
+import { checkColorNotOffered } from "./colorOffered";
 import { checkInvalidContour } from "./invalidContour";
 import { checkLooseIsland } from "./looseIsland";
 import { checkMissingVariantOrLayer } from "./missing";
@@ -17,6 +18,7 @@ const CHECKS: Record<CheckKind, Check> = {
   outside_bounds: checkOutsideBounds,
   sheet_format: checkSheetFormat,
   size_not_offered: checkSizeNotOffered,
+  color_not_offered: checkColorNotOffered,
   loose_island: checkLooseIsland,
   thin_web: checkThinWeb,
   invalid_contour: checkInvalidContour,

@@ -1,6 +1,7 @@
 import { makeFassung } from "~/lib/catalog/fassung";
 import { makeGroupPreview } from "~/lib/catalog/preview";
 import { addTags, cleanTags, tagsOf } from "~/lib/catalog/tags";
+import { variantColors } from "~/lib/catalog/variantColors";
 import { derivePose } from "~/lib/document/pose";
 import { removeRow } from "~/lib/document/rows";
 import { frameOf, objectParts } from "~/lib/document/objects";
@@ -11,7 +12,7 @@ import { mapPartPlacement, type GroupFrame } from "~/lib/geometry/groupFrame";
 import { invalid } from "../errors";
 import type { Actor, CommandContext, CommandDef } from "../registry";
 import type { Schema } from "../schema";
-import { findItem, positive, text, checkedThickness } from "./args";
+import { colorArg, findItem, positive, text, checkedThickness } from "./args";
 import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
 /** The frame that stands for "the object at rest": anchor on the origin, not turned, not scaled, not mirrored. */
@@ -20,6 +21,7 @@ const REST: GroupFrame = { x: 0, y: 0, rotation: 0, scale: 1, mirror: false };
 export interface MemberSpec {
   item: string;
   variant?: string;
+  color?: string;
   dx: number;
   dy: number;
   rotation?: number;
@@ -40,6 +42,7 @@ const memberSchema: Schema = {
   properties: {
     item: { type: "string", description: "Id of the catalog part." },
     variant: { type: "string", description: "Id of its variant. Optional when the part has only one." },
+    color: { ...colorArg, description: "Id of the color of this part, one of those its variant can be had in. Default: the first one. Placing the object gives the part this color without asking." },
     dx: { type: "number", description: "Position of the part's anchor point (middle of the bottom edge) to the right of the object's anchor point, in mm." },
     dy: { type: "number", description: "Position of the part's anchor point above the object's anchor point, in mm." },
     rotation: { type: "number", description: "Rotation in degrees, counter-clockwise." },
@@ -80,6 +83,9 @@ function rowsOf(doc: Doc, members: readonly MemberSpec[]): MemberRow[] {
     if (item.itemKind !== "part") throw invalid(`"${item.name}" is a catalog object. Objects do not contain objects.`, `${path}.item`);
     const variant = chooseVariant(doc, item, m.variant, path);
     if (!Number.isFinite(m.dx) || !Number.isFinite(m.dy)) throw invalid("dx and dy must be numbers.", `${path}.dx`);
+    if (m.color !== undefined && !variantColors(doc, variant).some((c) => c.id === m.color)) {
+      throw invalid(`"${item.name}" cannot be had in the color "${m.color}" in this variant.`, `${path}.color`, variantColors(doc, variant).map((c) => c.id));
+    }
     if (m.scale !== undefined && (m.scaleX !== undefined || m.scaleY !== undefined)) throw invalid("Use either scale or scaleX and scaleY.", `${path}.scale`);
     const scaleX = m.scaleX !== undefined ? positive(m.scaleX, `members[${index}].scaleX`) : positive(m.scale ?? 1, `members[${index}].scale`);
     const scaleY = m.scaleY !== undefined ? positive(m.scaleY, `members[${index}].scaleY`) : positive(m.scale ?? 1, `members[${index}].scale`);
@@ -97,7 +103,7 @@ function rowsOf(doc: Doc, members: readonly MemberSpec[]): MemberRow[] {
       layerOffset: m.layerOffset ?? 0,
       depthOffset: m.depthOffset ?? 0,
       ownThickness: m.ownThickness ?? null,
-      colorId: null,
+      colorId: m.color ?? null,
     };
   });
 }
@@ -156,6 +162,7 @@ export function promoteObject(draft: Doc, objectId: string, name: string | undef
     const home = placePoint(anchorPoint(bounds, { anchorX: 0.5, anchorY: 0 }), anchorPoint(bounds, part), part);
     const rest = mapPartPlacement(frame, REST, { ...part, x: home[0], y: home[1] });
     const layer = draft.layers[part.layerId ?? ""];
+    const offered = variantColors(draft, draft.catalogVariants[part.variantId]!).some((c) => c.id === part.fassung.color.id);
     return {
       itemId: item.id,
       variantId: part.variantId,
@@ -168,7 +175,7 @@ export function promoteObject(draft: Doc, objectId: string, name: string | undef
       layerOffset: layer ? layer.position - base : 0,
       depthOffset: part.depthOffset,
       ownThickness: part.ownThickness,
-      colorId: null,
+      colorId: offered ? part.fassung.color.id : null,
     };
   });
   const id = ctx.newId();
@@ -368,6 +375,9 @@ export const catalogObjectCommands: CommandDef[] = [
         if (!partItem || !variant || variant.itemId !== partItem.id) {
           throw invalid(`A member of "${item.name}" refers to a catalog part or variant that no longer exists. Update the object first.`, "args.item");
         }
+        if (member.colorId !== null && !variantColors(draft, variant).some((c) => c.id === member.colorId)) {
+          throw invalid(`A member of "${item.name}" is in a color its variant cannot be had in any more. Update the object first.`, "args.item");
+        }
         const target_layer = layers[needed[index]!]!;
         const placed = mapPartPlacement(REST, target, { x: member.dx, y: member.dy, rotation: member.rotation, scaleX: member.scaleX, scaleY: member.scaleY, mirror: member.mirror });
         const id = ctx.newId();
@@ -379,7 +389,7 @@ export const catalogObjectCommands: CommandDef[] = [
           catalogItemId: partItem.id,
           variantId: variant.id,
           catalogRevision: partItem.revision,
-          fassung: makeFassung(draft, partItem, variant),
+          fassung: makeFassung(draft, partItem, variant, member.colorId ?? undefined),
           name: partItem.name,
           tags: tagsOf(draft, partItem.id),
           ownThickness: member.ownThickness,

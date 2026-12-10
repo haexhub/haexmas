@@ -6,6 +6,7 @@ export const CHECK_KINDS = [
   "outside_bounds",
   "sheet_format",
   "size_not_offered",
+  "color_not_offered",
   "loose_island",
   "thin_web",
   "invalid_contour",

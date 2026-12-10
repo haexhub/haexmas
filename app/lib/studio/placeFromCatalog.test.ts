@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { catalogItem, layer, project, variant } from "~~/tests/helpers/builders";
+import { catalogItem, color, layer, material, project, variant } from "~~/tests/helpers/builders";
+import { setVariantColors } from "~/lib/catalog/variantColors";
 import { emptyDoc, type Doc } from "~/lib/document/types";
 import { planPlace } from "./placeFromCatalog";
 
@@ -37,7 +38,7 @@ describe("planPlace", () => {
     const d = doc();
     d.catalogVariants.v2 = variant({ id: "v2", position: 1, colorId: "c2" });
     const plan = planPlace(d, base);
-    expect(plan.kind === "choose" && plan.variants.map((v) => v.id)).toEqual(["v1", "v2"]);
+    expect(plan.kind === "choose" && plan.choices.map((c) => c.variant.id)).toEqual(["v1", "v2"]);
     const placed = planPlace(d, { ...base, variantId: "v2" });
     expect(placed.kind === "place" && (placed.command.args as { variant: string }).variant).toBe("v2");
   });
@@ -54,6 +55,45 @@ describe("planPlace", () => {
     const noLayer = doc();
     noLayer.layers = {};
     expect(planPlace(noLayer, base)).toEqual({ kind: "refused", reason: "no_layer" });
+  });
+});
+
+describe("planPlace with colors (FR-004)", () => {
+  const colored = (): Doc => {
+    const d = doc();
+    d.colors.natur = color({ id: "natur", name: "Natur" });
+    d.colors.gruen = color({ id: "gruen", name: "Grün" });
+    d.materials.m1 = material();
+    setVariantColors(d, "v1", ["natur", "gruen"]);
+    return d;
+  };
+  const ids = (plan: ReturnType<typeof planPlace>) => (plan.kind === "choose" ? plan.choices.map((c) => `${c.variant.id}:${c.color?.id}`) : []);
+
+  it("asks which color when the only variant has several, and places once one is named", () => {
+    const d = colored();
+    expect(ids(planPlace(d, base))).toEqual(["v1:natur", "v1:gruen"]);
+    const placed = planPlace(d, { ...base, variantId: "v1", colorId: "gruen" });
+    expect(placed.kind === "place" && placed.command.args).toMatchObject({ variant: "v1", color: "gruen" });
+  });
+
+  it("asks only for the colors of the variant that was named", () => {
+    const d = colored();
+    d.catalogVariants.v2 = variant({ id: "v2", position: 1 });
+    setVariantColors(d, "v2", ["natur"]);
+    expect(ids(planPlace(d, base))).toEqual(["v1:natur", "v1:gruen", "v2:natur"]);
+    expect(ids(planPlace(d, { ...base, variantId: "v1" }))).toEqual(["v1:natur", "v1:gruen"]);
+    const only = planPlace(d, { ...base, variantId: "v2" });
+    expect(only.kind === "place" && only.command.args).toMatchObject({ variant: "v2", color: "natur" });
+  });
+
+  it("places without a question when the part has one variant in one color, and says that color", () => {
+    const d = colored();
+    setVariantColors(d, "v1", ["gruen"]);
+    expect(planPlace(d, base)).toMatchObject({ kind: "place", command: { args: { variant: "v1", color: "gruen" } } });
+  });
+
+  it("asks again for a color the variant does not offer", () => {
+    expect(planPlace(colored(), { ...base, variantId: "v1", colorId: "rot" }).kind).toBe("choose");
   });
 });
 

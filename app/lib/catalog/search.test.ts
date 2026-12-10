@@ -117,7 +117,7 @@ describe("searchCatalog", () => {
       id: "m1", objectId: "laterne", itemId: "tanne", variantId: "v1", dx: 5, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 1, depthOffset: 0, ownThickness: null, colorId: null,
     };
     const [laterne] = searchCatalog(d, { ids: ["laterne"] }).items;
-    expect(laterne!.members).toEqual([expect.objectContaining({ itemId: "tanne", dx: 5, layerOffset: 1 })]);
+    expect(laterne!.members).toEqual([expect.objectContaining({ itemId: "tanne", dx: 5, layerOffset: 1, color: null })]);
   });
 
   it("pages with limit and offset and reports the total", () => {

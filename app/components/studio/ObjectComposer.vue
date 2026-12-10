@@ -18,7 +18,8 @@
             <div v-for="(m, index) in members" :key="m.key" class="flex flex-col gap-2 rounded-lg border bg-card p-3" :data-member="index">
               <div class="flex items-start gap-2">
                 <UiSelect :model-value="m.item" :options="itemOptions" :label="$t('composer.part')" class="flex-1" @update:model-value="(v) => v && pick(m, v)" />
-                <UiSelect v-if="variantsOf(m.item).length > 1" v-model="m.variant" :options="variantsOf(m.item)" :label="$t('property.variant')" class="flex-1" />
+                <UiSelect v-if="variantsOf(m.item).length > 1" :model-value="m.variant" :options="variantsOf(m.item)" :label="$t('property.variant')" class="flex-1" @update:model-value="(v) => v && setVariant(m, v)" />
+                <UiSelect v-if="colorsOf(m.variant).length > 1" v-model="m.color" :options="colorsOf(m.variant)" :label="$t('composer.color')" class="flex-1" />
                 <UiButtonDelete :label="$t('composer.remove')" class="mt-5" @click="members.splice(index, 1)" />
               </div>
               <div class="grid grid-cols-3 gap-2">
@@ -40,14 +41,20 @@
 </template>
 
 <script setup lang="ts">
+import { variantColors } from "~/lib/catalog/variantColors";
+import { variantLabel } from "~/lib/catalog/variantLabel";
+
 const props = defineProps<{ open: boolean; start?: string | null }>();
 const emit = defineEmits<{ close: []; created: [id: string] }>();
 const studio = useStudioStore();
+const { t } = useI18n();
 
 interface Member {
   key: number;
   item: string;
   variant: string;
+  /** Id of the color of the variant; the first one until another is chosen. */
+  color: string;
   dx: number;
   dy: number;
   layerOffset: number;
@@ -63,7 +70,12 @@ const variantsOf = (itemId: string) =>
   Object.values(studio.doc.catalogVariants)
     .filter((v) => v.itemId === itemId)
     .sort((a, b) => a.position - b.position)
-    .map((v) => ({ value: v.id, label: [studio.doc.materials[v.materialId ?? ""]?.name, v.colorId ? studio.doc.colors[v.colorId]?.name : null].filter(Boolean).join(" · ") || v.id }));
+    .map((v) => ({ value: v.id, label: variantLabel(studio.doc, v, (n) => t("variants.colorsCount", { n })) }));
+
+const colorsOf = (variantId: string) => {
+  const v = studio.doc.catalogVariants[variantId];
+  return v ? variantColors(studio.doc, v).map((c) => ({ value: c.id, label: c.name })) : [];
+};
 
 /** Only parts that have a variant can be a member; objects do not contain objects. */
 const itemOptions = computed(() =>
@@ -74,13 +86,19 @@ const itemOptions = computed(() =>
 );
 
 function member(item: string): Member {
-  return { key: counter++, item, variant: variantsOf(item)[0]?.value ?? "", dx: 0, dy: 0, layerOffset: 0 };
+  const variant = variantsOf(item)[0]?.value ?? "";
+  return { key: counter++, item, variant, color: colorsOf(variant)[0]?.value ?? "", dx: 0, dy: 0, layerOffset: 0 };
 }
 
 const addMember = () => members.value.push(member(itemOptions.value[0]?.value ?? ""));
 function pick(m: Member, item: string): void {
   m.item = item;
-  m.variant = variantsOf(item)[0]?.value ?? "";
+  setVariant(m, variantsOf(item)[0]?.value ?? "");
+}
+/** A new variant starts in its first color: the one before may not be offered there. */
+function setVariant(m: Member, variant: string): void {
+  m.variant = variant;
+  m.color = colorsOf(variant)[0]?.value ?? "";
 }
 
 const ready = computed(() => name.value.trim() !== "" && members.value.length >= 2 && members.value.every((m) => m.item !== "" && m.variant !== ""));
@@ -107,7 +125,7 @@ async function create(): Promise<void> {
         args: {
           name: name.value.trim(),
           ...(tags.value.length > 0 ? { tags: tags.value } : {}),
-          members: members.value.map((m) => ({ item: m.item, variant: m.variant, dx: m.dx, dy: m.dy, layerOffset: m.layerOffset })),
+          members: members.value.map((m) => ({ item: m.item, variant: m.variant, ...(m.color ? { color: m.color } : {}), dx: m.dx, dy: m.dy, layerOffset: m.layerOffset })),
         },
       },
     ]);

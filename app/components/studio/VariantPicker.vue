@@ -6,10 +6,10 @@
         <ShadcnDialogDescription>{{ $t("catalog.chooseVariantText", { name: itemName }) }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
       <ul class="flex flex-col gap-1">
-        <li v-for="v in placing.pending.value.variants" :key="v.id">
-          <ShadcnButton variant="outline" class="w-full justify-start gap-2" :data-variant="v.id" @click="placing.choose(v.id)">
-            <ColorDot :value="colorRow(v)?.value" />
-            <span class="truncate">{{ label(v) }}</span>
+        <li v-for="c in placing.pending.value.choices" :key="`${c.variant.id}:${c.color?.id ?? ''}`">
+          <ShadcnButton variant="outline" class="w-full justify-start gap-2" :data-variant="c.variant.id" :data-color="c.color?.id" @click="placing.choose(c.variant.id, c.color?.id ?? null)">
+            <ColorDot :value="c.color?.value" />
+            <span class="truncate">{{ label(c) }}</span>
           </ShadcnButton>
         </li>
       </ul>
@@ -18,13 +18,11 @@
 </template>
 
 <script setup lang="ts">
-import type { CatalogVariant } from "~/lib/document/types";
+import type { PlaceChoice } from "~/lib/studio/placeFromCatalog";
 
 const studio = useStudioStore();
 const placing = usePlaceFromCatalog();
 
 const itemName = computed(() => studio.doc.catalogItems[placing.pending.value?.request.itemId ?? ""]?.name ?? "");
-const materialOf = (v: CatalogVariant) => studio.doc.materials[v.materialId ?? ""];
-const colorRow = (v: CatalogVariant) => studio.doc.colors[v.colorId ?? materialOf(v)?.colorId ?? ""];
-const label = (v: CatalogVariant): string => [materialOf(v)?.name, colorRow(v)?.name].filter(Boolean).join(" · ");
+const label = (c: PlaceChoice): string => [studio.doc.materials[c.variant.materialId ?? ""]?.name, c.color?.name].filter(Boolean).join(" · ");
 </script>

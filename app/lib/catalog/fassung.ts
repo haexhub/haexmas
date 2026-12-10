@@ -53,6 +53,10 @@ export function makeFassung(doc: Doc, item: CatalogItem, variant: CatalogVariant
   };
 }
 
+/** The color a part keeps when its variant changes or is refreshed: its own if the variant still offers it, else none (the first one is taken). */
+export const keptColor = (doc: Doc, variant: CatalogVariant, colorId: string): string | undefined =>
+  variantColors(doc, variant).some((c) => c.id === colorId) ? colorId : undefined;
+
 /** How a part relates to its catalog entry. */
 export type CatalogState = "current" | "newer" | "deleted";
 

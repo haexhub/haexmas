@@ -1,5 +1,5 @@
 import { sheetFit } from "~/lib/checks/sheetFormat";
-import { makeFassung } from "~/lib/catalog/fassung";
+import { keptColor, makeFassung } from "~/lib/catalog/fassung";
 import { makePreview } from "~/lib/catalog/preview";
 import { addTags, cleanTags, tagsOf } from "~/lib/catalog/tags";
 import { setVariantColors } from "~/lib/catalog/variantColors";
@@ -10,7 +10,7 @@ import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
 import type { Schema } from "../schema";
 import { promoteObject } from "./catalogObject";
-import { findItem, findLayer, findProject, positive } from "./args";
+import { colorArg, findItem, findLayer, findProject, positive } from "./args";
 import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
 const sizeArg: Schema = {
@@ -74,6 +74,7 @@ export const partCommands: CommandDef[] = [
         project: { type: "string", description: "Id of the project." },
         item: { type: "string", description: "Id of the catalog part." },
         variant: { type: "string", description: "Id of the variant. Optional when the part has only one." },
+        color: colorArg,
         layer: { type: "string", description: "Id of the layer." },
         place: placeSchema,
         scale: { type: "number", description: "Uniform scale factor, greater than 0 (default 1)." },
@@ -88,6 +89,7 @@ export const partCommands: CommandDef[] = [
         project: string;
         item: string;
         variant?: string;
+        color?: string;
         layer: string;
         place: PlaceSpec;
         scale?: number;
@@ -102,7 +104,7 @@ export const partCommands: CommandDef[] = [
       const variant = chooseVariant(draft, item, args.variant);
       const layer = findLayer(draft, args.layer, "layer");
       if (layer.projectId !== project.id) throw invalid(`Layer "${layer.id}" belongs to another project.`, "args.layer");
-      const fassung = makeFassung(draft, item, variant);
+      const fassung = makeFassung(draft, item, variant, args.color);
       const scale = scaleOf(item, fassung, args);
       const rotation = args.rotation ?? 0;
       const { x, y } = resolvePlace(draft, args.place, {
@@ -168,7 +170,7 @@ export const partCommands: CommandDef[] = [
         const left = Object.values(draft.catalogVariants).filter((v) => v.itemId === item.id).map((v) => v.id);
         throw invalid(`The variant of "${part.name}" was deleted. Change it with part.update first.`, "args.id", left);
       }
-      part.fassung = makeFassung(draft, item, variant);
+      part.fassung = makeFassung(draft, item, variant, keptColor(draft, variant, part.fassung.color.id));
       part.catalogRevision = item.revision;
       return { ids: [part.id], summary: `"${part.name}" refreshed to revision ${item.revision}` };
     },
@@ -188,14 +190,15 @@ export const partCommands: CommandDef[] = [
         id: { type: "string", description: "Id of the part." },
         item: { type: "string", description: "Id of the catalog part that takes its place." },
         variant: { type: "string", description: "Id of its variant. Optional when it has only one." },
+        color: { type: "string", description: "Id of the color, one of those the variant is offered in. Default: the color the part has if the variant offers it, else the first one." },
       },
     },
-    run(draft, args: { id: string; item: string; variant?: string }) {
+    run(draft, args: { id: string; item: string; variant?: string; color?: string }) {
       const part = draft.parts[args.id];
       if (!part) throw invalid(`There is no part "${args.id}".`, "args.id");
       const item = findItem(draft, args.item);
       const variant = chooseVariant(draft, item, args.variant);
-      part.fassung = makeFassung(draft, item, variant);
+      part.fassung = makeFassung(draft, item, variant, args.color ?? keptColor(draft, variant, part.fassung.color.id));
       part.catalogItemId = item.id;
       part.variantId = variant.id;
       part.catalogRevision = item.revision;

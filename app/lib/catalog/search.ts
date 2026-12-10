@@ -60,7 +60,7 @@ export interface ItemView {
   origin: { kind: Herkunft["kind"]; source?: string; author?: string; license?: string; agent?: string; brief?: string };
   revision: number;
   contour?: Kontur | null;
-  members?: { itemId: string; variantId: string; dx: number; dy: number; rotation: number; scaleX: number; scaleY: number; mirror: boolean; layerOffset: number; depthOffset: number }[];
+  members?: { itemId: string; variantId: string; dx: number; dy: number; rotation: number; scaleX: number; scaleY: number; mirror: boolean; layerOffset: number; depthOffset: number; color: string | null }[];
 }
 
 export interface SearchResult {
@@ -157,8 +157,8 @@ function itemView(doc: Doc, item: CatalogItem, index: Index, full: boolean): Ite
     if (item.itemKind === "object") {
       view.members = Object.values(doc.catalogObjectMembers)
         .filter((m) => m.objectId === item.id)
-        .map(({ itemId, variantId, dx, dy, rotation, scaleX, scaleY, mirror, layerOffset, depthOffset }) => ({
-          itemId, variantId, dx, dy, rotation, scaleX, scaleY, mirror, layerOffset, depthOffset,
+        .map(({ itemId, variantId, dx, dy, rotation, scaleX, scaleY, mirror, layerOffset, depthOffset, colorId }) => ({
+          itemId, variantId, dx, dy, rotation, scaleX, scaleY, mirror, layerOffset, depthOffset, color: colorId,
         }));
     }
   }

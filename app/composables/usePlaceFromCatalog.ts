@@ -1,9 +1,8 @@
 import { toast } from "vue-sonner";
-import type { CatalogVariant } from "~/lib/document/types";
-import { planPlace, type PlaceRequest } from "~/lib/studio/placeFromCatalog";
+import { planPlace, type PlaceChoice, type PlaceRequest } from "~/lib/studio/placeFromCatalog";
 
-/** A part waiting for the user to say which variant. Shared, so the page and the panel see the same question. */
-const pending = ref<{ request: PlaceRequest; variants: CatalogVariant[] } | null>(null);
+/** A part waiting for the user to say which variant and color. Shared, so the page and the panel see the same question. */
+const pending = ref<{ request: PlaceRequest; choices: PlaceChoice[] } | null>(null);
 
 /**
  * Putting a catalog part into the work (FR-047): drops from the panel, the plus button, and the
@@ -17,7 +16,7 @@ export function usePlaceFromCatalog() {
     const plan = planPlace(studio.doc, request);
     const name = studio.doc.catalogItems[request.itemId]?.name ?? "";
     if (plan.kind === "choose") {
-      pending.value = { request, variants: plan.variants };
+      pending.value = { request, choices: plan.choices };
       return;
     }
     if (plan.kind === "refused") {
@@ -38,7 +37,8 @@ export function usePlaceFromCatalog() {
 
   const place = (projectId: string, itemId: string, at?: { x: number; y: number }) =>
     run({ projectId, itemId, ...(at ?? centerOf(projectId)), layerId: studio.activeLayer });
-  const choose = (variantId: string) => (pending.value ? run({ ...pending.value.request, variantId }) : Promise.resolve());
+  const choose = (variantId: string, colorId: string | null) =>
+    pending.value ? run({ ...pending.value.request, variantId, ...(colorId ? { colorId } : {}) }) : Promise.resolve();
   const cancel = () => (pending.value = null);
 
   return { pending, place, choose, cancel };
