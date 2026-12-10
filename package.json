@@ -9,6 +9,8 @@
     "dev": "nuxt dev",
     "postinstall": "nuxt prepare",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "commitlint": "commitlint",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "check:design": "node node_modules/@haex-space/ui/scripts/check-design.js",
@@ -51,7 +53,10 @@
     "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/sql.js": "^1.16.1",
+    "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "happy-dom": "^21.0.4",
