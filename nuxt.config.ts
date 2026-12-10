@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { installMemoryStorage } from "./app/lib/sandbox/memoryStorage";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
@@ -28,6 +29,16 @@ export default defineNuxtConfig({
   css: ["~/assets/css/tailwind.css"],
 
   ssr: false,
+
+  app: {
+    head: {
+      script: [
+        // Runs before any module: the vault's frame has an opaque origin and reading localStorage
+        // throws there (see app/lib/sandbox/memoryStorage.ts).
+        { innerHTML: `(${installMemoryStorage.toString()})(window)`, tagPriority: "critical" },
+      ],
+    },
+  },
 
   imports: {
     dirs: ["composables/**", "stores/**"],
