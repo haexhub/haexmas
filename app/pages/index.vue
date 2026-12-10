@@ -5,9 +5,7 @@
       <ShadcnButton variant="outline" @click="navigateTo('/catalog')">{{ $t("projects.catalog") }}</ShadcnButton>
     </div>
 
-    <ShadcnAlert v-if="studio.phase === 'failed'" variant="warning">
-      <ShadcnAlertDescription>{{ $t("app.failed", { reason: studio.failure ?? "" }) }}</ShadcnAlertDescription>
-    </ShadcnAlert>
+    <ShadcnAlert v-if="studio.phase === 'failed'" variant="warning">{{ $t("app.failed", { reason: studio.failure ?? "" }) }}</ShadcnAlert>
 
     <form class="flex items-end gap-2" @submit.prevent="create">
       <UiInput v-model="name" :label="$t('projects.name')" class="flex-1" />
