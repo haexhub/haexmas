@@ -15,7 +15,12 @@
     "parts": "{n} parts",
     "layers": "{n} layers",
     "untitled": "New project",
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "materials": "{n} materials",
+    "changed": "changed {date}",
+    "delete": "Delete project",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "The layers, parts and history of the project are lost. The deletion can still be undone in the catalog, but the history stays gone."
   },
   "editor": {
     "back": "Back to projects",

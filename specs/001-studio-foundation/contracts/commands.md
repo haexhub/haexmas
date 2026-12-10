@@ -17,7 +17,7 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 | Befehl | Wirkung | Akteure | Eingabe (Kern) |
 |---|---|---|---|
 | project.create | change | both | `name`, `bounds?` |
-| project.list | read | both | keine |
+| project.list | read | both | keine; die Abfrage `listProjects` in `app/lib/document/projectList.ts` liest die Datenbank, ohne ein Dokument zu laden. Sie ist kein Eintrag der Registratur, weil ein Befehl nur auf geladenen Dokumenten läuft; Werkzeug `list_projects` und Projektliste nutzen sie beide |
 | project.open | read | both | `project` |
 | project.rename | change | both | `project`, `name` |
 | project.set_bounds | change | both | `project`, `width`, `height` |
