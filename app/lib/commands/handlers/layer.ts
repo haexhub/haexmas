@@ -1,10 +1,10 @@
 import { removeRow } from "~/lib/document/rows";
 import { CommandError, invalid } from "../errors";
 import type { CommandDef } from "../registry";
-import { findLayer, findProject, nonNegative, positive, projectLayers, text } from "./args";
+import { findLayer, findProject, nonNegative, projectLayers, text, checkedThickness } from "./args";
 
 const layerId = { type: "string", description: "Id of the layer." } as const;
-const thickness = { type: "number", description: "Plate thickness in mm, greater than 0 (default 4)." } as const;
+const thickness = { type: "number", description: "Plate thickness in mm, greater than 0 and at most 100 (default 4)." } as const;
 const gap = { type: "number", description: "Gap to the layer behind in mm, not negative (default 0)." } as const;
 
 /** Positions are whole numbers, back (0) to front; renumbering keeps them gap-free after an insert or reorder. */
@@ -51,7 +51,7 @@ export const layerCommands: CommandDef[] = [
         projectId: project.id,
         name,
         position,
-        thickness: positive(args.thickness ?? 4, "thickness"),
+        thickness: checkedThickness(args.thickness ?? 4, "thickness"),
         gap: nonNegative(args.gap ?? 0, "gap"),
         visible: true,
       };
@@ -85,7 +85,7 @@ export const layerCommands: CommandDef[] = [
         changes.push("name");
       }
       if (args.thickness !== undefined) {
-        layer.thickness = positive(args.thickness, "thickness");
+        layer.thickness = checkedThickness(args.thickness, "thickness");
         changes.push("thickness");
       }
       if (args.gap !== undefined) {

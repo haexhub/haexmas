@@ -1,4 +1,5 @@
 import type { CatalogItem, CatalogVariant, Color, Doc, Layer, Material, Part, PartObject, Project, VariantSource } from "~/lib/document/types";
+import { isThickness, MAX_THICKNESS } from "~/lib/document/thickness";
 import { CommandError, invalid } from "../errors";
 
 /** Checks the schema subset cannot express, shared by the command handlers. Paths are `args.<field>`. */
@@ -11,6 +12,12 @@ export function text(value: string, field: string): string {
 
 export function positive(value: number, field: string): number {
   if (!(value > 0)) throw invalid(`${field} must be greater than 0, got ${value}.`, `args.${field}`);
+  return value;
+}
+
+/** A thickness in mm: greater than 0 and at most `MAX_THICKNESS`. The message names the valid range. */
+export function checkedThickness(value: number, field: string): number {
+  if (!isThickness(value)) throw invalid(`${field} must be greater than 0 and at most ${MAX_THICKNESS} mm, got ${value}.`, `args.${field}`);
   return value;
 }
 

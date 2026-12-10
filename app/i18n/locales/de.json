@@ -199,7 +199,11 @@
     "max": "höchstens {size} mm",
     "sizeOutside": "Diese Größe bietet die Ausführung nicht an. Sie wird gespeichert und in den Prüfungen gemeldet.",
     "replaceTitle": "Durch anderes Katalogteil ersetzen",
-    "replaceHint": "Position, Größe und Drehung bleiben. Wähle die Ausführung des neuen Teils."
+    "replaceHint": "Position, Größe und Drehung bleiben. Wähle die Ausführung des neuen Teils.",
+    "newVariant": "Ausführung im Katalog anlegen …",
+    "newVariantTitle": "Neue Ausführung im Katalog",
+    "newVariantHint": "„{name}“ bekommt eine weitere Ausführung im Katalog, und dieses Teil wechselt zu ihr. Größe, Platzierung und Dicke bleiben.",
+    "newVariantCreate": "Anlegen und wechseln"
   },
   "history": {
     "title": "Verlauf",
@@ -265,5 +269,25 @@
       "rings_intersect": "Ringe kreuzen sich",
       "not_finite": "ein Punkt ist keine Zahl"
     }
+  },
+  "materials": {
+    "open": "Materialien und Farben",
+    "title": "Materialien und Farben",
+    "hint": "Material und Farbe eines Teils kommen aus seiner Ausführung. Änderungen hier erreichen Teile in Projekten erst, wenn sie aufgefrischt werden.",
+    "materials": "Materialien",
+    "add": "Material hinzufügen",
+    "none": "Noch kein Material.",
+    "newName": "Neues Material",
+    "name": "Name",
+    "kind": "Materialart",
+    "thickness": "Standarddicke (mm)",
+    "sheet": "Plattenformat (mm)",
+    "sheetNone": "keines",
+    "minWeb": "Mindeststeg (mm)",
+    "minWebProject": "wie das Projekt",
+    "delete": "Material löschen",
+    "colors": "Farben",
+    "deleteColor": "Farbe löschen",
+    "colorHint": "Eine Farbe, die ein Material oder eine Ausführung nutzt, lässt sich nicht löschen."
   }
 }

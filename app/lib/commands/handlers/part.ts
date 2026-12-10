@@ -1,3 +1,4 @@
+import { sheetFit } from "~/lib/checks/sheetFormat";
 import { makeFassung } from "~/lib/catalog/fassung";
 import { makePreview } from "~/lib/catalog/preview";
 import { addTags, cleanTags, tagsOf } from "~/lib/catalog/tags";
@@ -197,7 +198,9 @@ export const partCommands: CommandDef[] = [
       part.catalogItemId = item.id;
       part.variantId = variant.id;
       part.catalogRevision = item.revision;
-      return { ids: [part.id], summary: `"${part.name}" now uses "${item.name}"` };
+      const fit = sheetFit(part);
+      const note = fit && !fit.fits ? `; it is ${Math.round(fit.width * 10) / 10} x ${Math.round(fit.height * 10) / 10} mm and does not fit on a sheet of ${fit.material} (${Math.round(fit.sheet.width * 10) / 10} x ${Math.round(fit.sheet.height * 10) / 10} mm)` : "";
+      return { ids: [part.id], summary: `"${part.name}" now uses "${item.name}"${note}` };
     },
   },
   {

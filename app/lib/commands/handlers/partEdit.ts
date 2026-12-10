@@ -1,3 +1,4 @@
+import { sheetFit } from "~/lib/checks/sheetFormat";
 import { makeFassung } from "~/lib/catalog/fassung";
 import { cleanTags } from "~/lib/catalog/tags";
 import { derivePose } from "~/lib/document/pose";
@@ -8,7 +9,7 @@ import { anchorPoint, placePoint } from "~/lib/geometry/placement";
 import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
 import type { Schema } from "../schema";
-import { findLayer, findPart, positive, text } from "./args";
+import { findLayer, findPart, positive, text, checkedThickness } from "./args";
 import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
 type UpdateArgs = {
@@ -28,6 +29,14 @@ type UpdateArgs = {
   name?: string;
   tags?: string[];
 };
+
+const mm = (n: number): string => `${Math.round(n * 10) / 10}`;
+
+/** A note when the part, as it is now, does not fit on the sheet of its new material (the check reports it too). */
+function sheetNote(part: Pick<Part, "fassung" | "scaleX" | "scaleY">): string[] {
+  const fit = sheetFit(part);
+  return fit && !fit.fits ? [`it is ${mm(fit.width)} x ${mm(fit.height)} mm and does not fit on a sheet of ${fit.material} (${mm(fit.sheet.width)} x ${mm(fit.sheet.height)} mm)`] : [];
+}
 
 const FIELDS = ["place", "scale", "size", "rotation", "mirror", "variant", "layer", "ownThickness", "clearOwnThickness", "depthOffset", "anchor", "visible", "name", "tags"] as const;
 
@@ -54,7 +63,7 @@ const inputSchema: Schema = {
     mirror: { type: "boolean", description: "Mirror along the vertical axis." },
     variant: { type: "string", description: "Id of another variant of the same catalog part; the part takes a fresh copy of it." },
     layer: { type: "string", description: "Id of the layer the part sits on." },
-    ownThickness: { type: "number", description: "Thickness of this part in mm instead of its layer's, greater than 0." },
+    ownThickness: { type: "number", description: "Thickness of this part in mm instead of its layer's, greater than 0 and at most 100." },
     clearOwnThickness: { type: "boolean", description: "Go back to the thickness of the layer." },
     depthOffset: { type: "number", description: "Shift in depth in mm, may be negative." },
     anchor: {
@@ -93,7 +102,13 @@ export const partEditCommands: CommandDef[] = [
         if (!item) throw invalid(`The catalog part of "${part.name}" was deleted, so it has no variants to choose from.`, "args.variant");
         const variants = Object.values(draft.catalogVariants).filter((v) => v.itemId === item.id);
         const variant = variants.find((v) => v.id === args.variant);
-        if (!variant) throw invalid(`"${item.name}" has no variant "${args.variant}".`, "args.variant", variants.map((v) => v.id));
+        if (!variant) {
+          throw invalid(
+            `"${item.name}" has no variant "${args.variant}". Take one of the valid ones, or create the one you want with variant.create (item "${item.id}") and use its id.`,
+            "args.variant",
+            variants.map((v) => v.id),
+          );
+        }
         part.fassung = makeFassung(draft, item, variant);
         part.variantId = variant.id;
         part.catalogRevision = item.revision;
@@ -138,7 +153,7 @@ export const partEditCommands: CommandDef[] = [
         part.x = x;
         part.y = y;
       }
-      if (args.ownThickness !== undefined) part.ownThickness = positive(args.ownThickness, "ownThickness");
+      if (args.ownThickness !== undefined) part.ownThickness = checkedThickness(args.ownThickness, "ownThickness");
       if (args.clearOwnThickness) part.ownThickness = null;
       if (args.depthOffset !== undefined) {
         if (!Number.isFinite(args.depthOffset)) throw invalid("depthOffset must be a number.", "args.depthOffset");
@@ -147,6 +162,8 @@ export const partEditCommands: CommandDef[] = [
       if (args.visible !== undefined) part.visible = args.visible;
       if (args.name !== undefined) part.name = text(args.name, "name");
       if (args.tags !== undefined) part.tags = cleanTags(args.tags).map((t) => t.tag);
+
+      if (args.variant !== undefined) notes.push(...sheetNote(part));
 
       if (part.templateInstanceId !== null && DETACHING.some((field) => args[field] !== undefined)) {
         part.templateInstanceId = null;

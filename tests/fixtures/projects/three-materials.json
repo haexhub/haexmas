@@ -1,0 +1,384 @@
+{
+ "colors": {
+  "c1": {
+   "id": "c1",
+   "name": "Natur",
+   "value": "#d9b27c",
+   "transparency": "opaque"
+  },
+  "c-clear": {
+   "id": "c-clear",
+   "name": "Klar",
+   "value": "#cfe8f3",
+   "transparency": "clear"
+  }
+ },
+ "materials": {
+  "m-ply": {
+   "id": "m-ply",
+   "name": "Birke",
+   "kind": "Sperrholz",
+   "colorId": "c1",
+   "defaultThickness": 3,
+   "sheetWidth": null,
+   "sheetHeight": null,
+   "minWeb": null
+  },
+  "m-acrylic": {
+   "id": "m-acrylic",
+   "name": "Acryl klar",
+   "kind": "Acryl",
+   "colorId": "c-clear",
+   "defaultThickness": 4,
+   "sheetWidth": null,
+   "sheetHeight": null,
+   "minWeb": null
+  },
+  "m-felt": {
+   "id": "m-felt",
+   "name": "Filz",
+   "kind": "Filz",
+   "colorId": "c1",
+   "defaultThickness": 6,
+   "sheetWidth": null,
+   "sheetHeight": null,
+   "minWeb": null
+  }
+ },
+ "catalogItems": {},
+ "catalogItemTags": {},
+ "variantSources": {},
+ "catalogObjectMembers": {},
+ "templateInstances": {},
+ "objects": {},
+ "catalogVariants": {
+  "v-m-ply": {
+   "id": "v-m-ply",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m-ply",
+   "colorId": null,
+   "sizeMode": "free",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": []
+  },
+  "v-m-acrylic": {
+   "id": "v-m-acrylic",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m-acrylic",
+   "colorId": null,
+   "sizeMode": "free",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": []
+  },
+  "v-m-felt": {
+   "id": "v-m-felt",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m-felt",
+   "colorId": null,
+   "sizeMode": "free",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": []
+  }
+ },
+ "projects": {
+  "p1": {
+   "id": "p1",
+   "name": "Prüfstand",
+   "boundsW": 300,
+   "boundsH": 200,
+   "minWeb": 1.5,
+   "stepSmall": 0.5,
+   "stepLarge": 5,
+   "grid": 5
+  }
+ },
+ "layers": {
+  "back": {
+   "id": "back",
+   "projectId": "p1",
+   "name": "Hinten (3 mm)",
+   "position": 0,
+   "thickness": 3,
+   "gap": 0,
+   "visible": true
+  },
+  "mid": {
+   "id": "mid",
+   "projectId": "p1",
+   "name": "Mitte (4 mm)",
+   "position": 1,
+   "thickness": 4,
+   "gap": 0,
+   "visible": true
+  },
+  "front": {
+   "id": "front",
+   "projectId": "p1",
+   "name": "Vorn (6 mm)",
+   "position": 2,
+   "thickness": 6,
+   "gap": 0,
+   "visible": true
+  }
+ },
+ "parts": {
+  "ply": {
+   "id": "ply",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "back",
+   "catalogItemId": "i1",
+   "variantId": "v-m-ply",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40,
+         0
+        ],
+        [
+         40,
+         30
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m-ply",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 3
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Sperrholz hinten",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 60,
+   "y": 10,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "acrylic": {
+   "id": "acrylic",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "mid",
+   "catalogItemId": "i1",
+   "variantId": "v-m-acrylic",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40,
+         0
+        ],
+        [
+         40,
+         30
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m-acrylic",
+     "name": "Acryl klar",
+     "kind": "Acryl",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c-clear",
+     "name": "Klar",
+     "value": "#cfe8f3",
+     "transparency": "clear"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Acryl Mitte",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 120,
+   "y": 10,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "felt": {
+   "id": "felt",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "front",
+   "catalogItemId": "i1",
+   "variantId": "v-m-felt",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40,
+         0
+        ],
+        [
+         40,
+         30
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m-felt",
+     "name": "Filz",
+     "kind": "Filz",
+     "thickness": 6
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Filz vorn",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 180,
+   "y": 10,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  }
+ }
+}
