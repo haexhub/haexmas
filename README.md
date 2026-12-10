@@ -19,10 +19,13 @@ Der Rechner braucht Nix mit Flakes. Node und pnpm kommen aus `flake.nix`.
 nix develop            # Umgebung mit Node und pnpm
 pnpm install
 pnpm check             # Lint, Typen, Design-Prüfung und alle Tests
-pnpm ext:dev           # haex dev: lädt die Erweiterung in den laufenden Vault
+pnpm ext:dev           # Entwicklungsserver auf http://localhost:4013 (Nuxt)
 ```
 
-Für `pnpm ext:dev` braucht es einen laufenden haex-vault mit Werkzeugen von Erweiterungen (Spec 018) und die `haex`-Kommandozeile. Der Entwicklungsserver läuft auf dem Port aus `haextension.config.json`.
+Die Erweiterung läuft nur im haex-vault, nicht allein im Browser: Das Studio spricht über die SDK mit dem Vault und zeigt ohne ihn nichts. So siehst du sie:
+
+1. `pnpm ext:dev` starten (Port aus `haextension.config.json`, 4013). Der Server muss auf `localhost` laufen.
+2. Im Vault den Entwicklermodus einschalten und diesen Projektordner als Entwicklungsversion laden. Der Vault liest `haextension.config.json` und `haextension/manifest.json` aus dem Ordner und lädt die Seite vom Entwicklungsserver. Voraussetzung ist ein Vault mit Werkzeugen von Erweiterungen (Spec 018).
 
 | Befehl | Was er tut |
 | --- | --- |

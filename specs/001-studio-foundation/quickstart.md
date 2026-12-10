@@ -5,7 +5,7 @@ Wie man prüft, dass die Erweiterung von Anfang bis Ende trägt. Befehlsschemas 
 ## Voraussetzungen
 
 - Nix mit Flakes. Der Rechner hat weder Node noch pnpm, die Entwicklungsumgebung kommt aus `flake.nix` (Aufgabe T001).
-- Ein laufender haex-vault mit Spec 018 (Werkzeuge von Erweiterungen) und die `haex`-Kommandozeile für `haex dev` und `haex sign`.
+- Ein laufender haex-vault mit Spec 018 (Werkzeuge von Erweiterungen) und die `haex`-Kommandozeile für `haex sign`. Im Vault muss der Entwicklermodus an sein.
 - Für Szenario 6 zwei Geräte oder zwei Vaults desselben Nutzers mit eingerichtetem Abgleich.
 
 ## Einrichten
@@ -14,11 +14,10 @@ Wie man prüft, dass die Erweiterung von Anfang bis Ende trägt. Befehlsschemas 
 nix develop                 # Umgebung mit Node und pnpm
 pnpm install
 pnpm check                  # Typen, Lint, DESIGN-Prüfung und alle Tests (siehe plan.md, Constitution Check)
-pnpm dev                    # Nuxt auf dem Port aus haextension.config.json
-pnpm ext:dev                # haex dev: lädt die Erweiterung in den Vault
+pnpm ext:dev                # Nuxt auf dem Port aus haextension.config.json (4013); im Vault den Projektordner als Entwicklungsversion laden
 ```
 
-Erwartet: `pnpm check` ist grün, `haex dev` öffnet das Editorfenster im Vault, und der Vault zeigt beim Installieren die neun Werkzeuge mit ihrer Wirkungsart (FR-001).
+Erwartet: `pnpm check` ist grün, die geladene Entwicklungsversion öffnet das Editorfenster im Vault, und der Vault zeigt beim Installieren die neun Werkzeuge mit ihrer Wirkungsart (FR-001).
 
 ## Szenarien
 
