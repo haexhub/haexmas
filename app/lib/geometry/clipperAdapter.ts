@@ -94,15 +94,15 @@ export function normalize(contour: Kontur): Kontur {
   return withPaths([contour], (m, [a]) => m.UnionSelfD(a!, m.FillRule.EvenOdd, PRECISION), fromPaths);
 }
 
-/** Grow (`delta` > 0) or shrink (`delta` < 0) a contour by `delta` millimetres; holes move the other way. */
-export function offset(contour: Kontur, delta: number, join: Join = "miter"): Kontur {
+/** Grow (`delta` > 0) or shrink (`delta` < 0) a contour by `delta` millimetres; holes move the other way. Miter corners longer than `miterLimit` times `delta` are cut off. */
+export function offset(contour: Kontur, delta: number, join: Join = "miter", miterLimit: number = MITER_LIMIT): Kontur {
   return withPaths(
     [contour],
     (m, [a]) => {
       const merged = m.UnionSelfD(a!, m.FillRule.EvenOdd, PRECISION);
       try {
         const type = join === "miter" ? m.JoinType.Miter : join === "round" ? m.JoinType.Round : m.JoinType.Square;
-        return m.InflatePathsD(merged, delta, type, m.EndType.Polygon, MITER_LIMIT, PRECISION, ARC_TOLERANCE);
+        return m.InflatePathsD(merged, delta, type, m.EndType.Polygon, miterLimit, PRECISION, ARC_TOLERANCE);
       } finally {
         merged.delete();
       }

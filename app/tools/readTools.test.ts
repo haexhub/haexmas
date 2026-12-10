@@ -78,14 +78,6 @@ describe("get_preview", () => {
   });
 });
 
-describe("run_checks", () => {
-  it("answers an empty list and says that the checks are not there yet", async () => {
-    const out = await t.call("run_checks", {});
-    expect(out.findings).toEqual([]);
-    expect(out.note).toContain("not available");
-  });
-});
-
 describe("describe_commands", () => {
   it("gives the commands, templates, placement forms and limits", async () => {
     const out = await t.call("describe_commands", {});

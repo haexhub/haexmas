@@ -136,7 +136,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     title: { de: "Prüfungen ausführen", en: "Run checks" },
     description:
       "Checks a project for problems that stop it from being made: parts outside the build space or sheet, loose islands, webs that are too thin, invalid contours. " +
-      "Answers findings with kind, severity, part, place in mm and a message. An empty list means no problems found. The checks are not available yet; the answer then says so.",
+      "Answers findings with kind, severity, part, place in mm and a message. An empty list means no problems found. Error findings stop the design from being made, hints are for you to look at.",
     inputSchema: {
       type: "object",
       properties: {
