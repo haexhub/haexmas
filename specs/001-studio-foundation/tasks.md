@@ -208,7 +208,7 @@ description: "Aufgabenliste für haex-mas, Fundament"
 
 ## Phase 10: Abschluss und übergreifendes
 
-- [ ] T084 [P] Tags umbenennen in der Katalogseite (`tag.rename_all`, SC-003): kleines Feld auf `app/pages/catalog/index.vue` (vorhandenes Tag wählen, neuer Name), Eintrag in `app/lib/commands/uiActions.ts`, Zeile aus `OPEN_GAPS` in `coverage.test.ts` streichen
+- [X] T084 [P] Tags umbenennen in der Katalogseite (`tag.rename_all`, SC-003): kleines Feld auf `app/pages/catalog/index.vue` (vorhandenes Tag wählen, neuer Name), Eintrag in `app/lib/commands/uiActions.ts`, Zeile aus `OPEN_GAPS` in `coverage.test.ts` streichen *(als Dialog `TagManager.vue`; nicht im Browser geprüft)*
 - [ ] T085 [P] Projekteinstellungen im Editor (`project.rename`, `project.set_bounds`, SC-003): Name und Bauraum (Breite, Höhe) in einem Feld im Kopf von `app/layouts/editor.vue`, Eintrag in `uiActions.ts`, Zeilen aus `OPEN_GAPS` streichen
 - [ ] T086 Vorlage einsetzen und ändern in der Oberfläche (`template.instantiate`, `template.set_params`, `template.detach`, `template.remove`, SC-003): Dialog `app/components/studio/TemplateDialog.vue` mit Formular aus den Parametern der Vorlage (Name, Typ, Grenzen aus `template.list`), Ändern der Parameter einer eingesetzten Vorlage im Eigenschaftsbereich, Lösen und Entfernen; Einträge in `uiActions.ts`, Zeilen aus `OPEN_GAPS` streichen
 - [ ] T087 [P] Katalogobjekt aus Teilen zusammenstellen (`catalog.create_object`, SC-003): in `app/pages/catalog/index.vue` Teile des Katalogs wählen, Abstände (`dx`, `dy`) und Ebenenversatz einstellen; Eintrag in `uiActions.ts`, Zeile aus `OPEN_GAPS` streichen

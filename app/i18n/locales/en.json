@@ -295,5 +295,13 @@
     "colors": "Colors",
     "deleteColor": "Delete color",
     "colorHint": "A color that a material or a variant uses cannot be deleted."
+  },
+  "tags": {
+    "open": "Manage tags",
+    "title": "Manage tags",
+    "hint": "Renaming a tag applies to every catalog item. If the new name exists already, the two are merged.",
+    "none": "No tags yet.",
+    "name": "Tag",
+    "count": "{n} items"
   }
 }
