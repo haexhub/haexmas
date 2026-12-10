@@ -199,7 +199,11 @@
     "max": "at most {size} mm",
     "sizeOutside": "The variant does not offer this size. It is saved and reported in the checks.",
     "replaceTitle": "Replace with another catalog part",
-    "replaceHint": "Position, size and rotation stay. Choose the variant of the new part."
+    "replaceHint": "Position, size and rotation stay. Choose the variant of the new part.",
+    "newVariant": "Create variant in the catalog …",
+    "newVariantTitle": "New variant in the catalog",
+    "newVariantHint": "“{name}” gets one more variant in the catalog, and this part switches to it. Size, placement and thickness stay.",
+    "newVariantCreate": "Create and switch"
   },
   "history": {
     "title": "History",
@@ -265,5 +269,25 @@
       "rings_intersect": "rings cross each other",
       "not_finite": "a point is not a number"
     }
+  },
+  "materials": {
+    "open": "Materials and colors",
+    "title": "Materials and colors",
+    "hint": "Material and color of a part come from its variant. A change here reaches parts in projects only when they are refreshed.",
+    "materials": "Materials",
+    "add": "Add material",
+    "none": "No material yet.",
+    "newName": "New material",
+    "name": "Name",
+    "kind": "Kind",
+    "thickness": "Default thickness (mm)",
+    "sheet": "Sheet format (mm)",
+    "sheetNone": "none",
+    "minWeb": "Minimum web (mm)",
+    "minWebProject": "as the project",
+    "delete": "Delete material",
+    "colors": "Colors",
+    "deleteColor": "Delete color",
+    "colorHint": "A color that a material or a variant uses cannot be deleted."
   }
 }

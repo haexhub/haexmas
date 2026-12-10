@@ -53,6 +53,7 @@
         <section class="flex flex-col gap-2">
           <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("property.build") }}</h3>
           <UiSelect :model-value="part.variantId" :options="variantOptions" :label="$t('property.variant')" :disabled="variantOptions.length === 0" @update:model-value="(v) => v && v !== part!.variantId && update({ variant: v })" />
+          <ShadcnButton variant="ghost" size="sm" class="self-start" data-testid="new-variant" @click="newVariantOpen = true">{{ $t("property.newVariant") }}</ShadcnButton>
           <UiSelect :model-value="part.layerId ?? ''" :options="layerOptions" :label="$t('property.layer')" @update:model-value="(v) => v && v !== part!.layerId && update({ layer: v })" />
           <div class="grid grid-cols-2 gap-2">
             <NumberInput :model-value="part.ownThickness ?? part.fassung.material.thickness" :label="$t('property.thickness')" :min="0" exclusive-min @commit="(n: number) => update({ ownThickness: n })" />
@@ -72,6 +73,7 @@
       </div>
     </ShadcnScrollArea>
 
+    <NewVariantDialog v-if="part" :open="newVariantOpen" :part-id="part.id" :project-id="projectId" @close="newVariantOpen = false" />
   </div>
 </template>
 
@@ -82,6 +84,7 @@ const props = defineProps<{ projectId: string }>();
 const { t } = useI18n();
 const studio = useStudioStore();
 const actions = usePartActions(toRef(props, "projectId"));
+const newVariantOpen = ref(false);
 
 const parts = computed(() =>
   Object.values(studio.doc.parts).filter((p) => p.projectId === props.projectId && studio.selection.some((id) => id === p.id || id === p.objectId)),

@@ -2,7 +2,7 @@ import { removeRow } from "~/lib/document/rows";
 import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
 import type { Schema } from "../schema";
-import { findColor, findMaterial, inUse, positive, text } from "./args";
+import { findColor, findMaterial, inUse, positive, text, checkedThickness } from "./args";
 
 const sheetSchema: Schema = {
   type: "object",
@@ -18,7 +18,7 @@ const fields = {
   name: { type: "string", description: "Name, not empty." },
   kind: { type: "string", description: "Kind in the user's words, for example Sperrholz, Acryl, Filz." },
   color: { type: "string", description: "Id of the color the material has by default." },
-  defaultThickness: { type: "number", description: "Plate thickness in mm, greater than 0." },
+  defaultThickness: { type: "number", description: "Plate thickness in mm, greater than 0 and at most 100." },
   sheet: sheetSchema,
   minWeb: { type: "number", description: "Minimum web width in mm for this material, greater than 0." },
 } as const satisfies Record<string, Schema>;
@@ -47,7 +47,7 @@ export const materialCommands: CommandDef[] = [
         name: text(args.name, "name"),
         kind: text(args.kind, "kind"),
         colorId: color.id,
-        defaultThickness: positive(args.defaultThickness, "defaultThickness"),
+        defaultThickness: checkedThickness(args.defaultThickness, "defaultThickness"),
         sheetWidth: args.sheet ? positive(args.sheet.width, "sheet.width") : null,
         sheetHeight: args.sheet ? positive(args.sheet.height, "sheet.height") : null,
         minWeb: args.minWeb === undefined ? null : positive(args.minWeb, "minWeb"),
@@ -86,7 +86,7 @@ export const materialCommands: CommandDef[] = [
         changed.push("color");
       }
       if (args.defaultThickness !== undefined) {
-        material.defaultThickness = positive(args.defaultThickness, "defaultThickness");
+        material.defaultThickness = checkedThickness(args.defaultThickness, "defaultThickness");
         changed.push("defaultThickness");
       }
       if (args.sheet !== undefined && args.clearSheet) {

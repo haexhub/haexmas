@@ -11,7 +11,7 @@ import { mapPartPlacement, type GroupFrame } from "~/lib/geometry/groupFrame";
 import { invalid } from "../errors";
 import type { Actor, CommandContext, CommandDef } from "../registry";
 import type { Schema } from "../schema";
-import { findItem, positive, text } from "./args";
+import { findItem, positive, text, checkedThickness } from "./args";
 import { placeSchema, resolvePlace, type PlaceSpec } from "./place";
 
 /** The frame that stands for "the object at rest": anchor on the origin, not turned, not scaled, not mirrored. */
@@ -84,7 +84,7 @@ function rowsOf(doc: Doc, members: readonly MemberSpec[]): MemberRow[] {
     const scaleX = m.scaleX !== undefined ? positive(m.scaleX, `members[${index}].scaleX`) : positive(m.scale ?? 1, `members[${index}].scale`);
     const scaleY = m.scaleY !== undefined ? positive(m.scaleY, `members[${index}].scaleY`) : positive(m.scale ?? 1, `members[${index}].scale`);
     if (m.layerOffset !== undefined && !Number.isInteger(m.layerOffset)) throw invalid("layerOffset must be a whole number.", `${path}.layerOffset`);
-    if (m.ownThickness !== undefined) positive(m.ownThickness, `members[${index}].ownThickness`);
+    if (m.ownThickness !== undefined) checkedThickness(m.ownThickness, `members[${index}].ownThickness`);
     return {
       itemId: item.id,
       variantId: variant.id,

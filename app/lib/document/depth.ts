@@ -1,3 +1,5 @@
+import { partThickness } from "./thickness";
+
 /**
  * Depth is never stored: it is a pure function of thicknesses and gaps (FR-012, research R8).
  * Depth runs from the back (0) to the front; layers are ordered back to front by `position`.
@@ -45,7 +47,7 @@ export function partDepthRange(
   const layer = depths.get(part.layerId);
   if (!layer) return null;
   const back = layer.start + (part.depthOffset ?? 0);
-  return { back, front: back + (part.ownThickness ?? layer.thickness) };
+  return { back, front: back + (partThickness(part, layer) ?? 0) };
 }
 
 /** Total depth from the rearmost to the foremost face of all parts, offsets included. */
