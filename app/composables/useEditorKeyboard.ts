@@ -1,9 +1,9 @@
 import { useEventListener } from "@vueuse/core";
 import { nudgeCommands } from "~/lib/studio/partEdits";
 import { isTypingTarget, keyAction } from "~/lib/studio/keymap";
-import { selectableId } from "~/lib/studio/selection";
+import { selectableId, targetsOf } from "~/lib/studio/selection";
 
-/** Parts copied with Ctrl+C; Ctrl+V puts copies of them into the open project. */
+/** Things copied with Ctrl+C; Ctrl+V puts copies of them into the open project. */
 const clipboard = ref<string[]>([]);
 
 /** Keys of the editor (FR-052). The mapping from key to action is `lib/studio/keymap.ts`; this carries the actions out. */
@@ -11,20 +11,18 @@ export function useEditorKeyboard(options: { projectId: Ref<string>; cancel: () 
   const studio = useStudioStore();
   const { tool } = useEditorPrefs();
   const project = () => studio.doc.projects[options.projectId.value];
-
-  /** The parts the selection stands for: selected parts and the parts of selected objects. */
-  const selectedParts = () =>
-    Object.values(studio.doc.parts).filter((p) => p.projectId === options.projectId.value && studio.selection.some((id) => id === p.id || id === p.objectId));
-
   const actions = usePartActions(options.projectId);
-  const copiesOf = (ids: string[]) => (ids.length > 0 ? actions.duplicate(ids) : Promise.resolve());
+
+  const inProject = (id: string) => (studio.doc.parts[id]?.projectId ?? studio.doc.objects[id]?.projectId) === options.projectId.value;
+  /** The things the selection stands for: objects as a whole and loose parts. */
+  const targets = () => targetsOf(studio.doc, studio.selection.filter(inProject));
 
   useEventListener(window, "keydown", (event: KeyboardEvent) => {
-    const parts = selectedParts();
-    const action = keyAction(event, { typing: isTypingTarget(event.target), hasSelection: parts.length > 0 });
+    const picked = targets();
+    const action = keyAction(event, { typing: isTypingTarget(event.target), hasSelection: picked.length > 0 });
     if (!action) return;
     event.preventDefault();
-    const scope = options.projectId.value;
+    const ids = picked.map((t) => t.id);
     switch (action.type) {
       case "tool":
         tool.value = action.tool;
@@ -39,23 +37,37 @@ export function useEditorKeyboard(options: { projectId: Ref<string>; cancel: () 
         if (!options.cancel()) studio.select([]);
         break;
       case "delete":
-        void actions.remove(parts.map((p) => p.id));
+        void actions.remove(ids);
         break;
       case "duplicate":
-        void copiesOf(parts.map((p) => p.id));
+        void actions.duplicate(ids);
+        break;
+      case "group":
+        void actions.group(ids);
+        break;
+      case "ungroup":
+        void actions.ungroup(ids);
         break;
       case "copy":
-        clipboard.value = parts.map((p) => p.id);
+        clipboard.value = ids;
         break;
-      case "paste":
-        void copiesOf(clipboard.value.filter((id) => studio.doc.parts[id]?.projectId === scope));
+      case "paste": {
+        const copies = clipboard.value.filter((id) => inProject(id));
+        if (copies.length > 0) void actions.duplicate(copies);
         break;
+      }
       case "selectAll":
-        studio.select([...new Set(Object.values(studio.doc.parts).filter((p) => p.projectId === scope).map(selectableId))]);
+        studio.select([
+          ...new Set(
+            Object.values(studio.doc.parts)
+              .filter((p) => p.projectId === options.projectId.value)
+              .map((p) => selectableId(p, studio.entered)),
+          ),
+        ]);
         break;
       case "nudge": {
         const step = (action.large ? project()?.stepLarge : project()?.stepSmall) ?? (action.large ? 5 : 0.5);
-        void studio.run(nudgeCommands(parts, action.dx * step, action.dy * step), scope).catch(() => undefined);
+        void studio.run(nudgeCommands(picked, action.dx * step, action.dy * step), options.projectId.value).catch(() => undefined);
         break;
       }
     }

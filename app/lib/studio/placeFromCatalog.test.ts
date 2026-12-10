@@ -56,3 +56,34 @@ describe("planPlace", () => {
     expect(planPlace(noLayer, base)).toEqual({ kind: "refused", reason: "no_layer" });
   });
 });
+
+describe("planPlace for a catalog object", () => {
+  /** Two 10 x 10 squares side by side around the anchor on two layers: layer offsets 0 and 1. */
+  const withObject = (): Doc => {
+    const d = doc();
+    d.catalogItems.i1 = catalogItem({ height: 10 });
+    d.catalogItems.o1 = catalogItem({ id: "o1", itemKind: "object", contour: null, width: 30, height: 10 });
+    d.catalogObjectMembers.m1 = { id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: -10, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null };
+    d.catalogObjectMembers.m2 = { ...d.catalogObjectMembers.m1, id: "m2", dx: 10, layerOffset: 1 };
+    return d;
+  };
+
+  it("places it with its middle on the pointer, on the lowest layer where all members find one", () => {
+    const plan = planPlace(withObject(), { ...base, itemId: "o1", layerId: "front" });
+    expect(plan).toEqual({ kind: "place", command: { command: "object.place", args: { project: "p1", item: "o1", layer: "back", place: { x: 100, y: 75 } } } });
+  });
+
+  it("keeps the layer the user picked when it works", () => {
+    const d = withObject();
+    d.layers.third = layer({ id: "third", position: 2 });
+    const plan = planPlace(d, { ...base, itemId: "o1", layerId: "back" });
+    expect(plan.kind === "place" && (plan.command.args as { layer: string }).layer).toBe("back");
+  });
+
+  it("says when the project has too few layers", () => {
+    const d = withObject();
+    d.catalogObjectMembers.m2!.layerOffset = 3;
+    expect(planPlace(d, { ...base, itemId: "o1" })).toEqual({ kind: "refused", reason: "too_few_layers" });
+  });
+});
+

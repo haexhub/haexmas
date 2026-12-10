@@ -14,6 +14,12 @@ describe("keyAction", () => {
     expect(keyAction({ key: "v" }, ctx)).toEqual({ type: "tool", tool: "select" });
   });
 
+  it("groups with Ctrl+G and ungroups with Ctrl+Shift+G", () => {
+    expect(keyAction({ key: "g", ctrlKey: true }, ctx)).toEqual({ type: "group" });
+    expect(keyAction({ key: "G", ctrlKey: true, shiftKey: true }, ctx)).toEqual({ type: "ungroup" });
+    expect(keyAction({ key: "g", ctrlKey: true }, { typing: false, hasSelection: false })).toBeNull();
+  });
+
   it("nudges with the arrows, large with shift", () => {
     expect(keyAction({ key: "ArrowUp" }, ctx)).toEqual({ type: "nudge", dx: 0, dy: 1, large: false });
     expect(keyAction({ key: "ArrowLeft", shiftKey: true }, ctx)).toEqual({ type: "nudge", dx: -1, dy: 0, large: true });

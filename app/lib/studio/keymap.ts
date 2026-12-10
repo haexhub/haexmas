@@ -9,7 +9,9 @@ export type KeyAction =
   | { type: "delete" }
   | { type: "nudge"; dx: number; dy: number; large: boolean }
   | { type: "escape" }
-  | { type: "selectAll" };
+  | { type: "selectAll" }
+  | { type: "group" }
+  | { type: "ungroup" };
 
 export interface KeyInput {
   key: string;
@@ -47,6 +49,7 @@ export function keyAction(input: KeyInput, context: KeyContext): KeyAction | nul
     if (key === "c") return context.hasSelection ? { type: "copy" } : null;
     if (key === "v") return { type: "paste" };
     if (key === "a") return { type: "selectAll" };
+    if (key === "g") return context.hasSelection ? { type: input.shiftKey ? "ungroup" : "group" } : null;
     return null;
   }
   if (key === "v") return { type: "tool", tool: "select" };

@@ -31,6 +31,8 @@ export const useStudioStore = defineStore("studio", () => {
   const activeProject = ref<string | null>(null);
   const selection = ref<string[]>([]);
   const activeLayer = ref<string | null>(null);
+  /** The object the user went into with a double click: its parts are selected one by one until Esc or a click elsewhere. */
+  const entered = ref<string | null>(null);
   const history = ref({ canUndo: false, canRedo: false });
 
   let services: Services | null = null;
@@ -85,6 +87,7 @@ export const useStudioStore = defineStore("studio", () => {
 
   function select(ids: string[]): void {
     selection.value = ids;
+    if (entered.value && !ids.some((id) => id === entered.value || doc.value.parts[id]?.objectId === entered.value)) entered.value = null;
   }
 
   async function undo(): Promise<void> {
@@ -120,6 +123,7 @@ export const useStudioStore = defineStore("studio", () => {
       activeProject.value = id;
       selection.value = [];
       activeLayer.value = null;
+      entered.value = null;
       await refreshHistory();
     }
     return found;
@@ -143,6 +147,7 @@ export const useStudioStore = defineStore("studio", () => {
     activeProject,
     selection,
     activeLayer,
+    entered,
     history,
     initialize,
     refreshProjects,

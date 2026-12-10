@@ -61,7 +61,9 @@
     "onLayer": "Ebene",
     "catalogNewer": "Katalog ist neuer",
     "fromTemplate": "Aus Vorlage",
-    "totalDepth": "Gesamttiefe {n} mm"
+    "totalDepth": "Gesamttiefe {n} mm",
+    "expand": "Aufklappen",
+    "collapse": "Zuklappen"
   },
   "catalog": {
     "title": "Katalog",
@@ -92,7 +94,8 @@
     "delete": "Löschen",
     "deleteTitle": "„{name}“ aus dem Katalog löschen?",
     "deleteText": "Ausführungen und Tags gehen mit. Teile in Projekten behalten ihre Fassung. Du kannst das mit Rückgängig zurücknehmen.",
-    "pickOne": "Wähle links ein Teil, um es zu bearbeiten, oder lege ein neues an."
+    "pickOne": "Wähle links ein Teil, um es zu bearbeiten, oder lege ein neues an.",
+    "tooFewLayers": "„{name}“ braucht mehr Ebenen, als das Projekt hat. Lege zuerst Ebenen an."
   },
   "colors": {
     "new": "Neue Farbe",
@@ -217,5 +220,20 @@
     "lastLayer": "Es gibt keine andere Ebene: die Teile werden mit gelöscht.",
     "delete": "Ebene löschen",
     "dragHint": "Ebenen ziehen, um sie zu ordnen; Teile auf eine Ebene ziehen, um sie zu verschieben."
+  },
+  "objects": {
+    "newName": "Objekt {n}",
+    "needTwo": "Wähle mindestens zwei lose Teile zum Zusammenfassen.",
+    "group": "Zusammenfassen",
+    "ungroup": "Auflösen",
+    "object": "Objekt",
+    "parts": "{n} Teile",
+    "enter": "Hinein (Doppelklick)",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "scale": "Skalierung",
+    "promote": "In den Katalog übernehmen",
+    "members": "Teile",
+    "memberAt": "{x} / {y} mm"
   }
 }

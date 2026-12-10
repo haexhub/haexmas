@@ -36,3 +36,23 @@ export function boxInFrame(frame: GroupFrame, parts: readonly Part[]): LocalBox 
 export function boxPoint(frame: GroupFrame, box: LocalBox, fx: number, fy: number): Point {
   return fromLocal(frame, [(box.minX + fx * box.width) / frame.scale, (box.minY + fy * box.height) / frame.scale]);
 }
+
+/** The frame the handles of the editor use for an object: its box as a rectangle, with the anchor where it really is in the box. */
+export function handleFrameOfObject(object: PartObject, parts: readonly Part[]) {
+  const frame = frameOf(object);
+  const box = boxInFrame(frame, parts);
+  if (!box || box.width === 0 || box.height === 0) return null;
+  const width = box.width / frame.scale;
+  const height = box.height / frame.scale;
+  return {
+    contour: { rings: [{ points: [[0, 0], [width, 0], [width, height], [0, height]] as [number, number][] }] },
+    x: frame.x,
+    y: frame.y,
+    rotation: frame.rotation,
+    scaleX: frame.scale,
+    scaleY: frame.scale,
+    mirror: frame.mirror,
+    anchorX: -box.minX / box.width,
+    anchorY: -box.minY / box.height,
+  };
+}

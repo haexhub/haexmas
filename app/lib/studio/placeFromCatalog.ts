@@ -1,4 +1,5 @@
 import type { BatchCommand } from "~/lib/commands/applyBatch";
+import { membersBox } from "~/lib/commands/handlers/catalogObject";
 import type { CatalogVariant, Doc } from "~/lib/document/types";
 
 export interface PlaceRequest {
@@ -16,7 +17,7 @@ export type PlacePlan =
   | { kind: "place"; command: BatchCommand }
   /** The part has several variants and none was named: ask which. */
   | { kind: "choose"; variants: CatalogVariant[] }
-  | { kind: "refused"; reason: "no_item" | "no_variant" | "no_layer" };
+  | { kind: "refused"; reason: "no_item" | "no_variant" | "no_layer" | "too_few_layers" };
 
 /**
  * What dropping a catalog part into the work means (FR-047): the command that places it, or the
@@ -26,6 +27,7 @@ export type PlacePlan =
 export function planPlace(doc: Doc, request: PlaceRequest): PlacePlan {
   const item = doc.catalogItems[request.itemId];
   if (!item) return { kind: "refused", reason: "no_item" };
+  if (item.itemKind === "object") return planPlaceObject(doc, request, item.id);
   const variants = Object.values(doc.catalogVariants)
     .filter((v) => v.itemId === item.id)
     .sort((a, b) => a.position - b.position);
@@ -50,6 +52,38 @@ export function planPlace(doc: Doc, request: PlaceRequest): PlacePlan {
         variant: variant.id,
         layer: chosen.id,
         place: { x: Math.round(request.x * 100) / 100, y: Math.round((request.y - item.height / 2) * 100) / 100 },
+      },
+    },
+  };
+}
+
+/**
+ * A catalog object lands with its middle on the pointer. Its members sit on layers around the base layer, so the base
+ * is the layer the user picked if all members find a layer, else the lowest layer that works.
+ */
+function planPlaceObject(doc: Doc, request: PlaceRequest, itemId: string): PlacePlan {
+  const members = Object.values(doc.catalogObjectMembers).filter((m) => m.objectId === itemId);
+  if (members.length === 0) return { kind: "refused", reason: "no_variant" };
+  const layers = Object.values(doc.layers)
+    .filter((l) => l.projectId === request.projectId)
+    .sort((a, b) => a.position - b.position);
+  if (layers.length === 0) return { kind: "refused", reason: "no_layer" };
+  const offsets = members.map((m) => m.layerOffset);
+  const fits = (index: number) => index + Math.min(...offsets) >= 0 && index + Math.max(...offsets) < layers.length;
+  const picked = layers.findIndex((l) => l.id === request.layerId);
+  const base = picked >= 0 && fits(picked) ? picked : layers.findIndex((_, i) => fits(i));
+  if (base < 0) return { kind: "refused", reason: "too_few_layers" };
+  const box = membersBox(doc, members);
+  if (!box) return { kind: "refused", reason: "no_variant" };
+  return {
+    kind: "place",
+    command: {
+      command: "object.place",
+      args: {
+        project: request.projectId,
+        item: itemId,
+        layer: layers[base]!.id,
+        place: { x: Math.round((request.x - (box.minX + box.width / 2)) * 100) / 100, y: Math.round((request.y - (box.minY + box.height / 2)) * 100) / 100 },
       },
     },
   };

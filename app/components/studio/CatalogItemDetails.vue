@@ -28,7 +28,16 @@
     </div>
 
     <TagInput :model-value="tags" @update:model-value="setTags" />
-    <VariantEditor :item-id="item.id" />
+    <section v-if="item.itemKind === 'object'" class="flex flex-col gap-1" data-testid="object-members">
+      <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("objects.members") }}</h3>
+      <ul class="flex flex-col gap-1">
+        <li v-for="m in members" :key="m.id" class="flex items-center gap-2 rounded-md border bg-card px-2 py-1 text-sm">
+          <span class="min-w-0 flex-1 truncate">{{ m.name }}</span>
+          <span class="text-xs text-muted-foreground tabular-nums">{{ $t("objects.memberAt", { x: round(m.dx), y: round(m.dy) }) }}</span>
+        </li>
+      </ul>
+    </section>
+    <VariantEditor v-else :item-id="item.id" />
   </section>
 </template>
 
@@ -51,12 +60,23 @@ const maskStyle = computed(() => {
   return { maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain", WebkitMaskSize: "contain" };
 });
 
+/** The parts of a catalog object, in layer order, with the name of the catalog part each one is. */
+const members = computed(() =>
+  Object.values(studio.doc.catalogObjectMembers)
+    .filter((m) => m.objectId === props.itemId)
+    .sort((a, b) => a.layerOffset - b.layerOffset || a.id.localeCompare(b.id))
+    .map((m) => ({ ...m, name: studio.doc.catalogItems[m.itemId]?.name ?? m.itemId })),
+);
+
 const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
 
 function rename(): void {
   const next = name.value.trim();
   if (next === "") name.value = item.value?.name ?? "";
-  else if (next !== item.value?.name) void quiet(studio.run([{ command: "catalog.update_part", args: { id: props.itemId, name: next } }]));
+  else if (next !== item.value?.name) {
+    const command = item.value?.itemKind === "object" ? "catalog.update_object" : "catalog.update_part";
+    void quiet(studio.run([{ command, args: { id: props.itemId, name: next } }]));
+  }
 }
 
 function setTags(next: string[]): void {
