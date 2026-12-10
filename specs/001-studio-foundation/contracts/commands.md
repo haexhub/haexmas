@@ -37,7 +37,7 @@ Teilbefehle zur **Platzierung** teilen sich eine Angabe `place`: entweder `{ x, 
 | Befehl | Wirkung | Akteure | Eingabe (Kern) |
 |---|---|---|---|
 | catalog.seed_defaults | change | both | keine; legt die mitgelieferten Materialien und Farben an, wenn der Katalog noch leer ist |
-| catalog.create_part | change | both | `name`, `tags?`, genau eine Quelle: `svgPath` (mit `viewBox?`), `polygon`, `rings`, `shape` (`rect`, `ellipse`, `polygon` mit `sides`: ein regelmäßiges Vieleck, einbeschrieben in die Ellipse aus `width` und `height`, sein Umriss kann also kleiner sein), `origin` (`source?`, `author?`, `license?`), `maxDeviation?`, `variant?` (erste Ausführung) |
+| catalog.create_part | change | both | `name`, `tags?`, genau eine Quelle: `svgPath` (mit `viewBox?`), `polygon`, `rings`, `shape` (`rect`, `ellipse`, `polygon` mit `sides`: ein Vieleck mit gleichmäßig nach Winkel verteilten Ecken auf der Ellipse aus `width` und `height`, sein Umriss kann also kleiner sein), `origin` (`source?`, `author?`, `license?`), `maxDeviation?`, `variant?` (erste Ausführung) |
 | catalog.update_part | change | both | `id`, `name?`, `contour?` (ersetzt die Kontur, erhöht die Revision), `origin?` |
 | catalog.promote | change | both | `part` oder `object` aus dem Projekt, `name?`, `tags?` |
 | catalog.create_object | change | both | `name`, `tags?`, `members` (`item`, `variant`, Platzierung relativ), `anchor?` |
