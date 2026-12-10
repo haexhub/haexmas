@@ -63,6 +63,8 @@
           <TagInput :model-value="part.tags" @update:model-value="(tags: string[]) => update({ tags })" />
         </section>
 
+        <TemplatePanel :part="part" />
+
         <section class="flex flex-col items-start gap-1">
           <ShadcnButton v-if="stale" variant="secondary" size="sm" @click="refresh">{{ $t("property.refresh") }}</ShadcnButton>
           <ShadcnButton variant="ghost" size="sm" @click="actions.requestReplace(part.id)">{{ $t("property.replace") }}</ShadcnButton>
