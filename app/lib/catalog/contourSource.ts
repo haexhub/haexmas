@@ -30,7 +30,7 @@ export const contourFields: Record<string, Schema> = {
   },
   shape: {
     type: "object",
-    description: "A basic shape: rect, ellipse, or a regular polygon with `sides` corners that is inscribed in the ellipse of the given width and height.",
+    description: "A basic shape: rect, ellipse, or a polygon with `sides` corners evenly spaced by angle on the ellipse of the given width and height.",
     required: ["kind", "width", "height"],
     properties: {
       kind: { type: "string", enum: ["rect", "ellipse", "polygon"], description: "rect, ellipse or polygon." },

@@ -6,7 +6,7 @@ export type ShapeSpec = {
   kind: "rect" | "ellipse" | "polygon";
   width: number;
   height: number;
-  /** Only for `polygon`: a regular polygon with this many corners, inscribed in the ellipse of the given size. */
+  /** Only for `polygon`: this many corners, evenly spaced by angle on the ellipse of the given size. */
   sides?: number;
 };
 
