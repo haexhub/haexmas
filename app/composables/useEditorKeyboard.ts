@@ -1,5 +1,5 @@
 import { useEventListener } from "@vueuse/core";
-import { deleteCommands, duplicateCommands, nudgeCommands } from "~/lib/studio/partEdits";
+import { nudgeCommands } from "~/lib/studio/partEdits";
 import { isTypingTarget, keyAction } from "~/lib/studio/keymap";
 import { selectableId } from "~/lib/studio/selection";
 
@@ -16,11 +16,8 @@ export function useEditorKeyboard(options: { projectId: Ref<string>; cancel: () 
   const selectedParts = () =>
     Object.values(studio.doc.parts).filter((p) => p.projectId === options.projectId.value && studio.selection.some((id) => id === p.id || id === p.objectId));
 
-  async function copiesOf(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
-    const out = await studio.run(duplicateCommands(ids), options.projectId.value).catch(() => undefined);
-    if (out) studio.select(out.results.flatMap((r) => r.ids));
-  }
+  const actions = usePartActions(options.projectId);
+  const copiesOf = (ids: string[]) => (ids.length > 0 ? actions.duplicate(ids) : Promise.resolve());
 
   useEventListener(window, "keydown", (event: KeyboardEvent) => {
     const parts = selectedParts();
@@ -42,7 +39,7 @@ export function useEditorKeyboard(options: { projectId: Ref<string>; cancel: () 
         if (!options.cancel()) studio.select([]);
         break;
       case "delete":
-        void studio.run(deleteCommands(parts.map((p) => p.id)), scope).then(() => studio.select([])).catch(() => undefined);
+        void actions.remove(parts.map((p) => p.id));
         break;
       case "duplicate":
         void copiesOf(parts.map((p) => p.id));

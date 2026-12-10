@@ -1,0 +1,46 @@
+/**
+ * What the interface lets a person do, and which command each action runs (FR-040, SC-003). `coverage.test.ts`
+ * compares this list with the command registry and checks that each file named here really sends the command.
+ */
+export interface UiAction {
+  /** What the person does, in a few words. */
+  action: string;
+  command: string;
+  /** Source files (from the repository root) in which the command is sent. */
+  files: string[];
+}
+
+export const UI_ACTIONS: UiAction[] = [
+  { action: "Undo and redo from the buttons, the keys and the history panel", command: "history.undo", files: ["app/stores/studio.ts", "app/components/studio/HistoryPanel.vue", "app/composables/useAgentNotice.ts"] },
+  { action: "Redo from the buttons, the keys and the history panel", command: "history.redo", files: ["app/stores/studio.ts", "app/lib/history/jump.ts"] },
+  { action: "Default materials and colors on first start", command: "catalog.seed_defaults", files: ["app/lib/studio/services.ts"] },
+  { action: "Create a catalog part by hand or by SVG import", command: "catalog.create_part", files: ["app/components/studio/ShapeBuilder.vue"] },
+  { action: "Rename a catalog part", command: "catalog.update_part", files: ["app/components/studio/CatalogItemDetails.vue"] },
+  { action: "Delete a catalog part", command: "catalog.delete_item", files: ["app/components/studio/CatalogItemDetails.vue"] },
+  { action: "Take a part of a project into the catalog", command: "catalog.promote", files: ["app/composables/usePartActions.ts"] },
+  { action: "Create a color", command: "color.create", files: ["app/components/studio/ColorSwatch.vue"] },
+  { action: "Add a variant to a catalog part", command: "variant.create", files: ["app/components/studio/VariantEditor.vue"] },
+  { action: "Change material, color or size of a variant", command: "variant.update", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Delete a variant", command: "variant.delete", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Add a source with a price to a variant", command: "source.add", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Change a source", command: "source.update", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Delete a source", command: "source.delete", files: ["app/components/studio/VariantRow.vue"] },
+  { action: "Tag a catalog part", command: "tag.add", files: ["app/components/studio/CatalogItemDetails.vue"] },
+  { action: "Take a tag off a catalog part", command: "tag.remove", files: ["app/components/studio/CatalogItemDetails.vue"] },
+  { action: "Create a layer", command: "layer.create", files: ["app/components/studio/PartList.vue"] },
+  { action: "Rename a layer, change its thickness or gap, show or hide it", command: "layer.update", files: ["app/components/studio/LayerEditor.vue", "app/components/studio/PartList.vue"] },
+  { action: "Drag layers into another order", command: "layer.reorder", files: ["app/components/studio/PartList.vue"] },
+  { action: "Delete a layer", command: "layer.delete", files: ["app/components/studio/LayerEditor.vue"] },
+  { action: "Drop a catalog part into the view or press its plus button", command: "part.place", files: ["app/lib/studio/placeFromCatalog.ts"] },
+  { action: "Move, scale, rotate, mirror, change layer, variant or thickness; rename; tag", command: "part.update", files: ["app/lib/studio/partEdits.ts", "app/components/studio/PropertyPanel.vue", "app/composables/usePartActions.ts"] },
+  { action: "Duplicate parts", command: "part.duplicate", files: ["app/lib/studio/partEdits.ts"] },
+  { action: "Delete parts", command: "part.delete", files: ["app/lib/studio/partEdits.ts"] },
+  { action: "Lock or release parts (only the user can)", command: "part.lock", files: ["app/components/studio/PartList.vue"] },
+  { action: "Refresh a part from the catalog", command: "part.refresh", files: ["app/components/studio/PropertyPanel.vue"] },
+  { action: "Replace a part with another catalog part", command: "part.replace", files: ["app/composables/usePartActions.ts"] },
+  { action: "Create a project", command: "project.create", files: ["app/pages/index.vue"] },
+  { action: "Change grid and step sizes of a project", command: "project.set_settings", files: ["app/components/studio/StudioToolbar.vue"] },
+];
+
+/** Commands only the user can run, because the contract says so (contracts/commands.md): the one allowed gap in the other direction. */
+export const USER_ONLY_COMMANDS = ["part.lock"];

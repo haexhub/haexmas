@@ -41,7 +41,10 @@
     "gridSettings": "Raster und Schritte",
     "grid": "Raster (mm)",
     "stepSmall": "Kleiner Schritt (mm)",
-    "stepLarge": "Großer Schritt (mm)"
+    "stepLarge": "Großer Schritt (mm)",
+    "properties": "Eigenschaften",
+    "checks": "Prüfungen",
+    "checksSoon": "Die Prüfungen kommen mit einer späteren Aufgabe."
   },
   "parts": {
     "layers": "Ebenen",
@@ -165,5 +168,54 @@
   "agent": {
     "changedParts": "{name} hat {n} Teil geändert | {name} hat {n} Teile geändert",
     "changed": "{name} hat etwas geändert"
+  },
+  "property": {
+    "nothing": "Wähle ein Teil in der Ansicht oder in der Liste.",
+    "many": "{n} Teile ausgewählt",
+    "placement": "Platzierung",
+    "x": "x (mm)",
+    "y": "y (mm)",
+    "size": "Größe",
+    "rotation": "Drehung (°)",
+    "mirror": "Spiegeln",
+    "anchor": "Ankerpunkt",
+    "anchorAt": "Ankerpunkt {x} / {y}",
+    "build": "Aufbau",
+    "variant": "Ausführung",
+    "layer": "Ebene",
+    "thickness": "Dicke (mm)",
+    "layerThickness": "Wie Ebene",
+    "depthOffset": "Tiefenversatz (mm)",
+    "refresh": "Aus dem Katalog aktualisieren",
+    "replace": "Durch anderes Katalogteil ersetzen",
+    "promote": "In den Katalog übernehmen",
+    "promoted": "„{name}“ ist jetzt im Katalog.",
+    "duplicate": "Duplizieren",
+    "delete": "Löschen",
+    "badNumber": "Eine Zahl eingeben.",
+    "min": "mindestens {size} mm",
+    "max": "höchstens {size} mm",
+    "sizeOutside": "Diese Größe bietet die Ausführung nicht an. Sie wird gespeichert und in den Prüfungen gemeldet.",
+    "replaceTitle": "Durch anderes Katalogteil ersetzen",
+    "replaceHint": "Position, Größe und Drehung bleiben. Wähle die Ausführung des neuen Teils."
+  },
+  "history": {
+    "title": "Verlauf",
+    "empty": "Noch nichts geändert.",
+    "agent": "{name} (Agent)",
+    "user": "Du",
+    "template": "Vorlage"
+  },
+  "layers": {
+    "add": "Ebene hinzufügen",
+    "newName": "Ebene {n}",
+    "edit": "Ebene bearbeiten",
+    "gap": "Abstand (mm)",
+    "partsGoTo": "{n} Teile auf der Ebene",
+    "moveTo": "Auf „{name}“ verschieben",
+    "deleteParts": "Mit der Ebene löschen",
+    "lastLayer": "Es gibt keine andere Ebene: die Teile werden mit gelöscht.",
+    "delete": "Ebene löschen",
+    "dragHint": "Ebenen ziehen, um sie zu ordnen; Teile auf eine Ebene ziehen, um sie zu verschieben."
   }
 }
