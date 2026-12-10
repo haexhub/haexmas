@@ -1,0 +1,648 @@
+{
+ "colors": {
+  "c1": {
+   "id": "c1",
+   "name": "Natur",
+   "value": "#d9b27c",
+   "transparency": "opaque"
+  }
+ },
+ "materials": {
+  "m1": {
+   "id": "m1",
+   "name": "Birke",
+   "kind": "Sperrholz",
+   "colorId": "c1",
+   "defaultThickness": 4,
+   "sheetWidth": null,
+   "sheetHeight": null,
+   "minWeb": null
+  },
+  "m2": {
+   "id": "m2",
+   "name": "Acryl",
+   "kind": "Acryl",
+   "colorId": "c1",
+   "defaultThickness": 3,
+   "sheetWidth": 100,
+   "sheetHeight": 100,
+   "minWeb": null
+  }
+ },
+ "catalogItems": {},
+ "catalogItemTags": {},
+ "variantSources": {},
+ "catalogObjectMembers": {},
+ "templateInstances": {},
+ "objects": {},
+ "catalogVariants": {
+  "v1": {
+   "id": "v1",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m1",
+   "colorId": null,
+   "sizeMode": "free",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": []
+  },
+  "v-fixed": {
+   "id": "v-fixed",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m1",
+   "colorId": null,
+   "sizeMode": "fixed",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": [
+    [
+     20,
+     20
+    ],
+    [
+     40,
+     40
+    ]
+   ]
+  },
+  "v-acryl": {
+   "id": "v-acryl",
+   "itemId": "i1",
+   "position": 0,
+   "materialId": "m2",
+   "colorId": null,
+   "sizeMode": "free",
+   "sizeMinW": null,
+   "sizeMinH": null,
+   "sizeMaxW": null,
+   "sizeMaxH": null,
+   "sizes": []
+  }
+ },
+ "projects": {
+  "p1": {
+   "id": "p1",
+   "name": "Prüfstand",
+   "boundsW": 300,
+   "boundsH": 200,
+   "minWeb": 1.5,
+   "stepSmall": 0.5,
+   "stepLarge": 5,
+   "grid": 5
+  }
+ },
+ "layers": {
+  "l1": {
+   "id": "l1",
+   "projectId": "p1",
+   "name": "Hinten",
+   "position": 0,
+   "thickness": 4,
+   "gap": 0,
+   "visible": true
+  },
+  "l2": {
+   "id": "l2",
+   "projectId": "p1",
+   "name": "Vorn",
+   "position": 1,
+   "thickness": 4,
+   "gap": 0,
+   "visible": true
+  }
+ },
+ "parts": {
+  "wall": {
+   "id": "wall",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l1",
+   "catalogItemId": "i1",
+   "variantId": "v1",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40,
+         0
+        ],
+        [
+         40,
+         30
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m1",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Wand",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 100,
+   "y": 0,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "next": {
+   "id": "next",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l1",
+   "catalogItemId": "i1",
+   "variantId": "v1",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40,
+         0
+        ],
+        [
+         40,
+         30
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m1",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Daneben, berührt",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 140,
+   "y": 0,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "frame": {
+   "id": "frame",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l1",
+   "catalogItemId": "i1",
+   "variantId": "v1",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         60,
+         0
+        ],
+        [
+         60,
+         60
+        ],
+        [
+         0,
+         60
+        ]
+       ]
+      },
+      {
+       "points": [
+        [
+         10,
+         10
+        ],
+        [
+         50,
+         10
+        ],
+        [
+         50,
+         50
+        ],
+        [
+         10,
+         50
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m1",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Rahmen",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 200,
+   "y": 10,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "front": {
+   "id": "front",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l2",
+   "catalogItemId": "i1",
+   "variantId": "v1",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         20,
+         0
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m1",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Vorn über der Wand",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 100,
+   "y": 10,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "sheet": {
+   "id": "sheet",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l1",
+   "catalogItemId": "i1",
+   "variantId": "v-acryl",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         90,
+         0
+        ],
+        [
+         90,
+         20
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m2",
+     "name": "Acryl",
+     "kind": "Acryl",
+     "thickness": 3,
+     "sheet": {
+      "width": 100,
+      "height": 100
+     }
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "free"
+    }
+   },
+   "name": "Passt auf die Platte",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 150,
+   "y": 150,
+   "rotation": 0,
+   "scaleX": 1,
+   "scaleY": 1,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  },
+  "sized": {
+   "id": "sized",
+   "projectId": "p1",
+   "objectId": null,
+   "layerId": "l1",
+   "catalogItemId": "i1",
+   "variantId": "v-fixed",
+   "catalogRevision": 1,
+   "fassung": {
+    "contour": {
+     "rings": [
+      {
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         20,
+         0
+        ],
+        [
+         20,
+         20
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      }
+     ]
+    },
+    "material": {
+     "id": "m1",
+     "name": "Birke",
+     "kind": "Sperrholz",
+     "thickness": 4
+    },
+    "color": {
+     "id": "c1",
+     "name": "Natur",
+     "value": "#d9b27c",
+     "transparency": "opaque"
+    },
+    "size": {
+     "mode": "fixed",
+     "sizes": [
+      [
+       20,
+       20
+      ],
+      [
+       40,
+       40
+      ]
+     ]
+    }
+   },
+   "name": "Angebotene Größe",
+   "tags": [],
+   "ownThickness": null,
+   "depthOffset": 0,
+   "anchorX": 0.5,
+   "anchorY": 0,
+   "x": 250,
+   "y": 100,
+   "rotation": 0,
+   "scaleX": 2,
+   "scaleY": 2,
+   "mirror": false,
+   "pose": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "visible": true,
+   "locked": false,
+   "templateInstanceId": null,
+   "templateRole": null,
+   "origin": {
+    "kind": "hand"
+   }
+  }
+ }
+}

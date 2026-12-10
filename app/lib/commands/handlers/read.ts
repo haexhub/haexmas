@@ -1,3 +1,5 @@
+import { CHECK_KINDS } from "~/lib/checks/types";
+import { checkProject } from "~/lib/checks/run";
 import { readProject } from "~/lib/document/projectView";
 import { listTemplates } from "~/lib/templates/template";
 import "~/lib/templates/schwibbogen";
@@ -47,6 +49,33 @@ export function readCommands(all: () => readonly CommandDef[]): CommandDef[] {
           ids: [project.id],
           summary: `Project "${project.name}": ${view.layers.length} layers, ${view.totalParts} parts${view.nextOffset !== undefined ? ` (showing ${view.parts.length}, next offset ${view.nextOffset})` : ""}`,
           data: view,
+        };
+      },
+    },
+    {
+      name: "checks.run",
+      effect: "read",
+      actors: "both",
+      description: {
+        de: "Prüft ein Projekt auf Fehler, die die Fertigung verhindern, und auf Hinweise; liefert Befunde mit Teil, Stelle in mm und Erklärung",
+        en: "Checks a project for problems that stop it from being made, and for hints; answers findings with part, place in mm and an explanation",
+      },
+      input: {
+        type: "object",
+        required: ["project"],
+        properties: {
+          project: { type: "string", description: "Id of the project." },
+          kinds: { type: "array", items: { type: "string", enum: [...CHECK_KINDS] }, description: "Only these kinds of checks. Default: all." },
+        },
+      },
+      run(draft, args: { project: string; kinds?: string[] }) {
+        const project = findProject(draft, args.project);
+        const result = checkProject(draft, project.id, args.kinds);
+        const errors = result.findings.filter((f) => f.severity === "error").length;
+        return {
+          ids: result.findings.map((f) => f.itemId),
+          summary: result.findings.length === 0 ? "No problems found" : `${errors} errors, ${result.findings.length - errors} hints`,
+          data: result,
         };
       },
     },
