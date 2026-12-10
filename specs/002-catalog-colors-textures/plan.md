@@ -45,7 +45,7 @@ Eine Ausführung führt künftig eine Liste von Farben statt einer einzigen (neu
 - `effectiveColor` und `ItemView` ([search.ts:107](app/lib/catalog/search.ts#L107)): alle Farben der Ausführungen, und der Filter trifft, wenn irgendeine passt.
 - `SceneItem` ([scene.ts](app/lib/render/scene.ts)) und die Zeichnung in [StudioCanvas.vue:33](app/components/studio/StudioCanvas.vue#L33): Textur als Muster über dem Grundton.
 - Oberfläche: `ColorSwatch.vue` (Textur im Formular „Neue Farbe“ und im Farbpunkt), `ColorManager.vue` (Textur je Farbe), `VariantPicker.vue` und `planPlace` ([placeFromCatalog.ts:44](app/lib/studio/placeFromCatalog.ts#L44)) mit Ausführung × Farbe, `PropertyPanel.vue` (Farbwahl am Teil), `ObjectComposer.vue` (Farbe je Teil), `CatalogPanel.vue` (Kachel mit Farbe und Textur statt Silhouette).
-- `defaults.ts` (Holzfarben bekommen eine Textur, nur beim Seeden), `materialList.ts` (Stückliste nennt die Textur), Datenbank (Migration 0001, `store.ts`, `types.ts`, Manifest).
+- `defaults.ts` (Holzfarben bekommen eine Textur, nur beim Seeden), `materialList.ts` (Materialliste für Agenten nennt die Textur), Datenbank (Migration 0001, `store.ts`, `types.ts`, Manifest).
 
 **New**
 - `app/lib/render/textures.ts`: die feste Liste der Muster mit Name, Muster und Größe. Es gibt noch nichts Vergleichbares (Suche nach „texture“ und „pattern“ ergab nur den SVG-Import).
@@ -155,7 +155,7 @@ DESIGN.md                                   # Zeilen für ColorDot, TexturePicke
 3. Befehle und Fassung ("Extended" aus Reuse, samt Aufrufern), Revisionserhöhung, Prüfung, Suche, Werkzeuge, `uiActions`.
 4. Zeichnung: `scene.ts`, `preview.ts` (mit Verzicht auf Muster bei Überschreitung), `tilePicture.ts`.
 5. Oberfläche in der Reihenfolge der Bausteine: `ColorDot`, `TexturePicker`, `VariantColors`, dann die erweiterten Komponenten und `DESIGN.md`.
-6. Standardfarben mit Textur, Stückliste, Beispielprojekte prüfen (SC-007), Quickstart durchgehen.
+6. Standardfarben mit Textur, Materialliste, Beispielprojekte prüfen (SC-007), Quickstart durchgehen.
 
 ## Complexity Tracking
 
