@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full min-h-0 flex-col gap-2 p-2" data-testid="catalog-panel">
+  <div :class="variant === 'page' ? 'flex min-h-min flex-col gap-2 p-2' : 'flex h-full min-h-0 flex-col gap-2 p-2'" data-testid="catalog-panel">
     <UiInput v-model="catalog.query" :label="$t('catalog.search')" clearable />
     <TagInput v-model="catalog.tags" :placeholder="$t('catalog.filterTags')" />
     <div :class="variant === 'page' ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-1 gap-2'">
@@ -8,7 +8,7 @@
       <UiSelect v-model="originModel" :options="originOptions" :label="$t('catalog.origin')" />
     </div>
 
-    <ShadcnScrollArea class="min-h-0 flex-1">
+    <ShadcnScrollArea :class="variant === 'page' ? 'min-h-72 flex-1' : 'min-h-0 flex-1'">
       <div v-if="studio.phase !== 'ready'" class="grid grid-cols-2 gap-2">
         <ShadcnSkeleton v-for="n in 4" :key="n" class="h-28 w-full" />
       </div>
@@ -33,9 +33,19 @@
           </div>
           <div class="truncate text-sm font-medium">{{ item.name }}</div>
           <div class="truncate text-xs text-muted-foreground tabular-nums">{{ $t("catalog.size", { w: round(item.dimensions.width), h: round(item.dimensions.height) }) }}</div>
-          <div class="flex min-h-4 flex-wrap items-center gap-1">
-            <ColorDot v-for="(c, i) in colorsOf(item)" :key="i" :value="c" size="sm" />
-            <ShadcnBadge v-for="tag in item.tags.slice(0, 2)" :key="tag" variant="secondary" class="bg-muted px-1.5 py-0 text-[10px] text-muted-foreground">{{ tag }}</ShadcnBadge>
+          <div class="flex min-h-4 items-center gap-1 overflow-hidden" data-testid="tile-colors">
+            <ColorDot v-for="c in shown(colorsOf(item), MAX_COLORS)" :key="c.value" :value="c.value" size="sm" />
+            <ShadcnBadge v-if="colorsOf(item).length > MAX_COLORS" variant="secondary" class="bg-muted px-1.5 py-0 text-[10px] text-muted-foreground" :title="restNames(colorsOf(item), MAX_COLORS)">
+              +{{ colorsOf(item).length - MAX_COLORS }}
+            </ShadcnBadge>
+          </div>
+          <div class="flex min-h-4 items-center gap-1 overflow-hidden" data-testid="tile-tags">
+            <ShadcnBadge v-for="tag in item.tags.slice(0, MAX_TAGS)" :key="tag" variant="secondary" class="min-w-0 bg-muted px-1.5 py-0 text-[10px] text-muted-foreground">
+              <span class="truncate">{{ tag }}</span>
+            </ShadcnBadge>
+            <ShadcnBadge v-if="item.tags.length > MAX_TAGS" variant="secondary" class="shrink-0 bg-muted px-1.5 py-0 text-[10px] text-muted-foreground" :title="item.tags.slice(MAX_TAGS).join(', ')">
+              +{{ item.tags.length - MAX_TAGS }}
+            </ShadcnBadge>
           </div>
           <UiButtonIcon
             v-if="variant === 'compact'"
@@ -83,8 +93,18 @@ const tileStyle = (id: string) => {
   const mask = previewMask(studio.doc.catalogItems[id]?.preview ?? "");
   return { maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain", WebkitMaskSize: "contain" };
 };
-const colorsOf = (item: ItemView): string[] =>
-  [...new Set(item.variants.flatMap((v) => v.colors.map((c) => c.value)))].slice(0, 5);
+/** How many colors and tags a tile shows before the rest becomes a "+N" badge. */
+const MAX_COLORS = 5;
+const MAX_TAGS = 2;
+type TileColor = { value: string; name: string };
+/** Every color of an item once, by value, in the order of its variants. */
+const colorsOf = (item: ItemView): TileColor[] => {
+  const seen = new Map<string, TileColor>();
+  for (const v of item.variants) for (const c of v.colors) if (!seen.has(c.value)) seen.set(c.value, { value: c.value, name: c.name });
+  return [...seen.values()];
+};
+const shown = (colors: TileColor[], max: number): TileColor[] => colors.slice(0, max);
+const restNames = (colors: TileColor[], from: number): string => colors.slice(from).map((c) => c.name).join(", ");
 
 function onDragStart(id: string, event: DragEvent): void {
   event.dataTransfer?.setData("application/x-haexmas-item", id);
