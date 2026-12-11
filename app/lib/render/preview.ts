@@ -3,6 +3,7 @@ import type { Doc, Kontur } from "~/lib/document/types";
 import type { Bounds } from "~/lib/geometry/contour";
 import { simplifyRing } from "~/lib/geometry/simplify";
 import { buildScene, contourToPath, type SceneItem } from "./scene";
+import { patternId, patternSvg } from "./textures";
 
 /**
  * The picture an agent gets from `get_preview` (contracts/tools.md, research R7): the front view
@@ -33,6 +34,11 @@ export interface Preview {
   items: { id: string; bbox: { minX: number; minY: number; maxX: number; maxY: number } }[];
   /** The largest distance in mm the drawn outline may be off from the true one; 0 when nothing was simplified. */
   simplifiedTo: number;
+  /**
+   * Only present when a part has a texture: `kept` when the patterns are drawn, `dropped` when the
+   * drawing was too large with them and shows the plain colors instead (FR-020).
+   */
+  textures?: "kept" | "dropped";
 }
 
 const bytes = (text: string): number => new TextEncoder().encode(text).length;
@@ -55,15 +61,23 @@ function draw(
   view: { x: number; y: number; width: number; height: number },
   tolerance: number,
   decimals: number,
+  withTextures: boolean,
 ): string {
   const flip = round(2 * view.y + view.height, 4);
+  const patterns = new Map<string, string>();
   const groups = layers
     .map((layer) => {
       const paths = layer.items
         .map((item) => {
           const d = contourToPath(simplified(item.contour, tolerance), decimals);
           const opacity = item.opacity === 1 ? "" : ` fill-opacity="${item.opacity}"`;
-          return `<path id="part-${escapeXml(item.id)}" d="${d}" fill="${escapeXml(item.color)}"${opacity} fill-rule="evenodd"/>`;
+          let fill = escapeXml(item.color);
+          if (withTextures && item.texture) {
+            const id = patternId(item.texture, item.color);
+            if (!patterns.has(id)) patterns.set(id, patternSvg(item.texture, item.color, id) ?? "");
+            fill = `url(#${id})`;
+          }
+          return `<path id="part-${escapeXml(item.id)}" d="${d}" fill="${fill}"${opacity} fill-rule="evenodd"/>`;
         })
         .join("");
       return `<g id="layer-${escapeXml(layer.id)}" data-name="${escapeXml(layer.name)}">${paths}</g>`;
@@ -73,6 +87,7 @@ function draw(
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${round(view.x, 4)} ${round(view.y, 4)} ${round(view.width, 4)} ${round(view.height, 4)}" ` +
     `width="${round(view.width, 2)}mm" height="${round(view.height, 2)}mm">` +
+    (patterns.size > 0 ? `<defs>${[...patterns.values()].join("")}</defs>` : "") +
     `<g transform="translate(0 ${flip}) scale(1 -1)">${groups}</g></svg>`
   );
 }
@@ -120,12 +135,19 @@ export function renderPreview(doc: Doc, projectId: string, options: PreviewOptio
     .map((layer) => ({ id: layer.id, name: layer.name, items: chosen.filter((item) => item.layerId === layer.id) }));
 
   const limit = options.maxBytes ?? PREVIEW_MAX_BYTES;
+  const textured = chosen.some((item) => item.texture);
   let svg = "";
   let used = 0;
+  let kept = true;
   for (const tolerance of TOLERANCES) {
     used = tolerance;
-    svg = draw(layers, view, tolerance, tolerance >= 2 ? 1 : 3);
+    svg = draw(layers, view, tolerance, tolerance >= 2 ? 1 : 3, true);
     if (bytes(svg) <= limit) break;
+  }
+  // Still too large: the patterns go before the drawing is refused (FR-020).
+  if (bytes(svg) > limit && textured) {
+    kept = false;
+    svg = draw(layers, view, used, used >= 2 ? 1 : 3, false);
   }
   if (bytes(svg) > limit) {
     throw new CommandError({
@@ -143,5 +165,6 @@ export function renderPreview(doc: Doc, projectId: string, options: PreviewOptio
       bbox: { minX: round(item.bounds.minX), minY: round(item.bounds.minY), maxX: round(item.bounds.maxX), maxY: round(item.bounds.maxY) },
     })),
     simplifiedTo: used,
+    ...(textured ? { textures: kept ? ("kept" as const) : ("dropped" as const) } : {}),
   };
 }
