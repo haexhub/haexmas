@@ -2,7 +2,8 @@
   <section v-if="item" class="flex flex-col gap-4 p-4" data-testid="catalog-details">
     <div class="flex items-start gap-3">
       <div class="size-24 shrink-0 rounded-lg border bg-card p-2 text-foreground">
-        <div class="size-full bg-current" :style="maskStyle" role="img" :aria-label="item.name" />
+        <img v-if="image" :src="image" :alt="item.name" class="size-full object-contain">
+        <div v-else class="size-full bg-current" :style="maskStyle" role="img" :aria-label="item.name" />
       </div>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <UiInput v-model="name" :label="$t('builder.name')" @blur="rename" @keydown.enter.prevent="rename" />
@@ -44,6 +45,7 @@
 <script setup lang="ts">
 import { tagsOf, tagKey } from "~/lib/catalog/tags";
 import { previewMask } from "~/lib/catalog/previewUrl";
+import { tileImage } from "~/lib/catalog/tileImage";
 
 const props = defineProps<{ itemId: string }>();
 const emit = defineEmits<{ deleted: [] }>();
@@ -55,6 +57,7 @@ const name = ref(item.value?.name ?? "");
 watch(() => item.value?.name, (v) => (name.value = v ?? ""));
 
 const round = (n: number) => Math.round(n * 10) / 10;
+const image = computed(() => tileImage(studio.doc, props.itemId));
 const maskStyle = computed(() => {
   const mask = previewMask(item.value?.preview ?? "");
   return { maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain", WebkitMaskSize: "contain" };

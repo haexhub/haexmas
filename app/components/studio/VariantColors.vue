@@ -6,7 +6,7 @@
     </div>
     <div class="flex min-h-7 flex-wrap items-center gap-1.5">
       <ShadcnBadge v-for="c in colors" :key="c.id" variant="secondary" class="gap-1.5 bg-muted py-0.5 pr-0.5 pl-2 text-foreground" :data-color-chip="c.id">
-        <ColorDot :value="c.value" size="sm" />
+        <ColorDot :value="c.value" :texture="c.texture" size="sm" />
         <span class="truncate">{{ c.name }}</span>
         <UiButtonIcon :label="$t('variants.removeColor', { name: c.name })" :icon="X" size="icon-sm" class="size-5" @click="remove(c.id)" />
       </ShadcnBadge>

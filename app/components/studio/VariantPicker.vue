@@ -8,7 +8,7 @@
       <ul class="flex flex-col gap-1">
         <li v-for="c in placing.pending.value.choices" :key="`${c.variant.id}:${c.color?.id ?? ''}`">
           <ShadcnButton variant="outline" class="w-full justify-start gap-2" :data-variant="c.variant.id" :data-color="c.color?.id" @click="placing.choose(c.variant.id, c.color?.id ?? null)">
-            <ColorDot :value="c.color?.value" />
+            <ColorDot :value="c.color?.value" :texture="c.color?.texture" />
             <span class="truncate">{{ label(c) }}</span>
           </ShadcnButton>
         </li>

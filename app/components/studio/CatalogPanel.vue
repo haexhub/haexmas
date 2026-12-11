@@ -29,12 +29,13 @@
           @click="onClick(item.id)"
         >
           <div class="flex h-20 items-center justify-center text-foreground">
-            <div class="size-full bg-current" :style="tileStyle(item.id)" role="img" :aria-label="item.name" />
+            <img v-if="imageOf(item.id)" :src="imageOf(item.id)!" :alt="item.name" class="size-full object-contain" draggable="false">
+            <div v-else class="size-full bg-current" :style="tileStyle(item.id)" role="img" :aria-label="item.name" />
           </div>
           <div class="truncate text-sm font-medium">{{ item.name }}</div>
           <div class="truncate text-xs text-muted-foreground tabular-nums">{{ $t("catalog.size", { w: round(item.dimensions.width), h: round(item.dimensions.height) }) }}</div>
           <div class="flex min-h-4 items-center gap-1 overflow-hidden" data-testid="tile-colors">
-            <ColorDot v-for="c in shown(colorsOf(item), MAX_COLORS)" :key="c.value" :value="c.value" size="sm" />
+            <ColorDot v-for="c in shown(colorsOf(item), MAX_COLORS)" :key="`${c.value}|${c.texture ?? ''}`" :value="c.value" :texture="c.texture" size="sm" />
             <ShadcnBadge v-if="colorsOf(item).length > MAX_COLORS" variant="secondary" class="bg-muted px-1.5 py-0 text-[10px] text-muted-foreground" :title="restNames(colorsOf(item), MAX_COLORS)">
               +{{ colorsOf(item).length - MAX_COLORS }}
             </ShadcnBadge>
@@ -65,6 +66,7 @@
 import { Plus } from "@lucide/vue";
 import type { ItemView } from "~/lib/catalog/search";
 import { previewMask } from "~/lib/catalog/previewUrl";
+import { tileImage } from "~/lib/catalog/tileImage";
 
 withDefaults(defineProps<{ variant?: "page" | "compact" }>(), { variant: "compact" });
 const emit = defineEmits<{ select: [itemId: string]; place: [itemId: string] }>();
@@ -89,6 +91,8 @@ const colorModel = bridge(toRef(catalog, "color"));
 const originModel = bridge(toRef(catalog, "origin"));
 
 const round = (n: number): number => Math.round(n * 10) / 10;
+/** The part in the color and texture of its first variant; without one (an object) the silhouette below. */
+const imageOf = (id: string) => tileImage(studio.doc, id);
 const tileStyle = (id: string) => {
   const mask = previewMask(studio.doc.catalogItems[id]?.preview ?? "");
   return { maskImage: mask, WebkitMaskImage: mask, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain", WebkitMaskSize: "contain" };
@@ -96,11 +100,11 @@ const tileStyle = (id: string) => {
 /** How many colors and tags a tile shows before the rest becomes a "+N" badge. */
 const MAX_COLORS = 5;
 const MAX_TAGS = 2;
-type TileColor = { value: string; name: string };
-/** Every color of an item once, by value, in the order of its variants. */
+type TileColor = { value: string; name: string; texture: string | null };
+/** Every color of an item once, by value and texture, in the order of its variants. */
 const colorsOf = (item: ItemView): TileColor[] => {
   const seen = new Map<string, TileColor>();
-  for (const v of item.variants) for (const c of v.colors) if (!seen.has(c.value)) seen.set(c.value, { value: c.value, name: c.name });
+  for (const v of item.variants) for (const c of v.colors) if (!seen.has(`${c.value}|${c.texture ?? ""}`)) seen.set(`${c.value}|${c.texture ?? ""}`, { value: c.value, name: c.name, texture: c.texture });
   return [...seen.values()];
 };
 const shown = (colors: TileColor[], max: number): TileColor[] => colors.slice(0, max);

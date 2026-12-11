@@ -118,7 +118,17 @@
     "opaque": "Opaque",
     "translucent": "Translucent",
     "clear": "Clear",
-    "create": "Create color"
+    "create": "Create color",
+    "texture": "Texture"
+  },
+  "textures": {
+    "wood-light": "Wood grain, light",
+    "wood-dark": "Wood grain, dark",
+    "veneer": "Veneer",
+    "wood-cross": "Cross grain",
+    "plywood": "Plywood",
+    "none": "None",
+    "unknown": "Unknown: {key}"
   },
   "variants": {
     "title": "Variants",
@@ -151,7 +161,11 @@
     "currency": "Currency",
     "url": "Link",
     "deleteSource": "Delete source",
-    "newShop": "New shop"
+    "newShop": "New shop",
+    "select": "Variant",
+    "count": "{shown} of {total} variants",
+    "resetFilters": "Reset filters",
+    "noMatch": "No variant matches the filters."
   },
   "common": {
     "cancel": "Cancel"

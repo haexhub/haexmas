@@ -118,7 +118,17 @@
     "opaque": "Deckend",
     "translucent": "Durchscheinend",
     "clear": "Klar",
-    "create": "Farbe anlegen"
+    "create": "Farbe anlegen",
+    "texture": "Textur"
+  },
+  "textures": {
+    "wood-light": "Holzmaserung hell",
+    "wood-dark": "Holzmaserung dunkel",
+    "veneer": "Furnier",
+    "wood-cross": "Maserung quer",
+    "plywood": "Sperrholz",
+    "none": "Keine",
+    "unknown": "Unbekannt: {key}"
   },
   "variants": {
     "title": "Ausführungen",
@@ -151,7 +161,11 @@
     "currency": "Währung",
     "url": "Link",
     "deleteSource": "Quelle löschen",
-    "newShop": "Neuer Shop"
+    "newShop": "Neuer Shop",
+    "select": "Ausführung",
+    "count": "{shown} von {total} Ausführungen",
+    "resetFilters": "Filter zurücksetzen",
+    "noMatch": "Keine Ausführung passt zu den Filtern."
   },
   "common": {
     "cancel": "Abbrechen"
