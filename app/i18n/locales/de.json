@@ -74,6 +74,11 @@
   "catalog": {
     "title": "Katalog",
     "search": "Suchen",
+    "tagRemove": "{tag} entfernen",
+    "tagSearch": "Tag suchen",
+    "tagSearchCreate": "Tag suchen oder neu anlegen",
+    "tagCreate": "„{tag}“ anlegen",
+    "tagsNone": "Kein Tag gefunden.",
     "tagsPlaceholder": "Tag hinzufügen",
     "filterTags": "Nach Tags filtern",
     "material": "Material",

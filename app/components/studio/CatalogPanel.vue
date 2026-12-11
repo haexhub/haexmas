@@ -1,7 +1,7 @@
 <template>
   <div :class="variant === 'page' ? 'flex min-h-min flex-col gap-2 p-2' : 'flex h-full min-h-0 flex-col gap-2 p-2'" data-testid="catalog-panel">
     <UiInput v-model="catalog.query" :label="$t('catalog.search')" clearable />
-    <TagInput v-model="catalog.tags" :placeholder="$t('catalog.filterTags')" />
+    <TagInput v-model="catalog.tags" :placeholder="$t('catalog.filterTags')" :create="false" />
     <div :class="variant === 'page' ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-1 gap-2'">
       <UiSelect v-model="materialModel" :options="materialOptions" :label="$t('catalog.material')" />
       <UiSelect v-model="colorModel" :options="colorOptions" :label="$t('catalog.color')" />
