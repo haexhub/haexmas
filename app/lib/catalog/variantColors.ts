@@ -123,3 +123,20 @@ export function colorUsers(doc: Doc, colorId: string): CatalogItem[] {
   }
   return [...ids].flatMap((id) => (doc.catalogItems[id] ? [doc.catalogItems[id]!] : []));
 }
+
+/**
+ * The catalog items whose variants take the color of this material: variants that name no color of
+ * their own. Their picture changes when the color of the material does.
+ */
+export function materialUsers(doc: Doc, materialId: string): CatalogItem[] {
+  const ids = new Set<string>();
+  for (const variant of Object.values(doc.catalogVariants)) {
+    if (variant.materialId === materialId && ownVariantColors(doc, variant).length === 0) ids.add(variant.itemId);
+  }
+  return [...ids].flatMap((id) => (doc.catalogItems[id] ? [doc.catalogItems[id]!] : []));
+}
+
+/** Raises the revision of each item once, so parts placed from them offer a refresh (FR-016). */
+export function raiseRevisions(items: readonly CatalogItem[]): void {
+  for (const item of items) item.revision += 1;
+}

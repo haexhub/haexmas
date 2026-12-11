@@ -22,7 +22,7 @@ export const UI_ACTIONS: UiAction[] = [
   { action: "Create a material", command: "material.create", files: ["app/components/studio/MaterialManager.vue"] },
   { action: "Change name, kind, color, default thickness, sheet format or minimum web of a material", command: "material.update", files: ["app/components/studio/MaterialRow.vue"] },
   { action: "Delete a material", command: "material.delete", files: ["app/components/studio/MaterialRow.vue"] },
-  { action: "Change name, value or transparency of a color", command: "color.update", files: ["app/components/studio/ColorManager.vue"] },
+  { action: "Change name, value, transparency or texture of a color", command: "color.update", files: ["app/components/studio/ColorManager.vue"] },
   { action: "Delete a color", command: "color.delete", files: ["app/components/studio/ColorManager.vue"] },
   { action: "Create a color", command: "color.create", files: ["app/components/studio/ColorSwatch.vue"] },
   { action: "Add a variant to a catalog part", command: "variant.create", files: ["app/components/studio/VariantEditor.vue"] },

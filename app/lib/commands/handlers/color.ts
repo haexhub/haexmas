@@ -3,6 +3,8 @@ import { removeRow } from "~/lib/document/rows";
 import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
 import type { Schema } from "../schema";
+import { colorUsers, raiseRevisions } from "~/lib/catalog/variantColors";
+import { textureKeys, textureList } from "~/lib/render/textures";
 import { findColor, inUse, text } from "./args";
 
 const TRANSPARENCY = ["opaque", "translucent", "clear"] as const satisfies readonly Transparency[];
@@ -16,6 +18,18 @@ const transparency: Schema = {
   description: "How much one sees through the material: opaque, translucent or clear.",
   enum: [...TRANSPARENCY],
 };
+
+const texture: Schema = {
+  type: "string",
+  description: `Bundled texture drawn over the color: ${textureList.map((t) => `${t.key} (${t.name.en})`).join(", ")}. The color stays the base tone.`,
+  enum: [...textureKeys],
+};
+const clearTexture: Schema = { type: "boolean", description: "Remove the texture. Not together with texture." };
+
+function checkTexture(raw: string): string {
+  if (!textureKeys.includes(raw)) throw invalid(`There is no texture "${raw}".`, "args.texture", [...textureKeys]);
+  return raw;
+}
 
 function checkValue(raw: string): string {
   if (!HEX.test(raw)) throw invalid(`value must be a color written as #rrggbb, got "${raw}".`, "args.value");
@@ -36,11 +50,11 @@ export const colorCommands: CommandDef[] = [
     effect: "change",
     actors: "both",
     description: { de: "Legt eine Farbe im Katalog an", en: "Creates a color in the catalog" },
-    input: { type: "object", required: ["name", "value", "transparency"], properties: { name, value, transparency } },
-    run(draft, args: { name: string; value: string; transparency: Transparency }, ctx) {
+    input: { type: "object", required: ["name", "value", "transparency"], properties: { name, value, transparency, texture } },
+    run(draft, args: { name: string; value: string; transparency: Transparency; texture?: string }, ctx) {
       const colorName = checkName(draft, args.name);
       const colorId = ctx.newId();
-      draft.colors[colorId] = { id: colorId, name: colorName, value: checkValue(args.value), transparency: args.transparency, texture: null };
+      draft.colors[colorId] = { id: colorId, name: colorName, value: checkValue(args.value), transparency: args.transparency, texture: args.texture === undefined ? null : checkTexture(args.texture) };
       return { ids: [colorId], summary: `Color "${colorName}" created` };
     },
   },
@@ -49,18 +63,34 @@ export const colorCommands: CommandDef[] = [
     effect: "change",
     actors: "both",
     description: {
-      de: "Ändert eine Farbe; Teile in Projekten behalten ihre Fassung, bis sie aktualisiert werden",
-      en: "Changes a color; parts in projects keep their copy until they are refreshed",
+      de: "Ändert eine Farbe; Katalogteile, die sie führen, bekommen eine neue Revision, Teile in Projekten behalten ihre Fassung, bis sie aktualisiert werden",
+      en: "Changes a color; the catalog parts that have it get a new revision, parts in projects keep their copy until they are refreshed",
     },
-    input: { type: "object", required: ["id"], properties: { id, name, value, transparency } },
-    run(draft, args: { id: string; name?: string; value?: string; transparency?: Transparency }) {
+    input: { type: "object", required: ["id"], properties: { id, name, value, transparency, texture, clearTexture } },
+    run(draft, args: { id: string; name?: string; value?: string; transparency?: Transparency; texture?: string; clearTexture?: boolean }) {
       const color = findColor(draft, args.id);
-      if (args.name === undefined && args.value === undefined && args.transparency === undefined) {
-        throw invalid("Give at least one field to change.", "args", ["name", "value", "transparency"]);
+      if (args.name === undefined && args.value === undefined && args.transparency === undefined && args.texture === undefined && !args.clearTexture) {
+        throw invalid("Give at least one field to change.", "args", ["name", "value", "transparency", "texture", "clearTexture"]);
       }
+      if (args.texture !== undefined && args.clearTexture) throw invalid("Use either texture or clearTexture, not both.", "args.clearTexture");
+      let looks = false;
       if (args.name !== undefined) color.name = checkName(draft, args.name, color.id);
-      if (args.value !== undefined) color.value = checkValue(args.value);
-      if (args.transparency !== undefined) color.transparency = args.transparency;
+      if (args.value !== undefined) {
+        const value = checkValue(args.value);
+        looks ||= value !== color.value;
+        color.value = value;
+      }
+      if (args.transparency !== undefined) {
+        looks ||= args.transparency !== color.transparency;
+        color.transparency = args.transparency;
+      }
+      if (args.texture !== undefined || args.clearTexture) {
+        const next = args.clearTexture ? null : checkTexture(args.texture!);
+        looks ||= next !== (color.texture || null);
+        color.texture = next;
+      }
+      // What the color looks like changed: the catalog parts that have it offer their copies a refresh.
+      if (looks) raiseRevisions(colorUsers(draft, color.id));
       return { ids: [color.id], summary: `Color "${color.name}" changed` };
     },
   },

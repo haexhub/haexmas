@@ -44,7 +44,7 @@ export interface VariantView {
   id: string;
   material: { id: string; name: string; kind: string } | null;
   /** Every color the variant can be had in, the first one is used when none is chosen. */
-  colors: { id: string; name: string; value: string }[];
+  colors: { id: string; name: string; value: string; texture: string | null }[];
   size: { mode: "free" | "fixed"; min?: [number, number]; max?: [number, number]; sizes?: [number, number][] };
   lowestPrice: { amount: number; currency: string } | null;
   sources: number | SourceView[];
@@ -119,7 +119,7 @@ function variantView(doc: Doc, variant: CatalogVariant, sources: VariantSource[]
   return {
     id: variant.id,
     material: material ? { id: material.id, name: material.name, kind: material.kind } : null,
-    colors: variantColors(doc, variant).map((c) => ({ id: c.id, name: c.name, value: c.value })),
+    colors: variantColors(doc, variant).map((c) => ({ id: c.id, name: c.name, value: c.value, texture: c.texture || null })),
     size,
     lowestPrice: view(lowest),
     sources: full

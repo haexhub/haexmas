@@ -70,15 +70,15 @@ describe("searchCatalog", () => {
 
   it("lists every color of a variant in order, and a color filter finds an item by any of them (FR-003)", () => {
     const d = doc();
-    d.colors.rot = color({ id: "rot", name: "Rot", value: "#aa2222" });
+    d.colors.rot = color({ id: "rot", name: "Rot", value: "#aa2222", texture: "veneer" });
     d.catalogVariantColors["v3:rot"] = { id: "v3:rot", variantId: "v3", colorId: "rot", position: 0 };
     d.catalogVariantColors["v3:natur"] = { id: "v3:natur", variantId: "v3", colorId: "natur", position: 1 };
     expect(names(d, { color: "rot" })).toEqual(["Fachwerkhaus"]);
     expect(names(d, { color: "natur" })).toEqual(["Fachwerkhaus", "Tanne"]);
     const [haus] = searchCatalog(d, { ids: ["haus"] }).items;
     expect(haus!.variants[0]!.colors).toEqual([
-      { id: "rot", name: "Rot", value: "#aa2222" },
-      { id: "natur", name: "Natur", value: "#d9b27c" },
+      { id: "rot", name: "Rot", value: "#aa2222", texture: "veneer" },
+      { id: "natur", name: "Natur", value: "#d9b27c", texture: null },
     ]);
   });
 

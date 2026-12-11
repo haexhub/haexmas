@@ -44,7 +44,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     name: "read_project",
     title: { de: "Projekt lesen", en: "Read project" },
     description:
-      "Reads a project: build space, layers with depth, template instances, objects and parts with size, placement, material, color, lock and origin. " +
+      "Reads a project: build space, layers with depth, template instances, objects and parts with size, placement, material, color (with its texture), lock and origin. " +
       "depth overview (default) has no contour points; full adds them. A project that does not fit in one answer is cut to the first page: parts holds that page, totalParts the whole count, and nextOffset (offset of the next page) is set; ask again with it, or give limit and offset yourself.",
     inputSchema: {
       type: "object",
@@ -67,8 +67,8 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     title: { de: "Katalog durchsuchen", en: "Search catalog" },
     description:
       "Searches the catalog of parts and objects by words, tags, kind, material, color, origin, size and price. " +
-      "Answers a list without contour points; with depth full or ids the whole entry with its variants and sources. Every variant lists all colors it can be had in. " +
-      "Also answers all materials of the catalog: kind, color, transparency, default thickness, sheet format, minimum web, and how many variants and parts use each.",
+      "Answers a list without contour points; with depth full or ids the whole entry with its variants and sources. Every variant lists all colors it can be had in, each with its texture (null: plain). " +
+      "Also answers all materials of the catalog: kind, color (with texture), transparency, default thickness, sheet format, minimum web, and how many variants and parts use each.",
     inputSchema: {
       type: "object",
       properties: {
@@ -106,7 +106,7 @@ export const TOOL_DEFINITIONS: ManifestTool[] = [
     title: { de: "Vorschau abrufen", en: "Get preview" },
     description:
       "Returns the front view of a project as SVG text in millimetres, one group per layer from back to front, in the colors of the parts, " +
-      "with bounds and a box for each part. Use it to check your result. Not a raster image.",
+      "with bounds and a box for each part. Textures are drawn as patterns; when the drawing would be too large with them it shows plain colors and says textures: dropped (kept otherwise, absent when no part has a texture). Use it to check your result. Not a raster image.",
     inputSchema: {
       type: "object",
       properties: {
