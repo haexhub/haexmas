@@ -104,6 +104,7 @@
     "tooFewLayers": "“{name}” needs more layers than the project has. Create layers first."
   },
   "colors": {
+    "choose": "Choose a color",
     "new": "New color",
     "name": "Name",
     "value": "Color value (#rrggbb)",
@@ -119,6 +120,8 @@
     "add": "Add variant",
     "none": "No variant yet. A part without a variant cannot be placed.",
     "delete": "Delete variant",
+    "heading": "Variant {n}",
+    "sizes": "Sizes",
     "colorsCount": "{n} colors",
     "addColor": "Add color",
     "removeColor": "Remove {name}",

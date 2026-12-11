@@ -1,47 +1,50 @@
 <template>
-  <div class="flex flex-col gap-3 rounded-lg border bg-card p-3" :data-variant-row="variant.id">
-    <div class="flex items-center gap-2">
-      <UiSelect :model-value="variant.materialId" :options="materialOptions" :label="$t('catalog.material')" class="flex-1" @update:model-value="(m) => m && update({ material: m })" />
+  <article class="overflow-hidden rounded-xl border-2 bg-card shadow-sm" :data-variant-row="variant.id" :aria-label="$t('variants.heading', { n: index + 1 })">
+    <header class="flex items-center gap-2 border-b bg-muted px-3 py-2">
+      <h3 class="flex-1 text-sm font-semibold">{{ $t("variants.heading", { n: index + 1 }) }}</h3>
       <UiButtonDelete :label="$t('variants.delete')" @click="remove" />
-    </div>
+    </header>
 
-    <div class="flex flex-col gap-1">
-      <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("variants.colors") }}</h3>
-      <VariantColors :variant="variant" />
-    </div>
+    <div class="flex flex-col divide-y">
+      <section class="flex flex-col gap-4 p-3">
+        <UiSelect :model-value="variant.materialId" :options="materialOptions" :label="$t('catalog.material')" @update:model-value="(m) => m && update({ material: m })" />
+        <VariantColors :variant="variant" />
+      </section>
 
-    <div class="flex flex-col gap-2">
-      <ShadcnToggleGroup type="single" variant="outline" size="sm" :model-value="variant.sizeMode" class="justify-start" @update:model-value="setMode">
-        <ShadcnToggleGroupItem value="free">{{ $t("variants.sizeFree") }}</ShadcnToggleGroupItem>
-        <ShadcnToggleGroupItem value="fixed">{{ $t("variants.sizeFixed") }}</ShadcnToggleGroupItem>
-      </ShadcnToggleGroup>
-      <div v-if="variant.sizeMode === 'free'" class="grid grid-cols-4 gap-2">
-        <UiInput v-model="minW" :label="$t('variants.minWidth')" inputmode="decimal" @blur="applyFree" />
-        <UiInput v-model="minH" :label="$t('variants.minHeight')" inputmode="decimal" @blur="applyFree" />
-        <UiInput v-model="maxW" :label="$t('variants.maxWidth')" inputmode="decimal" @blur="applyFree" />
-        <UiInput v-model="maxH" :label="$t('variants.maxHeight')" inputmode="decimal" @blur="applyFree" />
-      </div>
-      <UiInput v-else v-model="fixed" :label="$t('variants.sizesList')" :error="sizeError" @blur="applyFixed" />
-      <p v-if="freeError" class="px-1 text-xs text-destructive" role="alert">{{ freeError }}</p>
-    </div>
+      <section class="flex flex-col gap-4 p-3">
+        <h4 class="text-xs font-semibold text-muted-foreground">{{ $t("variants.sizes") }}</h4>
+        <ShadcnToggleGroup type="single" variant="outline" size="sm" :model-value="variant.sizeMode" class="justify-start" @update:model-value="setMode">
+          <ShadcnToggleGroupItem value="free">{{ $t("variants.sizeFree") }}</ShadcnToggleGroupItem>
+          <ShadcnToggleGroupItem value="fixed">{{ $t("variants.sizeFixed") }}</ShadcnToggleGroupItem>
+        </ShadcnToggleGroup>
+        <div v-if="variant.sizeMode === 'free'" class="grid grid-cols-4 gap-x-3 gap-y-4">
+          <UiInput v-model="minW" :label="$t('variants.minWidth')" inputmode="decimal" @blur="applyFree" />
+          <UiInput v-model="minH" :label="$t('variants.minHeight')" inputmode="decimal" @blur="applyFree" />
+          <UiInput v-model="maxW" :label="$t('variants.maxWidth')" inputmode="decimal" @blur="applyFree" />
+          <UiInput v-model="maxH" :label="$t('variants.maxHeight')" inputmode="decimal" @blur="applyFree" />
+        </div>
+        <UiInput v-else v-model="fixed" :label="$t('variants.sizesList')" :error="sizeError" @blur="applyFixed" />
+        <p v-if="freeError" class="px-1 text-xs text-destructive" role="alert">{{ freeError }}</p>
+      </section>
 
-    <div class="flex flex-col gap-2">
-      <div class="flex items-center">
-        <h3 class="flex-1 text-xs font-semibold text-muted-foreground">{{ $t("variants.sources") }}</h3>
-        <ShadcnButton variant="ghost" size="sm" @click="addSource">{{ $t("variants.addSource") }}</ShadcnButton>
-      </div>
-      <p v-if="sources.length === 0" class="text-xs text-muted-foreground">{{ $t("variants.noSources") }}</p>
-      <ul v-else class="flex flex-col gap-2">
-        <li v-for="s in sources" :key="s.id" class="grid grid-cols-[1fr_6rem_5rem_auto] items-start gap-2" :data-source-row="s.id">
-          <UiInput :model-value="s.name ?? ''" :label="$t('variants.shop')" @change="(e: Event) => updateSource(s.id, { name: (e.target as HTMLInputElement).value })" />
-          <UiInput :model-value="priceText(s)" :label="$t('variants.price')" inputmode="decimal" @change="(e: Event) => setPrice(s, (e.target as HTMLInputElement).value)" />
-          <UiInput :model-value="s.currency ?? ''" :label="$t('variants.currency')" @change="(e: Event) => setCurrency(s, (e.target as HTMLInputElement).value)" />
-          <UiButtonDelete :label="$t('variants.deleteSource')" @click="run([{ command: 'source.delete', args: { id: s.id } }])" />
-          <UiInput :model-value="s.url ?? ''" :label="$t('variants.url')" class="col-span-4" @change="(e: Event) => updateSource(s.id, { url: (e.target as HTMLInputElement).value })" />
-        </li>
-      </ul>
+      <section class="flex flex-col gap-4 p-3">
+        <div class="flex items-center">
+          <h4 class="flex-1 text-xs font-semibold text-muted-foreground">{{ $t("variants.sources") }}</h4>
+          <ShadcnButton variant="ghost" size="sm" @click="addSource">{{ $t("variants.addSource") }}</ShadcnButton>
+        </div>
+        <p v-if="sources.length === 0" class="text-xs text-muted-foreground">{{ $t("variants.noSources") }}</p>
+        <ul v-else class="flex flex-col gap-2">
+          <li v-for="s in sources" :key="s.id" class="grid grid-cols-[1fr_6rem_5rem_auto] items-start gap-2 rounded-lg bg-muted/50 p-2" :data-source-row="s.id">
+            <UiInput :model-value="s.name ?? ''" :label="$t('variants.shop')" @change="(e: Event) => updateSource(s.id, { name: (e.target as HTMLInputElement).value })" />
+            <UiInput :model-value="priceText(s)" :label="$t('variants.price')" inputmode="decimal" @change="(e: Event) => setPrice(s, (e.target as HTMLInputElement).value)" />
+            <UiInput :model-value="s.currency ?? ''" :label="$t('variants.currency')" @change="(e: Event) => setCurrency(s, (e.target as HTMLInputElement).value)" />
+            <UiButtonDelete :label="$t('variants.deleteSource')" @click="run([{ command: 'source.delete', args: { id: s.id } }])" />
+            <UiInput :model-value="s.url ?? ''" :label="$t('variants.url')" class="col-span-4" @change="(e: Event) => updateSource(s.id, { url: (e.target as HTMLInputElement).value })" />
+          </li>
+        </ul>
+      </section>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
@@ -50,7 +53,7 @@ import { fromMinor } from "~/lib/catalog/price";
 import { formatSizes, parseMm, parseSizes } from "~/lib/catalog/sizeText";
 import type { CatalogVariant, VariantSource } from "~/lib/document/types";
 
-const props = defineProps<{ variant: CatalogVariant }>();
+const props = defineProps<{ variant: CatalogVariant; /** Position in the list, counted from 0, for the heading. */ index: number }>();
 const { t } = useI18n();
 const studio = useStudioStore();
 /** The store already shows a CommandError as a toast; a rejected edit leaves the row as it was. */

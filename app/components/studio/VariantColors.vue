@@ -1,12 +1,17 @@
 <template>
-  <div class="flex flex-wrap items-center gap-1.5" :data-variant-colors="variant.id">
-    <ShadcnBadge v-for="c in colors" :key="c.id" variant="secondary" class="gap-1.5 bg-muted py-0.5 pr-0.5 pl-2 text-foreground" :data-color-chip="c.id">
-      <ColorDot :value="c.value" size="sm" />
-      <span class="truncate">{{ c.name }}</span>
-      <UiButtonIcon :label="$t('variants.removeColor', { name: c.name })" :icon="X" size="icon-sm" class="size-5" @click="remove(c.id)" />
-    </ShadcnBadge>
-    <span v-if="colors.length === 0" class="text-xs text-muted-foreground">{{ $t("variants.colorOfMaterial") }}</span>
-    <ColorSwatch :model-value="null" :label="$t('variants.addColor')" :placeholder="$t('variants.addColor')" @update:model-value="add" />
+  <div class="flex flex-col gap-1" :data-variant-colors="variant.id">
+    <div class="flex items-center">
+      <h4 class="flex-1 text-xs font-semibold text-muted-foreground">{{ $t("variants.colors") }}</h4>
+      <ColorSwatch compact :model-value="null" :label="$t('variants.addColor')" :placeholder="$t('variants.addColor')" @update:model-value="add" />
+    </div>
+    <div class="flex min-h-7 flex-wrap items-center gap-1.5">
+      <ShadcnBadge v-for="c in colors" :key="c.id" variant="secondary" class="gap-1.5 bg-muted py-0.5 pr-0.5 pl-2 text-foreground" :data-color-chip="c.id">
+        <ColorDot :value="c.value" size="sm" />
+        <span class="truncate">{{ c.name }}</span>
+        <UiButtonIcon :label="$t('variants.removeColor', { name: c.name })" :icon="X" size="icon-sm" class="size-5" @click="remove(c.id)" />
+      </ShadcnBadge>
+      <span v-if="colors.length === 0" class="text-xs text-muted-foreground">{{ $t("variants.colorOfMaterial") }}</span>
+    </div>
   </div>
 </template>
 

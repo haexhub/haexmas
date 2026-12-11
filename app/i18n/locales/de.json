@@ -104,6 +104,7 @@
     "tooFewLayers": "„{name}“ braucht mehr Ebenen, als das Projekt hat. Lege zuerst Ebenen an."
   },
   "colors": {
+    "choose": "Farbe wählen",
     "new": "Neue Farbe",
     "name": "Name",
     "value": "Farbwert (#rrggbb)",
@@ -119,6 +120,8 @@
     "add": "Ausführung hinzufügen",
     "none": "Noch keine Ausführung. Ohne Ausführung lässt sich das Teil nicht einsetzen.",
     "delete": "Ausführung löschen",
+    "heading": "Ausführung {n}",
+    "sizes": "Größen",
     "colorsCount": "{n} Farben",
     "addColor": "Farbe hinzufügen",
     "removeColor": "{name} entfernen",

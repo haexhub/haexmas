@@ -1,11 +1,11 @@
 <template>
-  <section class="flex flex-col gap-3" data-testid="variant-editor">
+  <section class="flex flex-col gap-4" data-testid="variant-editor">
     <div class="flex items-center">
       <h2 class="flex-1 text-sm font-semibold">{{ $t("variants.title") }}</h2>
       <ShadcnButton variant="secondary" size="sm" @click="add">{{ $t("variants.add") }}</ShadcnButton>
     </div>
     <p v-if="variants.length === 0" class="text-sm text-muted-foreground">{{ $t("variants.none") }}</p>
-    <VariantRow v-for="v in variants" :key="v.id" :variant="v" />
+    <VariantRow v-for="(v, i) in variants" :key="v.id" :variant="v" :index="i" />
   </section>
 </template>
 
