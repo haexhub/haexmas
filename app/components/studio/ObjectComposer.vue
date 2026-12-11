@@ -9,20 +9,20 @@
         <div class="flex flex-col gap-3 pr-3">
           <UiInput v-model="name" :label="$t('builder.name')" />
           <TagInput v-model="tags" />
-          <section class="flex flex-col gap-2">
+          <section class="flex flex-col gap-4">
             <div class="flex items-center">
               <h3 class="flex-1 text-sm font-semibold">{{ $t("composer.members") }}</h3>
               <ShadcnButton size="sm" variant="secondary" data-testid="composer-add" @click="addMember">{{ $t("composer.add") }}</ShadcnButton>
             </div>
             <p v-if="itemOptions.length === 0" class="text-sm text-muted-foreground">{{ $t("composer.noParts") }}</p>
-            <div v-for="(m, index) in members" :key="m.key" class="flex flex-col gap-2 rounded-lg border bg-card p-3" :data-member="index">
-              <div class="flex items-start gap-2">
+            <div v-for="(m, index) in members" :key="m.key" class="flex flex-col gap-4 rounded-lg border bg-card p-3" :data-member="index">
+              <div class="flex items-start gap-3">
                 <UiSelect :model-value="m.item" :options="itemOptions" :label="$t('composer.part')" class="flex-1" @update:model-value="(v) => v && pick(m, v)" />
                 <UiSelect v-if="variantsOf(m.item).length > 1" :model-value="m.variant" :options="variantsOf(m.item)" :label="$t('property.variant')" class="flex-1" @update:model-value="(v) => v && setVariant(m, v)" />
                 <UiSelect v-if="colorsOf(m.variant).length > 1" v-model="m.color" :options="colorsOf(m.variant)" :label="$t('composer.color')" class="flex-1" />
                 <UiButtonDelete :label="$t('composer.remove')" class="mt-5" @click="members.splice(index, 1)" />
               </div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-x-3 gap-y-4">
                 <NumberInput :model-value="m.dx" :label="$t('composer.dx')" @commit="(n: number) => (m.dx = n)" />
                 <NumberInput :model-value="m.dy" :label="$t('composer.dy')" @commit="(n: number) => (m.dy = n)" />
                 <NumberInput :model-value="m.layerOffset" :label="$t('composer.layerOffset')" :decimals="0" @commit="(n: number) => (m.layerOffset = Math.round(n))" />

@@ -16,9 +16,9 @@
       <div class="flex flex-col gap-4 p-3">
         <UiInput :model-value="part.name" :label="$t('builder.name')" @change="(e: Event) => rename((e.target as HTMLInputElement).value)" />
 
-        <section class="flex flex-col gap-2">
+        <section class="flex flex-col gap-4">
           <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("property.placement") }}</h3>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-x-3 gap-y-4">
             <NumberInput :model-value="part.x" :label="$t('property.x')" @commit="(x: number) => update({ place: { x, y: part!.y } })" />
             <NumberInput :model-value="part.y" :label="$t('property.y')" @commit="(y: number) => update({ place: { x: part!.x, y } })" />
             <template v-if="fixedSizes">
@@ -50,13 +50,13 @@
           </div>
         </section>
 
-        <section class="flex flex-col gap-2">
+        <section class="flex flex-col gap-4">
           <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("property.build") }}</h3>
           <UiSelect :model-value="part.variantId" :options="variantOptions" :label="$t('property.variant')" :disabled="variantOptions.length === 0" @update:model-value="(v) => v && v !== part!.variantId && update({ variant: v })" />
           <UiSelect :model-value="part.fassung.color.id" :options="colorOptions" :label="$t('property.color')" :disabled="colorOptions.length === 0" data-testid="part-color" @update:model-value="(c) => c && c !== part!.fassung.color.id && update({ color: c })" />
           <ShadcnButton variant="ghost" size="sm" class="self-start" data-testid="new-variant" @click="newVariantOpen = true">{{ $t("property.newVariant") }}</ShadcnButton>
           <UiSelect :model-value="part.layerId ?? ''" :options="layerOptions" :label="$t('property.layer')" @update:model-value="(v) => v && v !== part!.layerId && update({ layer: v })" />
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-x-3 gap-y-4">
             <NumberInput :model-value="part.ownThickness ?? part.fassung.material.thickness" :label="$t('property.thickness')" :min="0" exclusive-min @commit="(n: number) => update({ ownThickness: n })" />
             <ShadcnButton variant="ghost" size="sm" class="self-end" :disabled="part.ownThickness === null" @click="update({ clearOwnThickness: true })">{{ $t("property.layerThickness") }}</ShadcnButton>
             <NumberInput :model-value="part.depthOffset" :label="$t('property.depthOffset')" @commit="(n: number) => update({ depthOffset: n })" />

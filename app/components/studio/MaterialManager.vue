@@ -7,7 +7,7 @@
       </ShadcnDialogHeader>
       <ShadcnScrollArea class="max-h-[60vh]">
         <div class="flex flex-col gap-4 pr-3">
-          <section class="flex flex-col gap-2">
+          <section class="flex flex-col gap-4">
             <div class="flex items-center">
               <h3 class="flex-1 text-sm font-semibold">{{ $t("materials.materials") }}</h3>
               <ShadcnButton size="sm" variant="secondary" :disabled="!firstColor" data-testid="add-material" @click="add">{{ $t("materials.add") }}</ShadcnButton>

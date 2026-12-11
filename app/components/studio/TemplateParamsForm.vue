@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-2" data-testid="template-params">
+  <div class="flex flex-col gap-4" data-testid="template-params">
     <div v-for="p in template.params" :key="p.name" class="flex flex-col gap-0.5" :data-param="p.name">
       <UiSelect
         v-if="p.enum"

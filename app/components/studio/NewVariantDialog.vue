@@ -5,7 +5,7 @@
         <ShadcnDialogTitle>{{ $t("property.newVariantTitle") }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>{{ $t("property.newVariantHint", { name: item?.name ?? "" }) }}</ShadcnDialogDescription>
       </ShadcnDialogHeader>
-      <div class="flex items-end gap-2">
+      <div class="flex items-end gap-3">
         <UiSelect v-model="material" :options="materialOptions" :label="$t('catalog.material')" class="flex-1" />
         <ColorSwatch v-model="color" :label="$t('catalog.color')" :empty-label="$t('variants.colorOfMaterial')" />
       </div>

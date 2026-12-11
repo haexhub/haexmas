@@ -14,12 +14,12 @@
             <ShadcnToggleGroupItem v-for="k in kinds" :key="k" :value="k">{{ $t(`builder.kinds.${k}`) }}</ShadcnToggleGroupItem>
           </ShadcnToggleGroup>
 
-          <div v-if="kind !== 'points'" class="grid grid-cols-3 gap-2">
+          <div v-if="kind !== 'points'" class="grid grid-cols-3 gap-x-3 gap-y-4">
             <UiInput v-model="width" :label="$t('builder.width')" inputmode="decimal" />
             <UiInput v-model="height" :label="$t('builder.height')" inputmode="decimal" />
             <UiInput v-if="kind === 'polygon'" v-model="sides" :label="$t('builder.sides')" inputmode="numeric" />
           </div>
-          <div v-else class="flex flex-col gap-2">
+          <div v-else class="flex flex-col gap-4">
             <svg
               ref="board"
               :viewBox="`0 0 ${SIZE} ${SIZE}`"
@@ -41,9 +41,9 @@
           </div>
         </template>
 
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-4">
           <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("builder.firstVariant") }}</h3>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-x-3 gap-y-4">
             <UiSelect v-model="material" :options="materialOptions" :label="$t('catalog.material')" />
             <ColorSwatch v-model="color" :label="$t('catalog.color')" :empty-label="$t('variants.colorOfMaterial')" class="self-end" />
           </div>
