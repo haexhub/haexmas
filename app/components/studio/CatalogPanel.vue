@@ -8,7 +8,7 @@
       <UiSelect v-model="originModel" :options="originOptions" :label="$t('catalog.origin')" />
     </div>
 
-    <ShadcnScrollArea :class="variant === 'page' ? 'min-h-72 flex-1' : 'min-h-0 flex-1'">
+    <ShadcnScrollArea :class="variant === 'page' ? 'flex-1' : 'min-h-0 flex-1'">
       <div v-if="studio.phase !== 'ready'" class="grid grid-cols-2 gap-2">
         <ShadcnSkeleton v-for="n in 4" :key="n" class="h-28 w-full" />
       </div>
@@ -17,7 +17,7 @@
         {{ $t("catalog.noMatch") }}
         <ShadcnButton variant="link" size="sm" class="h-auto p-0" @click="catalog.reset()">{{ $t("catalog.resetFilters") }}</ShadcnButton>
       </p>
-      <ul v-else :class="variant === 'page' ? 'grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2' : 'grid grid-cols-2 gap-2'" data-testid="catalog-tiles">
+      <ul v-else :class="variant === 'page' ? 'grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2' : 'grid grid-cols-2 gap-2'" data-testid="catalog-tiles">
         <li
           v-for="item in catalog.result.items"
           :key="item.id"

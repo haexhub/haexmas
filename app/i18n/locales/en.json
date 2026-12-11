@@ -100,7 +100,7 @@
     "delete": "Delete",
     "deleteTitle": "Delete “{name}” from the catalog?",
     "deleteText": "Variants and tags go with it. Parts in projects keep their copy. You can undo this.",
-    "pickOne": "Pick a part on the left to edit it, or create a new one.",
+    "notFound": "This part no longer exists.",
     "tooFewLayers": "“{name}” needs more layers than the project has. Create layers first."
   },
   "colors": {

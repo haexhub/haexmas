@@ -84,7 +84,7 @@ Rohelemente, die außerhalb der geteilten Komponenten nicht vorkommen dürfen: `
 
 | Layout | Use it for | Regions | Path |
 | ------ | ---------- | ------- | ---- |
-| Katalog | Katalogteile suchen, anlegen, Ausführungen und Tags pflegen | Links: Suche und Filter. Mitte: Trefferliste. Rechts: Details mit Ausführungen | `app/layouts/catalog.vue` |
+| Katalog | Katalogteile suchen (Übersicht) und anlegen, Ausführungen und Tags pflegen (Detailseite) | Zwei Seiten statt Teilung: die Übersicht (Werkzeugzeile, Suche und Filter, Kacheln) füllt die Breite und scrollt als Ganzes; ein Klick auf eine Kachel öffnet das Teil auf einer eigenen Detailseite (`/catalog/<id>`, Zurück führt zur Übersicht) | `app/layouts/catalog.vue` |
 | Standard | Projektliste und Einstellungen: eine Spalte, die im Fenster scrollt (Seite und Fenster des Vaults scrollen sonst nicht) | Ein Scrollbereich über das ganze Fenster, der Inhalt der Seite setzt seine Höchstbreite selbst | `app/layouts/default.vue` |
 | Editor | Das Editorfenster eines Projekts | Links: Ebenen, Teile, Katalog. Mitte: Werkzeugleiste und Ansicht. Rechts: Eigenschaften, Prüfungen, Verlauf. | `app/layouts/editor.vue` |
 

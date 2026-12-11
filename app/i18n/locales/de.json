@@ -100,7 +100,7 @@
     "delete": "Löschen",
     "deleteTitle": "„{name}“ aus dem Katalog löschen?",
     "deleteText": "Ausführungen und Tags gehen mit. Teile in Projekten behalten ihre Fassung. Du kannst das mit Rückgängig zurücknehmen.",
-    "pickOne": "Wähle links ein Teil, um es zu bearbeiten, oder lege ein neues an.",
+    "notFound": "Dieses Teil gibt es nicht mehr.",
     "tooFewLayers": "„{name}“ braucht mehr Ebenen, als das Projekt hat. Lege zuerst Ebenen an."
   },
   "colors": {
