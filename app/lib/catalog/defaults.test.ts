@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { textureOf } from "~/lib/render/textures";
 import { DEFAULT_COLORS, DEFAULT_MATERIALS } from "./defaults";
 
 describe("default materials and colors", () => {
@@ -25,5 +26,24 @@ describe("default materials and colors", () => {
       DEFAULT_COLORS.find((c) => c.id === DEFAULT_MATERIALS.find((m) => m.id === materialId)!.colorId)!;
     expect(color("default-material-acryl-klar").transparency).toBe("clear");
     expect(color("default-material-acryl-opal").transparency).toBe("translucent");
+  });
+});
+
+describe("default colors with a texture (FR-017)", () => {
+  it("gives the wood color a known texture and no other color one", () => {
+    const withTexture = DEFAULT_COLORS.filter((c) => c.texture !== null);
+    expect(withTexture.map((c) => c.id)).toEqual(["default-color-natur"]);
+    for (const color of withTexture) expect(textureOf(color.texture), color.name).toBeDefined();
+  });
+
+  it("lets the wood materials take the textured color and acryl none", () => {
+    const textureOfMaterial = (id: string) => {
+      const material = DEFAULT_MATERIALS.find((m) => m.id === id)!;
+      return DEFAULT_COLORS.find((c) => c.id === material.colorId)!.texture;
+    };
+    expect(textureOfMaterial("default-material-sperrholz")).toBe("wood-light");
+    expect(textureOfMaterial("default-material-vollholz")).toBe("wood-light");
+    expect(textureOfMaterial("default-material-acryl-klar")).toBeNull();
+    expect(textureOfMaterial("default-material-acryl-opal")).toBeNull();
   });
 });

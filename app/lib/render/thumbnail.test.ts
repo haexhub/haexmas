@@ -16,7 +16,8 @@ describe("renderThumbnail", () => {
     const svg = renderThumbnail(out.doc, out.results[0]!.ids[0]!);
     expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 200 200"/);
     expect(svg).not.toContain("mm");
-    expect(svg.match(/<path /g)).toHaveLength(2);
+    // The grain of a texture is made of paths too; the parts are the paths outside the patterns.
+    expect(svg.replace(/<pattern[\s\S]*?<\/pattern>/g, "").match(/<path /g)).toHaveLength(2);
     expect(svg).toContain("fill=");
   });
 
@@ -35,6 +36,10 @@ describe("exampleThumbnail", () => {
     const svg = exampleThumbnail(id);
     expect(svg.startsWith("<svg")).toBe(true);
     expect(svg).toContain("<path");
+  });
+
+  it("draws the wood of the schwibbogen example with its texture", () => {
+    expect(exampleThumbnail("schwibbogen")).toContain("<pattern");
   });
 
   it("is empty for an example that does not exist", () => {

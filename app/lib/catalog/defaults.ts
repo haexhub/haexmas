@@ -6,7 +6,7 @@ import type { Color, Material } from "~/lib/document/types";
  * at the same time end up with the same rows instead of two copies.
  */
 export const DEFAULT_COLORS: readonly Color[] = [
-  { id: "default-color-natur", name: "Natur", value: "#d9b27c", transparency: "opaque", texture: null },
+  { id: "default-color-natur", name: "Natur", value: "#d9b27c", transparency: "opaque", texture: "wood-light" },
   { id: "default-color-weiss", name: "Weiß", value: "#f5f5f0", transparency: "opaque", texture: null },
   { id: "default-color-schwarz", name: "Schwarz", value: "#1a1a1a", transparency: "opaque", texture: null },
   { id: "default-color-rot", name: "Rot", value: "#b3262e", transparency: "opaque", texture: null },

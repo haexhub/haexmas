@@ -26,11 +26,11 @@ beforeEach(async () => {
 
 describe("textures in what the tools answer", () => {
   it("search_catalog names the texture of every color of a variant, and null for a plain color", async () => {
-    await t.apply([{ command: "variant.update", args: { id: (await t.call("search_catalog", { ids: [item] })).items[0].variants[0].id, colors: [color, "default-color-natur"] } }]);
+    await t.apply([{ command: "variant.update", args: { id: (await t.call("search_catalog", { ids: [item] })).items[0].variants[0].id, colors: [color, "default-color-weiss"] } }]);
     const [found] = (await t.call("search_catalog", { ids: [item] })).items;
     expect(found.variants[0].colors).toEqual([
       expect.objectContaining({ id: color, name: "Eiche", texture: "wood-dark" }),
-      expect.objectContaining({ id: "default-color-natur", texture: null }),
+      expect.objectContaining({ id: "default-color-weiss", texture: null }),
     ]);
   });
 

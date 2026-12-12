@@ -19,6 +19,17 @@ describe("catalog.seed_defaults", () => {
     expect(out.results[0]!.ids).toHaveLength(DEFAULT_COLORS.length + DEFAULT_MATERIALS.length);
   });
 
+  it("writes the texture of the bundled colors and leaves a catalog with colors as it is (FR-017)", () => {
+    const out = runCommands([{ command: "catalog.seed_defaults", args: {} }]);
+    expect(out.doc.colors["default-color-natur"]!.texture).toBe("wood-light");
+    expect(out.doc.colors["default-color-klar"]!.texture).toBeNull();
+    const own = emptyDoc();
+    own.colors.c1 = color({ texture: "veneer" });
+    const kept = runCommands([{ command: "catalog.seed_defaults", args: {} }], own).doc;
+    expect(kept.colors.c1!.texture).toBe("veneer");
+    expect(kept.colors["default-color-natur"]).toBeUndefined();
+  });
+
   it("does nothing when the catalog has a color, a material or an item", () => {
     const withColor = emptyDoc();
     withColor.colors.c1 = color();
