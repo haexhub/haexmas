@@ -8,7 +8,7 @@ Stand: Das Fundament (Spec `001-studio-foundation`) ist umgesetzt: Katalog mit A
 
 - **Jede Änderung ist ein benannter, typisierter Befehl** (`app/lib/commands/`). Die Oberfläche und die Werkzeuge der Agenten rufen dieselben Befehle auf, es gibt keinen Weg, der nur in der Oberfläche existiert. Die Befehle stehen in [contracts/commands.md](specs/001-studio-foundation/contracts/commands.md), ein Test hält das Dokument und die Registratur gleich.
 - **Hand und Agent sind gleichberechtigt.** Nur der Nutzer sperrt Teile gegen Agenten.
-- **Der Katalog zuerst.** Teile entstehen im Katalog, mit Ausführungen (Material, Farbe, Größen, Bezugsquellen), und werden danach in Projekten eingesetzt.
+- **Der Katalog zuerst.** Teile entstehen im Katalog, mit Ausführungen (Material, mehrere mögliche Farben, Größen, Bezugsquellen), und werden danach in Projekten eingesetzt. Farben können eine mitgelieferte Textur (z. B. Holzmaserung) tragen; sie erscheint in Ansicht, Katalogkacheln, Projektvorschauen und `get_preview`.
 - **Keine Zugangsdaten in der Erweiterung.** Passwörter und Schlüssel gehören in den Passwortmanager des Vaults.
 
 ## Einrichten

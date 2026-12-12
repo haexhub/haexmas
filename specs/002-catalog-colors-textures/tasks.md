@@ -112,8 +112,8 @@ description: "Aufgabenliste für Farben und Texturen im Katalog"
 
 **Unabhängiger Test**: Quickstart Szenario 6.
 
-- [ ] T036 [US4] `app/lib/catalog/defaults.ts`: `DEFAULT_COLORS` um `texture`: nur die Farbe `default-color-natur` bekommt `wood-light` (sie ist die einzige Holzfarbe, Sperrholz Birke und Vollholz teilen sie), alle anderen Farben bleiben `null`; `wood-dark`, `veneer`, `wood-cross` und `plywood` sind für eigene Farben des Nutzers da; keine neuen Farbliterale (die Farbwerte stehen schon dort, die Ausnahme in `design-check.config.json` gilt). `app/lib/commands/handlers/catalog.ts` (`catalog.seed_defaults`) schreibt `texture` mit; `app/lib/commands/handlers/example.ts` bleibt unverändert (seedet nur bei leerem Katalog). Test in `defaults.test.ts`: Holzfarben haben eine bekannte Textur, Acryl keine; ein Katalog mit vorhandenen Farben wird nicht verändert (FR-017).
-- [ ] T037 [US4] `app/lib/examples/examples.test.ts`: im frischen Dokument tragen die Sperrholzteile der Beispiele (Farbe Natur über das Material) `fassung.color.texture`, das klare Acryl nicht (SC-007); `app/lib/render/thumbnail.test.ts`: `exampleThumbnail("schwibbogen")` enthält ein `<pattern>`.
+- [X] T036 [US4] `app/lib/catalog/defaults.ts`: `DEFAULT_COLORS` um `texture`: nur die Farbe `default-color-natur` bekommt `wood-light` (sie ist die einzige Holzfarbe, Sperrholz Birke und Vollholz teilen sie), alle anderen Farben bleiben `null`; `wood-dark`, `veneer`, `wood-cross` und `plywood` sind für eigene Farben des Nutzers da; keine neuen Farbliterale (die Farbwerte stehen schon dort, die Ausnahme in `design-check.config.json` gilt). `app/lib/commands/handlers/catalog.ts` (`catalog.seed_defaults`) schreibt `texture` mit; `app/lib/commands/handlers/example.ts` bleibt unverändert (seedet nur bei leerem Katalog). Test in `defaults.test.ts`: Holzfarben haben eine bekannte Textur, Acryl keine; ein Katalog mit vorhandenen Farben wird nicht verändert (FR-017).
+- [X] T037 [US4] `app/lib/examples/examples.test.ts`: im frischen Dokument tragen die Sperrholzteile der Beispiele (Farbe Natur über das Material) `fassung.color.texture`, das klare Acryl nicht (SC-007); `app/lib/render/thumbnail.test.ts`: `exampleThumbnail("schwibbogen")` enthält ein `<pattern>`.
 
 **Checkpoint**: Alle vier Stories sind ohne die anderen prüfbar, zusammen vollständig.
 
@@ -121,9 +121,9 @@ description: "Aufgabenliste für Farben und Texturen im Katalog"
 
 ## Phase 7: Abschluss und Querschnitt
 
-- [ ] T038 [P] `tests/perf/largeProject.test.ts`: `renderPreview` mit 200 texturierten Teilen in wenigen Farben bleibt unter 48 KiB oder meldet `textures: "dropped"`, ohne `too_large` (SC-006). Die Startseite mit 100 Projekten: Kacheln zeichnen weiter erst bei Sichtbarkeit (keine Änderung nötig, Test dokumentiert es durch `useThumbnail`).
-- [ ] T039 [P] Migration über die Beispiel- und Testprojekte: `app/database/schemas/migration.test.ts` ergänzen um ein Projekt aus `tests/fixtures/projects/*.json` im Stand `0000`, nach `0001` identische Teile und Fassungen (SC-002).
-- [ ] T040 `app/i18n/locales/de.json` und `en.json` auf Vollständigkeit prüfen (`locales.test.ts`, `usage.test.ts`), `README.md` kurz um Farben je Ausführung und Texturen ergänzen, falls sie Katalog und Farben beschreibt.
+- [X] T038 [P] `tests/perf/largeProject.test.ts`: `renderPreview` mit 200 texturierten Teilen in wenigen Farben bleibt unter 48 KiB oder meldet `textures: "dropped"`, ohne `too_large` (SC-006). Die Startseite mit 100 Projekten: Kacheln zeichnen weiter erst bei Sichtbarkeit (keine Änderung nötig, Test dokumentiert es durch `useThumbnail`).
+- [X] T039 [P] Migration über die Beispiel- und Testprojekte: `app/database/schemas/migration.test.ts` ergänzen um ein Projekt aus `tests/fixtures/projects/*.json` im Stand `0000`, nach `0001` identische Teile und Fassungen (SC-002).
+- [X] T040 `app/i18n/locales/de.json` und `en.json` auf Vollständigkeit prüfen (`locales.test.ts`, `usage.test.ts`), `README.md` kurz um Farben je Ausführung und Texturen ergänzen, falls sie Katalog und Farben beschreibt.
 - [ ] T041 `pnpm check` im Worktree (Lint, Typen, Design-Prüfung, alle Tests). Dann den Quickstart (`quickstart.md`) Szenario 1 bis 7 im Vault durchgehen und das Ergebnis im Pull Request festhalten. Offen bleibt, was nur im Vault zu sehen ist.
 - [ ] T042 Pull Requests nach der Konstitution: zuerst `feat/project-thumbnails` (nach `main`, ohne Squash), danach `feat/catalog-colors-textures` (baut darauf auf). Conventional Commits je Aufgabe oder Aufgabengruppe, kein Commit auf `main`.
 
