@@ -3,7 +3,7 @@
     ".code-checks/check.py": "sha256:c605dae8369ee4d2999a2549b0d3f0f0b1ce887397dcbb1be449208a9d809f96",
     ".code-checks/commit_msg.py": "sha256:0b273e689a9ba56cf91dc5a2dffa01b4280e696cc2e99f923287394f9c755227"
   },
-  "generation_id": "g_20261212T101521Z_e3b0",
+  "generation_id": "g_20261212T103815Z_e3b0",
   "molecules": [
     {
       "id": "com.github.haexmas.atoms.ast-grep",
@@ -14,7 +14,7 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "hook_status": "ok",
+      "hook_status": "skipped",
       "id": "com.github.haexmas.atoms.code-checks",
       "paths": [
         ".code-checks/check.py",
@@ -56,7 +56,7 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "hook_status": "ok",
+      "hook_status": "skipped",
       "id": "com.github.haexmas.atoms.graphify-first-authoring",
       "paths": [
         ".spaex/constitution.md"
@@ -73,7 +73,7 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "hook_status": "ok",
+      "hook_status": "skipped",
       "id": "com.github.haexmas.atoms.plan-reuse",
       "paths": [],
       "revision": "74e2a9bbbceca813c86c50f3239a08e9497334ac",
@@ -112,7 +112,7 @@
       }
     },
     {
-      "hook_status": "ok",
+      "hook_status": "skipped",
       "id": "com.github.haexmas.atoms.ui-design",
       "paths": [
         ".spaex/constitution.md"
