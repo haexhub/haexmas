@@ -24,5 +24,12 @@
   ],
   "identity": "com.github.haexmas.haexmas",
   "spaex_min_version": ">=5.0.0",
-  "spaex_version": "4"
+  "spaex_version": "4",
+  "constitution": {
+    "local_fragments": [
+      {
+        "file": ".spaex/project-fragments/instruction-change-merge-gate.md"
+      }
+    ]
+  }
 }
