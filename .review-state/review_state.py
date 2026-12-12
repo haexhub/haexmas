@@ -358,8 +358,8 @@ def parse_thread_states(raw: Any) -> list[dict[str, Any]]:
 
 
 def apply_threads(ledger: dict[str, Any], states: list[dict[str, Any]]) -> dict[str, Any]:
-    """An author resolving a thread settles it: fixed if the code is gone, else dismissed."""
-    out: dict[str, list[Any]] = {"fixed": [], "rejected": [], "unknown": []}
+    """Record thread decisions without treating a missing anchor as proof of a fix."""
+    out: dict[str, list[Any]] = {"fixed": [], "rejected": [], "needs_review": [], "unknown": []}
     by_thread = {e["thread"]: e for e in ledger["findings"] if e.get("thread")}
     for state in states:
         entry = by_thread.get(state["thread"])
@@ -376,10 +376,7 @@ def apply_threads(ledger: dict[str, Any], states: list[dict[str, Any]]) -> dict[
                 )
                 out["rejected"].append(_summary(entry))
             else:
-                _resolve(
-                    ledger, entry, FIXED, state["resolved_by"], "thread resolved, the code is gone"
-                )
-                out["fixed"].append(_summary(entry))
+                out["needs_review"].append(_summary(entry))
     return out
 
 
@@ -482,6 +479,8 @@ def run(args: argparse.Namespace) -> Any:
                 status = REJECTED if args.command == "reject" else FIXED
                 _resolve(ledger, entry, status, _person(args), args.reason or "marked fixed")
                 result = _summary(entry)
+        if args.command == "record" and _reviewed_head(head) != head:
+            raise LedgerError("the branch moved before findings could be saved; review again")
         save(path, ledger)
         return result
 
