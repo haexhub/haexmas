@@ -47,6 +47,17 @@ describe("the example projects (FR-004)", () => {
     for (const item of items) expect(Object.values(out.doc.catalogVariants).some((v) => v.itemId === item.id)).toBe(true);
   });
 
+  it("shows wood as wood: plywood parts carry the texture of the color Natur, clear acryl none (SC-007)", () => {
+    const out = make("schwibbogen");
+    const view = readProject(out.doc, out.results[0]!.ids[0]!);
+    const colors = Object.values(out.doc.parts).map((p) => p.fassung.color);
+    const natural = colors.filter((c) => c.id === "default-color-natur");
+    expect(natural.length).toBeGreaterThan(0);
+    for (const c of natural) expect(c.texture).toBe("wood-light");
+    for (const c of colors.filter((c) => c.id === "default-color-klar")) expect(c.texture).toBeNull();
+    expect(view.totalParts).toBeGreaterThan(1);
+  });
+
   it("is one step and one result", () => {
     expect(make("schwibbogen").results).toHaveLength(1);
   });

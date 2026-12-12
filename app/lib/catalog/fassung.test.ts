@@ -3,6 +3,7 @@ import { catalogItem, color, material, part, variant } from "~~/tests/helpers/bu
 import { failure } from "~~/tests/helpers/failure";
 import { emptyDoc, type Doc } from "~/lib/document/types";
 import { catalogState, makeFassung } from "./fassung";
+import { setVariantColors } from "./variantColors";
 
 const doc = (): Doc => {
   const d = emptyDoc();
@@ -42,6 +43,36 @@ describe("makeFassung", () => {
     const fassung = makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!);
     expect(fassung.color).toMatchObject({ id: "c2", transparency: "translucent" });
     expect(fassung.size).toEqual({ mode: "fixed", sizes: [[50, 80], [100, 160]] });
+  });
+
+  it("takes the first color of the list without a choice, and the chosen one with it", () => {
+    const d = doc();
+    setVariantColors(d, "v1", ["c2", "c1"]);
+    expect(makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!).color.id).toBe("c2");
+    expect(makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!, "c1").color.id).toBe("c1");
+  });
+
+  it("refuses a color the variant is not offered in and lists the ones it is", () => {
+    const d = doc();
+    d.colors.c3 = color({ id: "c3", name: "Rot" });
+    setVariantColors(d, "v1", ["c1", "c2"]);
+    const error = failure(() => makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!, "c3"));
+    expect(error.code).toBe("invalid_input");
+    expect(error.path).toBe("args.color");
+    expect(error.validValues).toEqual(["c1", "c2"]);
+  });
+
+  it("takes the color of the material for a variant without colors, with or without a choice", () => {
+    const d = doc();
+    expect(makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!).color.id).toBe("c1");
+    expect(makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!, "c1").color.id).toBe("c1");
+    expect(failure(() => makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!, "c2")).path).toBe("args.color");
+  });
+
+  it("copies the texture of the color when it has one", () => {
+    const d = doc();
+    d.colors.c1!.texture = "wood-light";
+    expect(makeFassung(d, d.catalogItems.i1!, d.catalogVariants.v1!).color.texture).toBe("wood-light");
   });
 
   it("leaves out sheet and web width when the material has none", () => {

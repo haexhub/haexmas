@@ -19,6 +19,17 @@ describe("catalog.seed_defaults", () => {
     expect(out.results[0]!.ids).toHaveLength(DEFAULT_COLORS.length + DEFAULT_MATERIALS.length);
   });
 
+  it("writes the texture of the bundled colors and leaves a catalog with colors as it is (FR-017)", () => {
+    const out = runCommands([{ command: "catalog.seed_defaults", args: {} }]);
+    expect(out.doc.colors["default-color-natur"]!.texture).toBe("wood-light");
+    expect(out.doc.colors["default-color-klar"]!.texture).toBeNull();
+    const own = emptyDoc();
+    own.colors.c1 = color({ texture: "veneer" });
+    const kept = runCommands([{ command: "catalog.seed_defaults", args: {} }], own).doc;
+    expect(kept.colors.c1!.texture).toBe("veneer");
+    expect(kept.colors["default-color-natur"]).toBeUndefined();
+  });
+
   it("does nothing when the catalog has a color, a material or an item", () => {
     const withColor = emptyDoc();
     withColor.colors.c1 = color();
@@ -79,6 +90,17 @@ describe("catalog.create_part", () => {
     expect(out.doc.catalogVariants.id2).toMatchObject({ itemId: "id1", materialId: "m1", sizeMode: "fixed" });
     expect(out.doc.variantSources.id3).toMatchObject({ priceMinor: 120 });
     expect(out.results[0]!.summary).not.toContain("draft");
+  });
+
+  it("creates the first variant with several colors, and a bad color names the path below variant", () => {
+    const d = materials();
+    d.colors.c2 = color({ id: "c2", name: "Grün", value: "#2e6b3a" });
+    const out = create({ shape: { kind: "rect", width: 10, height: 10 }, variant: { material: "m1", colors: ["c2", "c1"] } }, d);
+    expect(Object.values(out.doc.catalogVariantColors).sort((a, b) => a.position - b.position).map((c) => c.colorId)).toEqual(["c2", "c1"]);
+    expect(out.doc.catalogVariants.id2!.colorId).toBe("c2");
+    const error = failure(() => create({ shape: { kind: "rect", width: 10, height: 10 }, variant: { material: "m1", colors: ["zz"] } }, d));
+    expect(error.path).toBe("commands[0].args.variant.colors[0]");
+    expect(error.validValues).toEqual(["c1", "c2"]);
   });
 
   it("reads a polygon and rings and moves the shape to the origin", () => {
@@ -194,6 +216,14 @@ describe("catalog.delete_item", () => {
     expect(Object.keys(out.doc.catalogItemTags)).toEqual(["i2:baum"]);
   });
 
+  it("deletes the color rows of its variants and leaves those of other items", () => {
+    const d = full();
+    d.catalogVariants.v2 = variant({ id: "v2", itemId: "i2" });
+    d.catalogVariantColors["v1:c1"] = { id: "v1:c1", variantId: "v1", colorId: "c1", position: 0 };
+    d.catalogVariantColors["v2:c1"] = { id: "v2:c1", variantId: "v2", colorId: "c1", position: 0 };
+    expect(Object.keys(del(d).doc.catalogVariantColors)).toEqual(["v2:c1"]);
+  });
+
   it("does not touch projects: a placed part keeps its fassung and its reference", () => {
     const d = full();
     d.projects.p1 = project();
@@ -207,7 +237,7 @@ describe("catalog.delete_item", () => {
     const d = full();
     d.catalogItems.o1 = catalogItem({ id: "o1", itemKind: "object", contour: null });
     d.catalogObjectMembers.m1 = {
-      id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null,
+      id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null, colorId: null,
     };
     const error = failure(() => del(d));
     expect(error.code).toBe("conflict");
@@ -218,7 +248,7 @@ describe("catalog.delete_item", () => {
     const d = full();
     d.catalogItems.o1 = catalogItem({ id: "o1", itemKind: "object", contour: null });
     d.catalogObjectMembers.m1 = {
-      id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null,
+      id: "m1", objectId: "o1", itemId: "i1", variantId: "v1", dx: 0, dy: 0, rotation: 0, scaleX: 1, scaleY: 1, mirror: false, layerOffset: 0, depthOffset: 0, ownThickness: null, colorId: null,
     };
     const out = del(d, "o1");
     expect(out.doc.catalogObjectMembers).toEqual({});

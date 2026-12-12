@@ -18,7 +18,7 @@ export interface PartView {
   catalogItemId: string;
   variantId: string;
   material: { id: string; name: string; thickness: number };
-  color: { id: string; name: string; value: string };
+  color: { id: string; name: string; value: string; texture: string | null };
   /** Width and height of the part as placed, in mm. */
   size: { width: number; height: number };
   placement: { x: number; y: number; rotation: number; scaleX: number; scaleY: number; mirror: boolean; anchorX: number; anchorY: number; depthOffset: number };
@@ -81,7 +81,7 @@ function partView(doc: Doc, part: Part, depths: ReturnType<typeof layerDepths>, 
     catalogItemId: part.catalogItemId,
     variantId: part.variantId,
     material: { id: material.id, name: material.name, thickness: part.ownThickness ?? material.thickness },
-    color: { id: color.id, name: color.name, value: color.value },
+    color: { id: color.id, name: color.name, value: color.value, texture: color.texture ?? null },
     size: { width: box?.width ?? 0, height: box?.height ?? 0 },
     placement: {
       x: part.x,

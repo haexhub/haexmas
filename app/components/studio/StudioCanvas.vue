@@ -24,13 +24,29 @@
           class="fill-background stroke-border"
           vector-effect="non-scaling-stroke"
         />
+        <defs>
+          <!-- The patterns lie in the plane of the design: they stay calm when a part is moved, turned or scaled. The tones come from the color of the part (DESIGN.md section 8). -->
+          <pattern v-for="pattern in patterns" :id="pattern.id" :key="pattern.id" :width="pattern.width" :height="pattern.height" patternUnits="userSpaceOnUse">
+            <rect :width="pattern.width" :height="pattern.height" :fill="pattern.base" />
+            <path
+              v-for="(line, i) in pattern.lines"
+              :key="i"
+              :d="line.d"
+              fill="none"
+              :stroke="line.stroke"
+              :stroke-width="line.width"
+              :stroke-opacity="line.opacity"
+              stroke-linecap="round"
+            />
+          </pattern>
+        </defs>
         <g>
           <!-- Fill colors are data of the user (materials and variants), see DESIGN.md section 8. -->
           <path
             v-for="item in scene.items"
             :key="item.id"
             :d="paths.get(item.id)"
-            :fill="item.color"
+            :fill="item.texture ? `url(#${patternId(item.texture, item.color)})` : item.color"
             :fill-opacity="item.opacity"
             fill-rule="evenodd"
             :stroke-dasharray="item.locked ? '5 3' : undefined"
@@ -124,6 +140,7 @@
 import { Lock, Maximize2, Redo2, Undo2, ZoomIn, ZoomOut } from "@lucide/vue";
 import { buildScene, contourToPath } from "~/lib/render/scene";
 import { centerOn, toScreen } from "~/lib/render/viewport";
+import { patternId, patternModel, type PatternModel } from "~/lib/render/textures";
 import { handlePoint, localBox, toPlane, type Handle } from "~/lib/studio/transform";
 import { unionBounds } from "~/lib/geometry/placement";
 
@@ -138,6 +155,18 @@ const viewport = useViewport(el, handTool);
 
 const scene = computed(() => buildScene(studio.doc, props.projectId));
 const selected = computed(() => scene.value.items.filter((item) => studio.selection.includes(item.id) || (item.objectId && studio.selection.includes(item.objectId))));
+
+/** One pattern for each pair of texture and color in the scene. */
+const patterns = computed(() => {
+  const found = new Map<string, PatternModel>();
+  for (const item of scene.value.items) {
+    if (!item.texture) continue;
+    const id = patternId(item.texture, item.color);
+    const model = found.has(id) ? undefined : patternModel(item.texture, item.color);
+    if (model) found.set(id, model);
+  }
+  return [...found.values()];
+});
 
 const space = computed(() => {
   const project = studio.doc.projects[props.projectId];

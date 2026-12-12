@@ -73,3 +73,32 @@ describe("size_not_offered", () => {
     expect(await found(checkDoc([{ fassung: shape(rect(20, 20)), scaleX: 30, scaleY: 30, x: 50, y: 50 }]), "size_not_offered")).toEqual([]);
   });
 });
+
+describe("color_not_offered", () => {
+  const withColors = (offered: string[], partColor = "gruen") => {
+    const doc = checkDoc([{ catalogItemId: "i1", variantId: "v1", fassung: shape(rect(10, 10), { color: { id: partColor, name: partColor === "gruen" ? "Grün" : "Rot", value: "#2e6b3a", transparency: "opaque" } }), x: 50, y: 50 }]);
+    for (const id of offered) {
+      doc.colors[id] = { id, name: id === "gruen" ? "Grün" : "Natur", value: "#000000", transparency: "opaque", texture: null };
+      doc.catalogVariantColors[`v1:${id}`] = { id: `v1:${id}`, variantId: "v1", colorId: id, position: Object.keys(doc.catalogVariantColors).length };
+    }
+    return doc;
+  };
+
+  it("is silent while the variant still offers the color of the part", async () => {
+    expect(await found(withColors(["natur", "gruen"]), "color_not_offered")).toEqual([]);
+  });
+
+  it("hints at a part whose color the variant does not offer, naming the colors it does", async () => {
+    const out = await found(withColors(["natur"], "rot"), "color_not_offered");
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ kind: "color_not_offered", severity: "hint", itemId: "p0", data: { color: "Rot", offered: "Natur" } });
+    expect(out[0]!.message).toContain("The variant offers: Natur");
+  });
+
+  it("is silent without a variant in the catalog, and for a variant that offers no color at all", async () => {
+    const gone = withColors(["natur"], "rot");
+    gone.catalogVariants = {};
+    expect(await found(gone, "color_not_offered")).toEqual([]);
+    expect(await found(withColors([], "rot"), "color_not_offered")).toEqual([]);
+  });
+});

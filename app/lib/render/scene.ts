@@ -2,6 +2,7 @@ import { layerDepths, partDepthRange } from "~/lib/document/depth";
 import type { Doc, Kontur, Transparency } from "~/lib/document/types";
 import { contourBounds, type Bounds } from "~/lib/geometry/contour";
 import { placeContour } from "~/lib/geometry/placement";
+import { textureOf } from "./textures";
 
 /** Opacity of each transparency step of a colour (research R14, US6). */
 export const OPACITY: Record<Transparency, number> = {
@@ -17,6 +18,8 @@ export interface SceneItem {
   /** Depth of the back face; items are ordered by it, back to front. */
   depth: number;
   color: string;
+  /** Key of a texture this version knows, drawn over `color`. Missing: a plain color (also for a key it does not know). */
+  texture?: string;
   opacity: number;
   /** The contour in the project plane, millimetres, y up. */
   contour: Kontur;
@@ -64,6 +67,7 @@ export function buildScene(doc: Doc, projectId: string): Scene {
       layerId: part.layerId,
       depth: range.back,
       color: part.fassung.color.value,
+      ...(textureOf(part.fassung.color.texture) ? { texture: part.fassung.color.texture! } : {}),
       opacity: OPACITY[part.fassung.color.transparency],
       contour,
       bounds,

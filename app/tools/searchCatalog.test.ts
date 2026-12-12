@@ -59,3 +59,15 @@ describe("search_catalog: the materials (US6)", () => {
     expect(out.materials.length).toBeGreaterThan(2);
   });
 });
+
+describe("search_catalog: the colors of a variant", () => {
+  it("lists all colors of the variants of a part and finds the part by any of them", async () => {
+    const variant = (await t.call("search_catalog", { ids: [plate] })).items[0].variants[0].id;
+    await t.apply([
+      { command: "variant.update", args: { id: variant, colors: ["default-color-natur", "default-color-weiss"] } },
+    ]);
+    const full = (await t.call("search_catalog", { ids: [plate] })).items[0];
+    expect(full.variants[0].colors.map((c: { id: string }) => c.id)).toEqual(["default-color-natur", "default-color-weiss"]);
+    expect((await t.call("search_catalog", { color: "default-color-weiss" })).items.map((i: { id: string }) => i.id)).toContain(plate);
+  });
+});

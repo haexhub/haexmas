@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto flex max-w-3xl flex-col gap-4 p-6">
+  <div class="mx-auto flex max-w-4xl flex-col gap-4 p-6">
     <div class="flex items-center gap-2">
       <h1 class="flex-1 text-lg font-semibold">{{ $t("projects.title") }}</h1>
       <ShadcnButton variant="outline" @click="navigateTo('/catalog')">{{ $t("projects.catalog") }}</ShadcnButton>
@@ -14,56 +14,60 @@
 
     <section class="flex flex-col gap-2" data-testid="examples">
       <h2 class="text-sm font-semibold">{{ $t("projects.examples") }}</h2>
-      <div class="grid gap-2 sm:grid-cols-2">
-        <button
+      <div class="grid gap-3 sm:grid-cols-2">
+        <ProjectCard
           v-for="example in EXAMPLES"
           :key="example.id"
-          type="button"
-          class="flex flex-col gap-1 rounded-lg border bg-card p-3 text-left hover:bg-hover disabled:opacity-50"
+          :source="{ kind: 'example', id: example.id }"
+          :title="text(example.title)"
+          :text="text(example.description)"
           :disabled="studio.phase !== 'ready'"
           :data-example="example.id"
-          @click="createExample(example.id)"
-        >
-          <span class="text-sm font-medium">{{ text(example.title) }}</span>
-          <span class="text-xs text-muted-foreground">{{ text(example.description) }}</span>
-        </button>
+          @open="createExample(example.id)"
+        />
       </div>
     </section>
 
-    <div v-if="studio.phase === 'starting'" class="flex flex-col gap-2">
-      <ShadcnSkeleton v-for="n in 3" :key="n" class="h-14 w-full" />
-    </div>
-    <p v-else-if="studio.projects.length === 0" class="text-sm text-muted-foreground">{{ $t("projects.empty") }}</p>
-    <ul v-else class="flex flex-col gap-2" data-testid="project-list">
-      <li v-for="project in studio.projects" :key="project.id" class="flex items-center gap-3 rounded-lg border bg-card p-3">
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-sm font-medium">{{ project.name }}</div>
-          <div class="text-xs text-muted-foreground">
-            {{ $t("projects.parts", { n: project.parts }) }} · {{ $t("projects.layers", { n: project.layers }) }} · {{ $t("projects.materials", { n: project.materials }) }}<template v-if="project.updatedAt"> · {{ $t("projects.changed", { date: dateText(project.updatedAt) }) }}</template>
-          </div>
-        </div>
-        <ShadcnButton variant="secondary" size="sm" @click="navigateTo(`/editor/${project.id}`)">{{ $t("projects.open") }}</ShadcnButton>
-        <ShadcnAlertDialog>
-          <ShadcnAlertDialogTrigger as-child>
-            <UiButtonDelete :label="$t('projects.delete')" :data-delete-project="project.id" />
-          </ShadcnAlertDialogTrigger>
-          <ShadcnAlertDialogContent>
-            <ShadcnAlertDialogHeader>
-              <ShadcnAlertDialogTitle>{{ $t("projects.deleteTitle", { name: project.name }) }}</ShadcnAlertDialogTitle>
-              <ShadcnAlertDialogDescription>{{ $t("projects.deleteText") }}</ShadcnAlertDialogDescription>
-            </ShadcnAlertDialogHeader>
-            <ShadcnAlertDialogFooter>
-              <ShadcnAlertDialogCancel>{{ $t("common.cancel") }}</ShadcnAlertDialogCancel>
-              <ShadcnAlertDialogAction @click="remove(project.id)">{{ $t("projects.delete") }}</ShadcnAlertDialogAction>
-            </ShadcnAlertDialogFooter>
-          </ShadcnAlertDialogContent>
-        </ShadcnAlertDialog>
-      </li>
-    </ul>
+    <section class="flex flex-col gap-2">
+      <h2 class="text-sm font-semibold">{{ $t("projects.yours") }}</h2>
+      <div v-if="studio.phase === 'starting'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ShadcnSkeleton v-for="n in 3" :key="n" class="aspect-[4/3] w-full" />
+      </div>
+      <p v-else-if="studio.projects.length === 0" class="text-sm text-muted-foreground">{{ $t("projects.empty") }}</p>
+      <ul v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="project-list">
+        <li v-for="project in studio.projects" :key="project.id">
+          <ProjectCard
+            :source="{ kind: 'project', id: project.id, version: project.updatedAt }"
+            :title="project.name"
+            :text="summary(project)"
+            @open="navigateTo(`/editor/${project.id}`)"
+          >
+            <template #actions>
+              <ShadcnAlertDialog>
+                <ShadcnAlertDialogTrigger as-child>
+                  <UiButtonDelete :label="$t('projects.delete')" :data-delete-project="project.id" />
+                </ShadcnAlertDialogTrigger>
+                <ShadcnAlertDialogContent>
+                  <ShadcnAlertDialogHeader>
+                    <ShadcnAlertDialogTitle>{{ $t("projects.deleteTitle", { name: project.name }) }}</ShadcnAlertDialogTitle>
+                    <ShadcnAlertDialogDescription>{{ $t("projects.deleteText") }}</ShadcnAlertDialogDescription>
+                  </ShadcnAlertDialogHeader>
+                  <ShadcnAlertDialogFooter>
+                    <ShadcnAlertDialogCancel>{{ $t("common.cancel") }}</ShadcnAlertDialogCancel>
+                    <ShadcnAlertDialogAction @click="remove(project.id)">{{ $t("projects.delete") }}</ShadcnAlertDialogAction>
+                  </ShadcnAlertDialogFooter>
+                </ShadcnAlertDialogContent>
+              </ShadcnAlertDialog>
+            </template>
+          </ProjectCard>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { ProjectSummary } from "~/lib/document/projectList";
 import { EXAMPLES } from "~/lib/examples";
 
 const studio = useStudioStore();
@@ -71,6 +75,10 @@ const { t, locale } = useI18n();
 const name = ref("");
 
 const dateText = (iso: string): string => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+
+const summary = (project: ProjectSummary): string =>
+  [t("projects.parts", { n: project.parts }), t("projects.layers", { n: project.layers }), t("projects.materials", { n: project.materials })].join(" · ") +
+  (project.updatedAt ? ` · ${t("projects.changed", { date: dateText(project.updatedAt) })}` : "");
 
 const text = (value: { de: string; en: string }): string => (locale.value === "de" ? value.de : value.en);
 
