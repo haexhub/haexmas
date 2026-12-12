@@ -37,7 +37,7 @@
       <ul v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="project-list">
         <li v-for="project in studio.projects" :key="project.id">
           <ProjectCard
-            :source="{ kind: 'project', id: project.id, version: project.updatedAt }"
+            :source="{ kind: 'project', id: project.id, version: studio.thumbnailVersion(project.id, project.updatedAt) }"
             :title="project.name"
             :text="summary(project)"
             @open="navigateTo(`/editor/${project.id}`)"
