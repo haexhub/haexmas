@@ -1,6 +1,7 @@
 import type { BatchCommand } from "~/lib/commands/applyBatch";
 import { membersBox } from "~/lib/commands/handlers/catalogObject";
-import type { CatalogVariant, Doc } from "~/lib/document/types";
+import { variantColors } from "~/lib/catalog/variantColors";
+import type { CatalogVariant, Color, Doc } from "~/lib/document/types";
 
 export interface PlaceRequest {
   projectId: string;
@@ -9,14 +10,22 @@ export interface PlaceRequest {
   x: number;
   y: number;
   variantId?: string;
+  /** The color of the variant; with a variant that has one color only, it is that one. */
+  colorId?: string;
   /** The layer the part goes on; default the one the user picked, else the front-most. */
   layerId?: string | null;
 }
 
+/** One way to have a part: a variant in one of its colors (`null` for a variant that names none). */
+export interface PlaceChoice {
+  variant: CatalogVariant;
+  color: Color | null;
+}
+
 export type PlacePlan =
   | { kind: "place"; command: BatchCommand }
-  /** The part has several variants and none was named: ask which. */
-  | { kind: "choose"; variants: CatalogVariant[] }
+  /** The part can be had in several variants or colors and none was named: ask which. */
+  | { kind: "choose"; choices: PlaceChoice[] }
   | { kind: "refused"; reason: "no_item" | "no_variant" | "no_layer" | "too_few_layers" };
 
 /**
@@ -33,8 +42,17 @@ export function planPlace(doc: Doc, request: PlaceRequest): PlacePlan {
     .sort((a, b) => a.position - b.position);
   if (variants.length === 0) return { kind: "refused", reason: "no_variant" };
 
-  const variant = request.variantId ? variants.find((v) => v.id === request.variantId) : variants.length === 1 ? variants[0] : undefined;
-  if (!variant) return variants.length > 1 || request.variantId ? { kind: "choose", variants } : { kind: "refused", reason: "no_variant" };
+  const all = variants.flatMap((variant): PlaceChoice[] => {
+    const colors = variantColors(doc, variant);
+    return colors.length === 0 ? [{ variant, color: null }] : colors.map((color): PlaceChoice => ({ variant, color }));
+  });
+  // The part is placed without a question when exactly one way to have it is left (FR-004).
+  const named = all.filter((c) => (request.variantId === undefined || c.variant.id === request.variantId) && (request.colorId === undefined || c.color?.id === request.colorId));
+  if (named.length !== 1) {
+    const ofVariant = all.filter((c) => c.variant.id === request.variantId);
+    return { kind: "choose", choices: named.length > 1 ? named : ofVariant.length > 0 ? ofVariant : all };
+  }
+  const { variant, color } = named[0]!;
 
   const layers = Object.values(doc.layers)
     .filter((l) => l.projectId === request.projectId)
@@ -50,6 +68,7 @@ export function planPlace(doc: Doc, request: PlaceRequest): PlacePlan {
         project: request.projectId,
         item: item.id,
         variant: variant.id,
+        ...(color ? { color: color.id } : {}),
         layer: chosen.id,
         place: { x: Math.round(request.x * 100) / 100, y: Math.round((request.y - item.height / 2) * 100) / 100 },
       },

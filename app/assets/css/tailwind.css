@@ -21,3 +21,8 @@
     margin-right: 0 !important;
   }
 }
+
+/* Error texts of the haex-ui fields sit a little further from their field than the library's mt-1. */
+p[id$="-error"][role="alert"] {
+  margin-top: 0.5rem;
+}

@@ -5,7 +5,7 @@
     </ShadcnPopoverTrigger>
     <ShadcnPopoverContent class="flex w-72 flex-col gap-2" data-testid="project-settings-panel">
       <UiInput :model-value="project.name" :label="$t('builder.name')" @change="(e: Event) => rename((e.target as HTMLInputElement).value)" />
-      <div v-if="project.boundsW !== null && project.boundsH !== null" class="grid grid-cols-2 gap-2">
+      <div v-if="project.boundsW !== null && project.boundsH !== null" class="grid grid-cols-2 gap-x-3 gap-y-4">
         <NumberInput :model-value="project.boundsW" :label="$t('project.width')" :min="0" exclusive-min @commit="(n: number) => setBounds(n, project.boundsH!)" />
         <NumberInput :model-value="project.boundsH" :label="$t('project.height')" :min="0" exclusive-min @commit="(n: number) => setBounds(project.boundsW!, n)" />
       </div>

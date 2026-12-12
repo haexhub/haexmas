@@ -38,6 +38,8 @@ export const colors = sqliteTable(tableName("colors"), {
   name: text().notNull(),
   value: text().notNull(),
   transparency: text().$type<Transparency>().notNull().default("opaque"),
+  /** Key of a bundled texture. Empty or null: none. An unknown key is read and drawn plain, never written by a command. */
+  texture: text(),
   ...timestamps,
 });
 
@@ -102,6 +104,7 @@ export const catalogVariants = sqliteTable(
   itemId: text("item_id").notNull(),
   position: integer().notNull().default(0),
   materialId: text("material_id"),
+  /** Mirror of the first color of `catalog_variant_colors` (null without one), for devices that do not know that table. */
   colorId: text("color_id"),
   sizeMode: text("size_mode").$type<"free" | "fixed">().notNull().default("free"),
   sizeMinW: real("size_min_w"),
@@ -113,6 +116,26 @@ export const catalogVariants = sqliteTable(
   },
   (t) => [
   index(tableName("catalog_variants_item_idx")).on(t.itemId),
+  ],
+);
+
+/**
+ * A color a variant can be had in. The id is deterministic (`${variantId}:${colorId}`), so the same
+ * color added on two devices is one row and the two additions merge. The first by `position`, then by
+ * `id`, is the default color; gaps in `position` are allowed.
+ */
+export const catalogVariantColors = sqliteTable(
+  tableName("catalog_variant_colors"),
+  {
+  id: text().primaryKey(),
+  variantId: text("variant_id").notNull(),
+  colorId: text("color_id").notNull(),
+  position: integer().notNull().default(0),
+  ...timestamps,
+  },
+  (t) => [
+  index(tableName("catalog_variant_colors_variant_idx")).on(t.variantId),
+  index(tableName("catalog_variant_colors_color_idx")).on(t.colorId),
   ],
 );
 
@@ -142,6 +165,8 @@ export const catalogObjectMembers = sqliteTable(
   objectId: text("object_id").notNull(),
   itemId: text("item_id").notNull(),
   variantId: text("variant_id").notNull(),
+  /** The color of this part in the object; null is the first color of its variant. */
+  colorId: text("color_id"),
   dx: real().notNull().default(0),
   dy: real().notNull().default(0),
   rotation: real().notNull().default(0),
@@ -290,6 +315,7 @@ export const tables = {
   catalogItems,
   catalogItemTags,
   catalogVariants,
+  catalogVariantColors,
   variantSources,
   catalogObjectMembers,
   projects,

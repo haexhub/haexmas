@@ -64,6 +64,23 @@ describe("buildScene", () => {
     expect(item?.bounds).toEqual({ minX: 95, maxX: 105, minY: 50, maxY: 60, width: 10, height: 10 });
   });
 
+  it("takes the texture of the color when this version knows it, and none for a plain or unknown key", () => {
+    const base = fassung();
+    const withTexture = (texture?: string | null) => fassung({ color: { ...base.color, ...(texture === undefined ? {} : { texture }) } });
+    const doc = docWith([
+      part({ id: "wood", fassung: withTexture("veneer") }),
+      part({ id: "plain", fassung: withTexture() }),
+      part({ id: "none", fassung: withTexture(null) }),
+      part({ id: "future", fassung: withTexture("marble") }),
+    ]);
+    const byId = Object.fromEntries(buildScene(doc, "p1").items.map((i) => [i.id, i]));
+    expect(byId.wood?.texture).toBe("veneer");
+    expect(byId.plain).not.toHaveProperty("texture");
+    expect(byId.none).not.toHaveProperty("texture");
+    expect(byId.future).not.toHaveProperty("texture");
+    expect(byId.future?.color).toBe(base.color.value);
+  });
+
   it("reports layer depths back to front with their gaps", () => {
     const doc = docWith([]);
     const { layers } = buildScene(doc, "p1");

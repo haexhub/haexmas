@@ -36,6 +36,7 @@ export type Material = Row<"materials">;
 export type CatalogItem = Row<"catalogItems">;
 export type CatalogItemTag = Row<"catalogItemTags">;
 export type CatalogVariant = Row<"catalogVariants">;
+export type CatalogVariantColor = Row<"catalogVariantColors">;
 export type VariantSource = Row<"variantSources">;
 export type CatalogObjectMember = Row<"catalogObjectMembers">;
 export type Project = Row<"projects">;
@@ -51,6 +52,7 @@ export const DOC_TABLES = [
   "catalogItems",
   "catalogItemTags",
   "catalogVariants",
+  "catalogVariantColors",
   "variantSources",
   "catalogObjectMembers",
   "projects",
@@ -67,6 +69,7 @@ export function emptyDoc(): Doc {
     catalogItems: {},
     catalogItemTags: {},
     catalogVariants: {},
+    catalogVariantColors: {},
     variantSources: {},
     catalogObjectMembers: {},
     projects: {},

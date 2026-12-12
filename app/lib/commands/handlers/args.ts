@@ -1,6 +1,13 @@
 import type { CatalogItem, CatalogVariant, Color, Doc, Layer, Material, Part, PartObject, Project, VariantSource } from "~/lib/document/types";
 import { isThickness, MAX_THICKNESS } from "~/lib/document/thickness";
 import { CommandError, invalid } from "../errors";
+import type { Schema } from "../schema";
+
+/** The `color` argument of the commands that put a part into a variant. */
+export const colorArg: Schema = {
+  type: "string",
+  description: "Id of the color, one of those the variant can be had in. Default: the first one.",
+};
 
 /** Checks the schema subset cannot express, shared by the command handlers. Paths are `args.<field>`. */
 

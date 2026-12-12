@@ -1,5 +1,5 @@
 import { sheetFit } from "~/lib/checks/sheetFormat";
-import { makeFassung } from "~/lib/catalog/fassung";
+import { keptColor, makeFassung } from "~/lib/catalog/fassung";
 import { cleanTags } from "~/lib/catalog/tags";
 import { derivePose } from "~/lib/document/pose";
 import { removeRow } from "~/lib/document/rows";
@@ -20,6 +20,7 @@ type UpdateArgs = {
   rotation?: number;
   mirror?: boolean;
   variant?: string;
+  color?: string;
   layer?: string;
   ownThickness?: number;
   clearOwnThickness?: boolean;
@@ -38,7 +39,7 @@ function sheetNote(part: Pick<Part, "fassung" | "scaleX" | "scaleY">): string[] 
   return fit && !fit.fits ? [`it is ${mm(fit.width)} x ${mm(fit.height)} mm and does not fit on a sheet of ${fit.material} (${mm(fit.sheet.width)} x ${mm(fit.sheet.height)} mm)`] : [];
 }
 
-const FIELDS = ["place", "scale", "size", "rotation", "mirror", "variant", "layer", "ownThickness", "clearOwnThickness", "depthOffset", "anchor", "visible", "name", "tags"] as const;
+const FIELDS = ["place", "scale", "size", "rotation", "mirror", "variant", "color", "layer", "ownThickness", "clearOwnThickness", "depthOffset", "anchor", "visible", "name", "tags"] as const;
 
 /** Changing these cuts the link to a template instance (contracts/commands.md, `part.update`). */
 const DETACHING = ["place", "scale", "size", "rotation", "mirror", "variant", "anchor"] as const;
@@ -62,6 +63,11 @@ const inputSchema: Schema = {
     rotation: { type: "number", description: "Rotation in degrees, counter-clockwise." },
     mirror: { type: "boolean", description: "Mirror along the vertical axis." },
     variant: { type: "string", description: "Id of another variant of the same catalog part; the part takes a fresh copy of it." },
+    color: {
+      type: "string",
+      description:
+        "Id of the color, one of those the variant of the part can be had in. With variant: the color in the new variant (default: the part's color if the new variant offers it, else its first color). Alone: only the color changes.",
+    },
     layer: { type: "string", description: "Id of the layer the part sits on." },
     ownThickness: { type: "number", description: "Thickness of this part in mm instead of its layer's, greater than 0 and at most 100." },
     clearOwnThickness: { type: "boolean", description: "Go back to the thickness of the layer." },
@@ -84,8 +90,8 @@ export const partEditCommands: CommandDef[] = [
     effect: "change",
     actors: "both",
     description: {
-      de: "Ändert ein Teil im Projekt: Position, Größe, Drehung, Spiegelung, Ausführung, Ebene, Dicke, Anker, Sichtbarkeit, Name, Tags",
-      en: "Changes a part in a project: position, size, rotation, mirror, variant, layer, thickness, anchor, visibility, name, tags",
+      de: "Ändert ein Teil im Projekt: Position, Größe, Drehung, Spiegelung, Ausführung, Farbe, Ebene, Dicke, Anker, Sichtbarkeit, Name, Tags",
+      en: "Changes a part in a project: position, size, rotation, mirror, variant, color, layer, thickness, anchor, visibility, name, tags",
     },
     input: inputSchema,
     run(draft, args: UpdateArgs) {
@@ -109,9 +115,17 @@ export const partEditCommands: CommandDef[] = [
             variants.map((v) => v.id),
           );
         }
-        part.fassung = makeFassung(draft, item, variant);
+        part.fassung = makeFassung(draft, item, variant, args.color ?? keptColor(draft, variant, part.fassung.color.id));
         part.variantId = variant.id;
         part.catalogRevision = item.revision;
+      } else if (args.color !== undefined) {
+        // Only the color changes: contour, material and size stay as they are, even when the catalog has moved on.
+        const item = draft.catalogItems[part.catalogItemId];
+        const variant = draft.catalogVariants[part.variantId];
+        if (!item || !variant || variant.itemId !== item.id) {
+          throw invalid(`The variant of "${part.name}" is gone from the catalog, so there is no list of colors to choose from. Change the variant first.`, "args.color");
+        }
+        part.fassung.color = makeFassung(draft, item, variant, args.color).color;
       }
       if (args.scale !== undefined) {
         const scale = positive(args.scale, "scale");

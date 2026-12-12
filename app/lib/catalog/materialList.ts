@@ -8,7 +8,7 @@ export interface MaterialView {
   name: string;
   /** The kind in the words of the user, for example Sperrholz. */
   kind: string;
-  color: { id: string; name: string; value: string } | null;
+  color: { id: string; name: string; value: string; texture: string | null } | null;
   transparency: "opaque" | "translucent" | "clear" | null;
   defaultThickness: number;
   sheet: { width: number; height: number } | null;
@@ -41,7 +41,7 @@ export function listMaterials(doc: Doc, parts: ReadonlyMap<string, number>): Mat
         id: m.id,
         name: m.name,
         kind: m.kind,
-        color: color ? { id: color.id, name: color.name, value: color.value } : null,
+        color: color ? { id: color.id, name: color.name, value: color.value, texture: color.texture || null } : null,
         transparency: color?.transparency ?? null,
         defaultThickness: m.defaultThickness,
         sheet: m.sheetWidth !== null && m.sheetHeight !== null ? { width: m.sheetWidth, height: m.sheetHeight } : null,

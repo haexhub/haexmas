@@ -4,9 +4,9 @@
       <UiInput :model-value="object.name" :label="$t('builder.name')" @change="(e: Event) => rename((e.target as HTMLInputElement).value)" />
       <p class="text-xs text-muted-foreground">{{ $t("objects.object") }} · {{ $t("objects.parts", { n: members }) }}</p>
 
-      <section class="flex flex-col gap-2">
+      <section class="flex flex-col gap-4">
         <h3 class="text-xs font-semibold text-muted-foreground">{{ $t("property.placement") }}</h3>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-x-3 gap-y-4">
           <NumberInput :model-value="object.x" :label="$t('property.x')" @commit="(x: number) => update({ place: { x, y: object.y } })" />
           <NumberInput :model-value="object.y" :label="$t('property.y')" @commit="(y: number) => update({ place: { x: object.x, y } })" />
           <NumberInput :model-value="object.scale" :label="$t('objects.scale')" :min="0" exclusive-min @commit="(s: number) => update({ scale: s })" />

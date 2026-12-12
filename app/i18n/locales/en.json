@@ -21,7 +21,8 @@
     "delete": "Delete project",
     "deleteTitle": "Delete “{name}”?",
     "deleteText": "The layers, parts and history of the project are lost. The deletion can still be undone in the catalog, but the history stays gone.",
-    "examples": "Examples to look at"
+    "examples": "Examples to look at",
+    "yours": "Your projects"
   },
   "editor": {
     "back": "Back to projects",
@@ -73,6 +74,11 @@
   "catalog": {
     "title": "Catalog",
     "search": "Search",
+    "tagRemove": "Remove {tag}",
+    "tagSearch": "Search tags",
+    "tagSearchCreate": "Search or create a tag",
+    "tagCreate": "Create “{tag}”",
+    "tagsNone": "No tag found.",
     "tagsPlaceholder": "Add tag",
     "filterTags": "Filter by tags",
     "material": "Material",
@@ -90,8 +96,8 @@
     "resetFilters": "Reset filters",
     "size": "{w} × {h} mm",
     "place": "Add to the design",
-    "chooseVariantTitle": "Which variant?",
-    "chooseVariantText": "{name} comes in several variants.",
+    "chooseVariantTitle": "Which variant and color?",
+    "chooseVariantText": "{name} comes in several variants or colors.",
     "noVariant": "{name} has no variant yet and cannot be placed.",
     "noLayer": "The project has no layer. Create a layer first.",
     "placed": "{name} placed",
@@ -99,10 +105,11 @@
     "delete": "Delete",
     "deleteTitle": "Delete “{name}” from the catalog?",
     "deleteText": "Variants and tags go with it. Parts in projects keep their copy. You can undo this.",
-    "pickOne": "Pick a part on the left to edit it, or create a new one.",
+    "notFound": "This part no longer exists.",
     "tooFewLayers": "“{name}” needs more layers than the project has. Create layers first."
   },
   "colors": {
+    "choose": "Choose a color",
     "new": "New color",
     "name": "Name",
     "value": "Color value (#rrggbb)",
@@ -111,13 +118,29 @@
     "opaque": "Opaque",
     "translucent": "Translucent",
     "clear": "Clear",
-    "create": "Create color"
+    "create": "Create color",
+    "texture": "Texture"
+  },
+  "textures": {
+    "wood-light": "Wood grain, light",
+    "wood-dark": "Wood grain, dark",
+    "veneer": "Veneer",
+    "wood-cross": "Cross grain",
+    "plywood": "Plywood",
+    "none": "None",
+    "unknown": "Unknown: {key}"
   },
   "variants": {
     "title": "Variants",
     "add": "Add variant",
     "none": "No variant yet. A part without a variant cannot be placed.",
     "delete": "Delete variant",
+    "heading": "Variant {n}",
+    "sizes": "Sizes",
+    "colorsCount": "{n} colors",
+    "addColor": "Add color",
+    "removeColor": "Remove {name}",
+    "colors": "Colors",
     "colorOfMaterial": "Color of the material",
     "sizeFree": "Free",
     "sizeFixed": "Fixed sizes",
@@ -138,7 +161,11 @@
     "currency": "Currency",
     "url": "Link",
     "deleteSource": "Delete source",
-    "newShop": "New shop"
+    "newShop": "New shop",
+    "select": "Variant",
+    "count": "{shown} of {total} variants",
+    "resetFilters": "Reset filters",
+    "noMatch": "No variant matches the filters."
   },
   "common": {
     "cancel": "Cancel"
@@ -189,6 +216,7 @@
     "anchor": "Anchor point",
     "anchorAt": "Anchor point {x} / {y}",
     "build": "Build",
+    "color": "Color",
     "variant": "Variant",
     "layer": "Layer",
     "thickness": "Thickness (mm)",
@@ -262,6 +290,7 @@
       "outside_bounds": "{name} reaches up to {over} mm outside the build space ({width} × {height} mm).",
       "sheet_format": "{name} is {width} × {height} mm and does not fit on a sheet of {material} ({sheetWidth} × {sheetHeight} mm), not even turned.",
       "size_not_offered": "{name} is {width} × {height} mm, a size its variant does not offer.",
+      "color_not_offered": "{name} is in {color}, which its variant is not offered in. The variant offers: {offered}.",
       "loose_island": "{name} has a loose island: a piece in a hole that is joined to nothing and falls out when cut.",
       "thin_web": "{name} has a web of only about {width} mm. At least {minimum} mm are needed ({material}).",
       "invalid_contour": "The contour of {name} is not valid: {reason}.",
@@ -333,6 +362,7 @@
     "open": "Compose object",
     "title": "Compose a catalog object",
     "hint": "An object is several catalog parts in a fixed arrangement. It can then be placed in projects like a part.",
+    "color": "Color",
     "members": "Parts of the object",
     "add": "Add part",
     "noParts": "The catalog has no part with a variant yet.",

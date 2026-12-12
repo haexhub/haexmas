@@ -5,11 +5,11 @@
     </ShadcnPopoverTrigger>
     <ShadcnPopoverContent class="flex w-72 flex-col gap-2" data-testid="layer-editor" @click.stop>
       <UiInput :model-value="layer.name" :label="$t('builder.name')" @change="(e: Event) => rename((e.target as HTMLInputElement).value)" />
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-x-3 gap-y-4">
         <NumberInput :model-value="layer.thickness" :label="$t('property.thickness')" :min="0" exclusive-min @commit="(n: number) => update({ thickness: n })" />
         <NumberInput :model-value="layer.gap" :label="$t('layers.gap')" :min="0" @commit="(n: number) => update({ gap: n })" />
       </div>
-      <div class="flex flex-col gap-2 border-t pt-2">
+      <div class="flex flex-col gap-4 border-t pt-2">
         <UiSelect v-if="partCount > 0" v-model="target" :options="targets" :label="$t('layers.partsGoTo', { n: partCount })" />
         <p v-if="partCount > 0 && otherLayers.length === 0" class="text-xs text-muted-foreground">{{ $t("layers.lastLayer") }}</p>
         <ShadcnButton variant="ghost" size="sm" class="self-start" :disabled="partCount > 0 && (target === '' || otherLayers.length === 0 && target !== DELETE)" @click="remove">{{ $t("layers.delete") }}</ShadcnButton>

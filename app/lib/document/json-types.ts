@@ -29,6 +29,8 @@ export interface FassungColor {
   name: string;
   value: string;
   transparency: Transparency;
+  /** Key of the color's texture when the part was placed or refreshed. Missing: none. */
+  texture?: string | null;
 }
 
 export interface FassungSize {

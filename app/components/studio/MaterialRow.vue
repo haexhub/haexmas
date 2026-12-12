@@ -1,11 +1,11 @@
 <template>
-  <div class="flex flex-col gap-2 rounded-lg border bg-card p-3" :data-material-row="material.id">
-    <div class="flex items-start gap-2">
+  <div class="flex flex-col gap-4 rounded-lg border bg-card p-3" :data-material-row="material.id">
+    <div class="flex items-start gap-3">
       <UiInput :model-value="material.name" :label="$t('materials.name')" class="flex-1" @change="(e: Event) => change({ name: (e.target as HTMLInputElement).value })" />
       <ColorSwatch :model-value="material.colorId" :label="$t('catalog.color')" class="mt-5" @update:model-value="(id: string | null) => id && change({ color: id })" />
       <UiButtonDelete :label="$t('materials.delete')" class="mt-5" @click="remove" />
     </div>
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-2 gap-x-3 gap-y-4">
       <UiInput :model-value="material.kind" :label="$t('materials.kind')" list="material-kinds" @change="(e: Event) => change({ kind: (e.target as HTMLInputElement).value })" />
       <NumberInput :model-value="material.defaultThickness" :label="$t('materials.thickness')" :min="0" exclusive-min @commit="(n: number) => change({ defaultThickness: n })" />
       <UiInput v-model="sheet" :label="$t('materials.sheet')" :error="sheetError" :placeholder="$t('materials.sheetNone')" @blur="applySheet" @keydown.enter.prevent="applySheet" />

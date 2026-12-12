@@ -1,3 +1,4 @@
+import { materialUsers, raiseRevisions } from "~/lib/catalog/variantColors";
 import { removeRow } from "~/lib/document/rows";
 import { invalid } from "../errors";
 import type { CommandDef } from "../registry";
@@ -82,7 +83,10 @@ export const materialCommands: CommandDef[] = [
         changed.push("kind");
       }
       if (args.color !== undefined) {
-        material.colorId = findColor(draft, args.color, "color").id;
+        const next = findColor(draft, args.color, "color").id;
+        // The variants that take the color of the material look different now: they offer a refresh.
+        if (next !== material.colorId) raiseRevisions(materialUsers(draft, material.id));
+        material.colorId = next;
         changed.push("color");
       }
       if (args.defaultThickness !== undefined) {
