@@ -97,11 +97,6 @@ def fingerprint(file: str, anchor: list[str], title: str, details: str) -> str:
     return hashlib.sha256(identity.encode()).hexdigest()[:16]
 
 
-def _legacy_fingerprint(file: str, anchor: list[str]) -> str:
-    """Fingerprint used by version 1 ledgers, which matched only file and anchor."""
-    return hashlib.sha256("\n".join([file, *anchor]).encode()).hexdigest()[:16]
-
-
 def _scope_name(requested: str | None) -> str:
     raw = requested or _git("rev-parse", "--abbrev-ref", "HEAD")
     if raw in ("", "HEAD"):
@@ -198,7 +193,7 @@ def parse_finding(raw: Any, index: int) -> dict[str, Any]:
     path = _repo_file(file)  # refuses a path that leaves the repository
     if path is not None:
         try:
-            _git("ls-files", "--error-unmatch", "--", file)
+            _git("ls-files", "--error-unmatch", "--", f":(top,literal){file}")
         except LedgerError as error:
             raise LedgerError(f"{file}: finding anchors must refer to a tracked file") from error
     title = _require(raw, "title", str, where)
@@ -277,7 +272,11 @@ def record(
         for existing in entries:
             identities = [existing["fingerprint"], *existing.get("aliases", [])]
             if existing["title"] == finding["title"] and existing["details"] == finding["details"]:
-                identities.append(_legacy_fingerprint(existing["file"], existing["anchor"]))
+                identities.append(
+                    fingerprint(
+                        existing["file"], existing["anchor"], existing["title"], existing["details"]
+                    )
+                )
             for identity in identities:
                 known.setdefault(identity, existing)
         entry = (
@@ -461,6 +460,7 @@ def run(args: argparse.Namespace) -> Any:
             if not isinstance(raw, list):
                 raise LedgerError("stdin must be a JSON array of findings")
             findings = [parse_finding(item, i) for i, item in enumerate(raw)]
+            _require_clean(args.allow_dirty)
             if _reviewed_head(head) != head:
                 raise LedgerError("the branch moved while reading findings; review again")
             result = record(ledger, findings, args.min_confidence, head)

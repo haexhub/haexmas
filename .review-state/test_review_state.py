@@ -42,6 +42,47 @@ with patch.object(review_state, "anchor_present", return_value=True):
 assert ledger["findings"][0]["status"] == review_state.REJECTED
 assert [item["id"] for item in result["rejected"]] == ["RV-1"]
 
+legacy = {
+    "version": review_state.SCHEMA_VERSION,
+    "scope": "review-test",
+    "round": 1,
+    "findings": [
+        {
+            "id": "RV-1",
+            "file": "example.py",
+            "anchor": ["old implementation()"],
+            "fingerprint": "legacy-fingerprint",
+            "title": "Example defect",
+            "details": "The implementation is unsafe.",
+            "tag": "bug",
+            "severity": 2,
+            "proposal": None,
+            "status": review_state.REJECTED,
+            "seen": 1,
+            "thread": None,
+        }
+    ],
+}
+finding = {
+    "file": "example.py",
+    "anchor": ["old implementation()"],
+    "fingerprint": review_state.fingerprint(
+        "example.py", ["old implementation()"], "Example defect", "The implementation is unsafe."
+    ),
+    "title": "Example defect",
+    "details": "The implementation is unsafe.",
+    "tag": "bug",
+    "severity": 2,
+    "confidence": 9,
+    "start_line": 1,
+    "end_line": 1,
+    "proposal": None,
+    "matches": None,
+}
+result = review_state.record(legacy, [finding], review_state.DEFAULT_MIN_CONFIDENCE, "head")
+assert [item["id"] for item in result["suppressed"]] == ["RV-1"]
+assert not result["new"]
+
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "ledger.json"
     args = Namespace(

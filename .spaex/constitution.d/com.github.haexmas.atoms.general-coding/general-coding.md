@@ -42,6 +42,10 @@ understand, verify, change, and remove safely.
   or one-line change. The pull request itself MAY be merged by a human or by an
   agent, on the hosting platform, once the repository's merge requirements
   (required reviews, passing checks, branch protection) are met.
+- A configured remote that does not host pull requests (for example, a local
+  bare repository) cannot use the pull-request path. The operator may authorize
+  a local merge and push to the default branch for that remote, if its policy
+  permits it; without that go-ahead, stop before merging or pushing.
 - Pushing and opening a pull request publish work outside this machine. Do both
   when the operator asked for the change to be delivered; otherwise commit on the
   topic branch, then ask once before pushing. If a push or pull request fails because the active account lacks permission,
