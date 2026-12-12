@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { placeContour, placedBounds } from "~/lib/geometry/placement";
 import { snapMove } from "~/lib/document/snap";
+import { renderPreview } from "~/lib/render/preview";
 import { buildScene, contourToPath } from "~/lib/render/scene";
 import { bigProject } from "~~/tests/helpers/bigProject";
 import { toolFixture } from "~~/tests/helpers/toolDeps";
@@ -87,5 +88,19 @@ describe("project with 200 parts", () => {
     frames.sort((a, b) => a - b);
     const p95 = frames[Math.floor(frames.length * 0.95)]!;
     expect(p95).toBeLessThan(100);
+  });
+  it("draws 200 textured parts in a few colors within the size limit, or says it dropped the patterns (SC-006)", () => {
+    // The seeded plywood has the color Natur, which carries a texture: every one of the 200 parts is textured.
+    const texturedParts = Object.values(t.store.doc.parts).filter((p) => p.fassung.color.texture);
+    expect(texturedParts).toHaveLength(200);
+    const start = performance.now();
+    const preview = renderPreview(t.store.doc, project);
+    const took = ms(start);
+    expect(["kept", "dropped"]).toContain(preview.textures);
+    expect(new TextEncoder().encode(preview.svg).length).toBeLessThanOrEqual(48 * 1024);
+    // One pattern per pair of texture and color, not one per part.
+    if (preview.textures === "kept") expect(preview.svg.match(/<pattern /g)?.length ?? 0).toBeLessThanOrEqual(1);
+    else expect(preview.svg).not.toContain("<pattern");
+    expect(took).toBeLessThan(2000);
   });
 });
