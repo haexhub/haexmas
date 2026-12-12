@@ -24,6 +24,8 @@ export const useStudioStore = defineStore("studio", () => {
   const phase = ref<Phase>("starting");
   const failure = ref<string | null>(null);
   const projects = ref<ProjectSummary[]>([]);
+  const projectThumbnailRevisions = ref<Record<string, number>>({});
+  const catalogThumbnailRevision = ref(0);
   /** The latest run by someone else (an agent): the interface shows a notice for it. */
   const lastRun = shallowRef<RunEvent | null>(null);
 
@@ -56,6 +58,15 @@ export const useStudioStore = defineStore("studio", () => {
     created.store.subscribe((next) => (doc.value = next));
     created.runner.onRun((event) => {
       lastRun.value = event;
+      if (event.output.changed > 0) {
+        if (event.output.scope === CATALOG_SCOPE) catalogThumbnailRevision.value += 1;
+        else {
+          projectThumbnailRevisions.value = {
+            ...projectThumbnailRevisions.value,
+            [event.output.scope]: (projectThumbnailRevisions.value[event.output.scope] ?? 0) + 1,
+          };
+        }
+      }
       void refreshProjects();
       void refreshHistory();
     });
@@ -103,6 +114,10 @@ export const useStudioStore = defineStore("studio", () => {
 
   async function refreshProjects(): Promise<void> {
     projects.value = await listProjects(need().store.storage);
+  }
+
+  function thumbnailVersion(id: string, updatedAt: string | null): string {
+    return `${updatedAt ?? ""}:${catalogThumbnailRevision.value}:${projectThumbnailRevisions.value[id] ?? 0}`;
   }
 
   /** Runs commands as the user. A refused command changes nothing; the reason goes to a toast and is thrown on. */
@@ -157,6 +172,7 @@ export const useStudioStore = defineStore("studio", () => {
     history,
     initialize,
     refreshProjects,
+    thumbnailVersion,
     refreshHistory,
     select,
     undo,
